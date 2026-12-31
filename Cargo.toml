@@ -14,6 +14,12 @@ getrandom = "0.3"
 # SQL layer (Apache-2.0). Parquet (with compression) is for the importer only: SQL statements
 # still cannot read or write files (CREATE EXTERNAL TABLE and COPY are refused, src/sql/mod.rs).
 datafusion = { version = "56", default-features = false, features = ["sql", "nested_expressions", "datetime_expressions", "regex_expressions", "string_expressions", "unicode_expressions", "math_expressions", "recursive_protection", "parquet", "compression"] }
+# encrypted remote access (src/net.rs)
+rustls = { version = "0.23.49", default-features = false, features = ["ring", "std", "tls12"] }
+rcgen = "0.14.12"
+ring = "0.17"
+# messages of the Model Context Protocol (already in the tree)
+serde_json = "1"
 tokio = { version = "1", features = ["rt-multi-thread", "time", "sync"] }
 # gzip for HTTP responses (already in the tree through Parquet compression).
 flate2 = "1"

@@ -96,6 +96,11 @@ impl AuthConfig {
         found
     }
 
+    /// The first token with `role`.
+    pub fn token_of(&self, role: Role) -> Option<&str> {
+        self.tokens.iter().find(|t| t.1 == role).map(|t| t.0.as_str())
+    }
+
     /// Role for a presented token. Every stored token is compared, so timing does not
     /// reveal which one (if any) matched.
     pub fn role_for_token(&self, presented: &str) -> Option<Role> {
@@ -207,7 +212,7 @@ pub fn revoke_user(path: &Path, user: &str) -> Result<usize, String> {
     Ok(n)
 }
 
-fn write_private(path: &Path, bytes: &[u8]) -> Result<(), String> {
+pub(crate) fn write_private(path: &Path, bytes: &[u8]) -> Result<(), String> {
     use std::io::Write;
     let mut opts = std::fs::OpenOptions::new();
     opts.write(true).create_new(true);

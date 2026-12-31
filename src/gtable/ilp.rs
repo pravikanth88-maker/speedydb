@@ -13,7 +13,8 @@ use super::Tables;
 use crate::catalog::{AuthConfig, Role};
 use std::collections::HashMap;
 use std::io::{BufRead, BufReader, ErrorKind, Write};
-use std::net::{TcpListener, TcpStream};
+use crate::net::{Conn, Tls};
+use std::net::TcpListener;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::time::Duration;
@@ -43,9 +44,9 @@ fn measurement(line: &str) -> String {
 }
 
 /// Accepts connections on `addr` until the process ends.
-pub fn serve_ilp(addr: &str, tables: Arc<Tables>, auth: Arc<AuthConfig>) -> Result<(), String> {
+pub fn serve_ilp(addr: &str, tables: Arc<Tables>, auth: Arc<AuthConfig>, tls: Option<Tls>) -> Result<(), String> {
     let listener = TcpListener::bind(addr).map_err(|e| format!("line protocol bind {addr} failed: {e}"))?;
-    println!("Line protocol on tcp://{addr} (first line: auth <admin token>)");
+    println!("Line protocol on {}://{addr} (first line: auth <admin token>)", if tls.is_some() { "tls" } else { "tcp" });
     let open = Arc::new(AtomicUsize::new(0));
     for stream in listener.incoming() {
         let Ok(mut stream) = stream else { continue };
@@ -54,19 +55,28 @@ pub fn serve_ilp(addr: &str, tables: Arc<Tables>, auth: Arc<AuthConfig>) -> Resu
             continue;
         }
         open.fetch_add(1, Ordering::Relaxed);
-        let (tables, auth, open) = (tables.clone(), auth.clone(), open.clone());
+        let (tables, auth, open, tls) = (tables.clone(), auth.clone(), open.clone(), tls.clone());
         std::thread::spawn(move || {
-            if let Err(e) = connection(&stream, &tables, &auth) {
-                let _ = (&stream).write_all(format!("error: {e}\n").as_bytes());
+            let _ = stream.set_read_timeout(Some(Duration::from_secs(10)));
+            match Conn::accept(stream, tls.as_ref()) {
+                Ok(stream) => {
+                    if let Err(e) = connection(&stream, &tables, &auth) {
+                        let _ = (&stream).write_all(format!("error: {e}\n").as_bytes());
+                    }
+                    stream.close();
+                }
+                Err(Some(mut stream)) => {
+                    let _ = stream.write_all(b"error: this server takes encrypted connections only (TLS)\n");
+                }
+                Err(None) => {}
             }
-            let _ = stream.shutdown(std::net::Shutdown::Both);
             open.fetch_sub(1, Ordering::Relaxed);
         });
     }
     Ok(())
 }
 
-fn connection(stream: &TcpStream, tables: &Tables, auth: &AuthConfig) -> Result<(), String> {
+fn connection(stream: &Conn, tables: &Tables, auth: &AuthConfig) -> Result<(), String> {
     let mut r = BufReader::with_capacity(1 << 20, stream);
     let mut line = String::new();
     // authentication first, with a deadline

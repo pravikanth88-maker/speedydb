@@ -9,7 +9,9 @@ mod format;
 mod gtable;
 #[cfg(feature = "gpu")]
 mod gpu;
+mod mcp;
 mod metrics;
+mod net;
 mod pgwire;
 mod server;
 mod spb;
@@ -142,6 +144,32 @@ fn open_sql_engine(file: &str, args: &[String]) -> Result<sql::SqlEngine, String
     Ok(engine)
 }
 
+/// `speedydb mcp`: SpeedyDB for AI assistants (src/mcp.rs), over standard input and output.
+fn run_mcp(args: &[String]) -> Result<(), String> {
+    const USAGE: &str = "usage: speedydb mcp [--table name=path]... [--gtable name=DIR]...\n       speedydb mcp --url http://127.0.0.1:8080 --token-file <data dir>/speedydb.tokens   (a running server)";
+    if args.is_empty() || args.len() % 2 == 1 || args.chunks(2).any(|a| !["--table", "--gtable", "--url", "--token-file"].contains(&a[0].as_str())) {
+        return Err(USAGE.into());
+    }
+    let flag = |f: &str| args.windows(2).find(|w| w[0] == f).map(|w| w[1].clone());
+    if let Some(url) = flag("--url") {
+        let host = url.strip_prefix("http://").unwrap_or("").split(['/', ':']).next().unwrap_or("");
+        if !["127.0.0.1", "localhost"].contains(&host) {
+            return Err("--url is a server on this computer, http://127.0.0.1:<port>; for another computer give the assistant https://<server>:<port>/mcp itself".into());
+        }
+        let file = flag("--token-file").ok_or(USAGE)?;
+        if !Path::new(&file).exists() {
+            return Err(format!("no token file {file}"));
+        }
+        let auth = catalog::AuthConfig::load_or_create_token_file(Path::new(&file))?.0;
+        let token = auth.token_of(catalog::Role::Reader).ok_or(format!("{file} has no reader token"))?;
+        return mcp::over_stdio(|m| mcp::pass_on(&url, token, m));
+    }
+    let mut engine = open_sql_engine("-", args)?;
+    // an assistant's slip must not keep the computer busy for hours
+    engine.query_timeout = engine.query_timeout.or(Some(std::time::Duration::from_secs(120)));
+    mcp::over_stdio(|m| mcp::answer(&engine, m, None).body)
+}
+
 /// `speedydb sql <file.spdb|-> "<SQL>" [--table name=path]... [--gtable ...]... [--no-fast-path]`
 fn run_sql(args: &[String]) -> Result<(), String> {
     if args.len() < 2 {
@@ -232,7 +260,7 @@ fn run_serve(args: &[String]) -> Result<(), String> {
     // `serve [<file.spdb>] ...`: the file is opened as the general table `t` (imported once into
     // `<file>.table/`, see `GTable::table_dir_for_spdb`), the default table of `/viewport`,
     // `/brush` and `/ingest`.
-    const USAGE: &str = "usage: speedydb serve [<file.spdb>] [--http 127.0.0.1:8080] [--pg-port 5432] [--ilp-port 9009] [--token-file <path>] [--allow-origin <origin>]... [--allow-remote] [--simulate-ingest <rows/s>] [--memory-tables] [--table name=path]... [--gtable 'name=DIR;time=c;value=c,..;group=c,..[;schema=c:type,..]']... [--data-dir <dir>] [--default-table <name>]";
+    const USAGE: &str = "usage: speedydb serve [<file.spdb>] [--http 127.0.0.1:8080] [--pg-port 5432] [--ilp-port 9009] [--token-file <path>] [--allow-origin <origin>]... [--allow-remote [--tls-name <name>]... [--tls-cert <pem> --tls-key <pem>] | --allow-remote --no-tls] [--simulate-ingest <rows/s>] [--memory-tables] [--table name=path]... [--gtable 'name=DIR;time=c;value=c,..;group=c,..[;schema=c:type,..]']... [--data-dir <dir>] [--default-table <name>]";
     let file: Option<&String> = args.first().filter(|a| !a.starts_with("--"));
     if file.is_none() && args.is_empty() {
         return Err(USAGE.into());
@@ -243,6 +271,9 @@ fn run_serve(args: &[String]) -> Result<(), String> {
     let mut token_file: Option<std::path::PathBuf> = None;
     let mut origins: Vec<String> = Vec::new();
     let mut allow_remote = false;
+    let mut no_tls = false;
+    let mut tls_names: Vec<String> = Vec::new();
+    let (mut tls_cert, mut tls_key): (Option<std::path::PathBuf>, Option<std::path::PathBuf>) = (None, None);
     let mut simulate: Option<usize> = None;
     let mut default_table: Option<String> = file.map(|_| "t".to_string());
     let mut gtable_args: Vec<String> = Vec::new();
@@ -283,6 +314,22 @@ fn run_serve(args: &[String]) -> Result<(), String> {
             "--allow-remote" => {
                 allow_remote = true;
                 i += 1;
+            }
+            "--no-tls" => {
+                no_tls = true;
+                i += 1;
+            }
+            "--tls-name" => {
+                tls_names.push(args.get(i + 1).ok_or("--tls-name requires a computer name or address")?.clone());
+                i += 2;
+            }
+            "--tls-cert" => {
+                tls_cert = Some(args.get(i + 1).ok_or("--tls-cert requires a PEM file")?.into());
+                i += 2;
+            }
+            "--tls-key" => {
+                tls_key = Some(args.get(i + 1).ok_or("--tls-key requires a PEM file")?.into());
+                i += 2;
             }
             "--default-table" => {
                 default_table = Some(args.get(i + 1).ok_or("--default-table requires a table name")?.clone());
@@ -339,8 +386,11 @@ fn run_serve(args: &[String]) -> Result<(), String> {
         .map_err(|e| format!("--http must be ip:port (e.g. 127.0.0.1:8080): {e}"))?;
     if !sock.ip().is_loopback() && !allow_remote {
         return Err(format!(
-            "refusing to listen on non-loopback {http_addr} without --allow-remote (put a TLS proxy in front)"
+            "refusing to listen on non-loopback {http_addr} without --allow-remote (it turns encryption on)"
         ));
+    }
+    if let Some(d) = &data_dir {
+        std::fs::create_dir_all(d).map_err(|e| format!("create {}: {e}", d.display()))?;
     }
     let token_path = token_file
         .or_else(|| file.map(|f| std::path::PathBuf::from(format!("{f}.tokens"))))
@@ -354,6 +404,29 @@ fn run_serve(args: &[String]) -> Result<(), String> {
         if created { "created in" } else { "loaded from" },
         token_path.display()
     );
+    if tls_cert.is_some() != tls_key.is_some() {
+        return Err("--tls-cert and --tls-key go together".into());
+    }
+    if no_tls && tls_cert.is_some() {
+        return Err("--no-tls and --tls-cert exclude each other".into());
+    }
+    let tls = if (allow_remote || tls_cert.is_some()) && !no_tls {
+        let beside = token_path.parent().unwrap_or(Path::new(""));
+        let given = tls_cert.is_some();
+        let cert = tls_cert.unwrap_or_else(|| beside.join("speedydb-cert.pem"));
+        let key = tls_key.unwrap_or_else(|| beside.join("speedydb-key.pem"));
+        if given && !(cert.exists() && key.exists()) {
+            return Err(format!("{} or {} does not exist", cert.display(), key.display()));
+        }
+        let (tls, print, new) = net::certificate(&cert, &key, sock, &tls_names)?;
+        println!("Encryption is on. Certificate {} {}, SHA-256 {print}", if new { "made in" } else { "from" }, cert.display());
+        Some(tls)
+    } else {
+        if no_tls && !sock.ip().is_loopback() {
+            eprintln!("WARNING: --no-tls: tokens and data cross the network unencrypted. Only for a private tunnel or behind a TLS proxy.");
+        }
+        None
+    };
     let engine = sql::SqlEngine::new(sql_memory_mb())?;
     register_tables(&engine, args)?;
     let db = std::sync::Arc::new(engine);
@@ -399,11 +472,14 @@ fn run_serve(args: &[String]) -> Result<(), String> {
         println!("Materialized views: {views} attached");
     }
     if let Some(p) = pg_port {
-        let pg_addr = format!("127.0.0.1:{p}");
+        // beyond this computer only with encryption
+        let ip = if tls.is_some() { sock.ip() } else { std::net::Ipv4Addr::LOCALHOST.into() };
+        let pg_addr = std::net::SocketAddr::new(ip, p).to_string();
+        let tls_pg = tls.clone();
         let db_pg = std::sync::Arc::clone(&db);
         let auth_pg = std::sync::Arc::new(auth.clone());
         std::thread::spawn(move || {
-            if let Err(e) = pgwire::serve_pgwire(&pg_addr, db_pg, auth_pg) {
+            if let Err(e) = pgwire::serve_pgwire(&pg_addr, db_pg, auth_pg, tls_pg) {
                 eprintln!("pgwire error: {e}");
             }
         });
@@ -411,9 +487,9 @@ fn run_serve(args: &[String]) -> Result<(), String> {
     if let Some(p) = ilp_port {
         // on the same interface as HTTP (loopback unless --allow-remote)
         let ilp_addr = std::net::SocketAddr::new(sock.ip(), p).to_string();
-        let (tables_ilp, auth_ilp) = (tables.clone(), std::sync::Arc::new(auth.clone()));
+        let (tables_ilp, auth_ilp, tls_ilp) = (tables.clone(), std::sync::Arc::new(auth.clone()), tls.clone());
         std::thread::spawn(move || {
-            if let Err(e) = gtable::ilp::serve_ilp(&ilp_addr, tables_ilp, auth_ilp) {
+            if let Err(e) = gtable::ilp::serve_ilp(&ilp_addr, tables_ilp, auth_ilp, tls_ilp) {
                 eprintln!("line protocol error: {e}");
             }
         });
@@ -455,7 +531,7 @@ fn run_serve(args: &[String]) -> Result<(), String> {
             }
         });
     }
-    server::serve_http(&http_addr, state)
+    server::serve_http(&http_addr, state, tls)
 }
 
 /// `token add <tokens-file> <admin|writer|reader> <user>` prints a new token for the user;
@@ -554,6 +630,12 @@ fn main() {
                     eprintln!("error: {e}");
                     std::process::exit(2);
                 }
+            }
+        }
+        Some("mcp") => {
+            if let Err(e) = run_mcp(&args[1..]) {
+                eprintln!("error: {e}");
+                std::process::exit(2);
             }
         }
         Some("sql-batch") => {

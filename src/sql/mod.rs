@@ -10,6 +10,7 @@
 //   * a memory limit bounds every query.
 
 pub mod latemat;
+pub mod pgcat;
 #[cfg(feature = "vortex")]
 pub mod codes;
 pub mod distinct;
@@ -284,6 +285,16 @@ impl Session {
     pub fn in_transaction(&self) -> bool {
         self.txn.is_some()
     }
+
+    /// Whether a statement of the open transaction failed: only ROLLBACK runs now.
+    pub fn failed(&self) -> bool {
+        self.txn.is_some() && self.failed
+    }
+
+    /// The client's statement failed before it reached the engine.
+    pub fn fail(&mut self) {
+        self.failed = self.txn.is_some();
+    }
 }
 
 fn is_txn_control(s: &DFStatement) -> bool {
@@ -307,8 +318,78 @@ fn heavy_limit() -> usize {
         .unwrap_or_else(|| std::thread::available_parallelism().map_or(2, |n| (n.get() / 2).max(1)))
 }
 
+thread_local! {
+    /// What cancels the query this thread waits for (a Postgres client's cancel request).
+    pub static CANCEL: std::cell::RefCell<Option<Arc<tokio::sync::Notify>>> = const { std::cell::RefCell::new(None) };
+}
+
+pub const CANCELLED: &str = "canceling statement due to user request";
+
+/// `f`, unless this thread's query is cancelled first. (Call it on the thread that waits.)
+async fn or_cancelled<T>(f: impl std::future::Future<Output = Result<T, String>>) -> Result<T, String> {
+    let Some(c) = CANCEL.with(|c| c.borrow().clone()) else { return f.await };
+    match futures::future::select(Box::pin(f), Box::pin(c.notified())).await {
+        futures::future::Either::Left((r, _)) => r,
+        futures::future::Either::Right(_) => Err(CANCELLED.into()),
+    }
+}
+
+/// A query's rows as they come, for a client that asks for some at a time.
+pub struct Rows {
+    pub schema: SchemaRef,
+    stream: datafusion::execution::SendableRecordBatchStream,
+}
+
 impl SqlEngine {
+    /// The columns `sql` will have, without running it (None: it gives no rows).
+    pub fn describe(&self, sql: &str, role: Role) -> Result<Option<SchemaRef>, SqlError> {
+        // (the time-series forms DataFusion cannot parse are run to see)
+        let latest = latest_on::rewrite(sql, |t| self.time_column_of(t).map(|x| x.0)).map_err(SqlError::Failed)?;
+        let sql = latest.as_deref().unwrap_or(sql);
+        if sample_by::rewrite(sql, |t| self.time_column_of(t)).map_err(SqlError::Failed)?.is_some() {
+            return Ok(Some(self.execute(sql, role)?.schema));
+        }
+        if classify(sql).map_err(SqlError::Failed)?.1 != Kind::Query {
+            return Ok(None);
+        }
+        #[cfg(feature = "vortex")]
+        let exact = decimals::exact_text(sql);
+        #[cfg(feature = "vortex")]
+        let sql = exact.as_deref().unwrap_or(sql);
+        let df = self.rt.block_on(self.ctx.sql(sql)).map_err(|e| SqlError::Failed(e.to_string()))?;
+        Ok(Some(Arc::new(df.schema().as_arrow().clone())))
+    }
+
+    /// Starts a plain query whose rows are fetched with `more`. None: not such a query.
+    pub fn open_rows(&self, sql: &str, role: Role) -> Result<Option<Rows>, SqlError> {
+        let Ok((needed, Kind::Query)) = classify(sql) else { return Ok(None) };
+        role.check(needed).map_err(SqlError::Forbidden)?;
+        #[cfg(feature = "vortex")]
+        let exact = decimals::exact_text(sql);
+        #[cfg(feature = "vortex")]
+        let sql = exact.as_deref().unwrap_or(sql);
+        let stream = self.rt.block_on(or_cancelled(async {
+            let opts = SQLOptions::new().with_allow_ddl(false).with_allow_dml(false).with_allow_statements(false);
+            let df = self.ctx.sql_with_options(sql, opts).await.map_err(|e| e.to_string())?;
+            df.execute_stream().await.map_err(|e| e.to_string())
+        }));
+        let stream = stream.map_err(SqlError::Failed)?;
+        Ok(Some(Rows { schema: stream.schema(), stream }))
+    }
+
+    /// The next rows (None: that was all).
+    pub fn more(&self, r: &mut Rows) -> Result<Option<RecordBatch>, SqlError> {
+        use futures::StreamExt;
+        let next = async { r.stream.next().await.transpose().map_err(|e| e.to_string()) };
+        self.rt.block_on(or_cancelled(next)).map_err(SqlError::Failed)
+    }
+
     async fn run_limited(&self, sql: &str, kind: Kind, explain: bool) -> Result<SqlOutput, String> {
+        // (a write is never stopped halfway)
+        if kind == Kind::Query { or_cancelled(self.run_timed(sql, kind, explain)).await } else { self.run_timed(sql, kind, explain).await }
+    }
+
+    async fn run_timed(&self, sql: &str, kind: Kind, explain: bool) -> Result<SqlOutput, String> {
         let _reading = (kind == Kind::Query).then(crate::gtable::QueryGuard::new);
         match self.query_timeout {
             Some(d) => match tokio::time::timeout(d, self.run(sql, kind, explain)).await {
@@ -729,7 +810,12 @@ impl SqlEngine {
     /// committed data (read committed: not yet the transaction's own rows); DELETE, UPDATE and
     /// DDL run on their own, outside transactions. Returns the last statement's output.
     pub fn execute_in(&self, session: &mut Session, sql: &str, role: Role) -> Result<SqlOutput, SqlError> {
-        let stmts = DFParser::parse_sql_with_dialect(sql, &PostgreSqlDialect {}).map_err(|e| SqlError::Failed(e.to_string()))?;
+        let stmts = match DFParser::parse_sql_with_dialect(sql, &PostgreSqlDialect {}) {
+            Ok(s) => s,
+            // (SAMPLE BY and LATEST ON are not the parser's; `execute` takes them, or says what is wrong)
+            Err(_) if session.txn.is_none() => return self.execute(sql, role),
+            Err(e) => return Err(SqlError::Failed(e.to_string())),
+        };
         if stmts.len() <= 1 && session.txn.is_none() && !stmts.front().is_some_and(is_txn_control) {
             return self.execute(sql, role);
         }
@@ -1169,7 +1255,7 @@ pub fn text_rows(out: &SqlOutput) -> Result<Vec<Vec<Option<String>>>, String> {
                 .columns()
                 .iter()
                 .zip(&fmts)
-                .map(|(c, f)| if c.is_null(r) { None } else { Some(f.value(r).to_string()) })
+                .map(|(c, f)| if c.is_null(r) || *c.data_type() == DataType::Null { None } else { Some(f.value(r).to_string()) })
                 .collect();
             rows.push(row);
         }
@@ -1208,18 +1294,31 @@ pub fn to_json(out: &SqlOutput) -> Result<String, String> {
     ))
 }
 
+/// Postgres type modifier for a column: a decimal's digits and scale, -1 for the rest.
+pub fn pg_type_mod(dt: &DataType) -> i32 {
+    match dt {
+        DataType::Decimal128(p, s) | DataType::Decimal256(p, s) if *s >= 0 => ((*p as i32) << 16 | *s as i32) + 4,
+        _ => -1,
+    }
+}
+
 /// Postgres type OID for a column (text for anything without a close match).
 pub fn pg_type_oid(dt: &DataType) -> i32 {
     match dt {
         DataType::Boolean => 16,
         DataType::Int8 | DataType::Int16 | DataType::UInt8 => 21,
         DataType::Int32 | DataType::UInt16 => 23,
-        DataType::Int64 | DataType::UInt32 | DataType::UInt64 => 20,
+        DataType::Int64 | DataType::UInt32 => 20,
+        // (past a bigint)
+        DataType::UInt64 => 1700,
         DataType::Float16 | DataType::Float32 => 700,
         DataType::Float64 => 701,
         DataType::Decimal128(..) | DataType::Decimal256(..) => 1700,
         DataType::Date32 | DataType::Date64 => 1082,
-        DataType::Timestamp(..) => 1114,
+        DataType::Timestamp(_, None) => 1114,
+        DataType::Timestamp(..) => 1184,
+        DataType::Time32(_) | DataType::Time64(_) => 1083,
+        DataType::Binary | DataType::LargeBinary | DataType::BinaryView => 17,
         _ => 25,
     }
 }

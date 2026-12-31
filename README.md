@@ -24,7 +24,6 @@ echo "SELECT city, SUM(sales) AS total FROM sales GROUP BY city" > queries.sql
 speedydb sql-batch - --table sales=sales/ < queries.sql
 
 # as a server, with tables that take in rows
-mkdir data
 speedydb serve --data-dir data --table sales=sales/ --http 127.0.0.1:8080 &
 TOKEN=$(awk '$1 == "admin" { print $2 }' data/speedydb.tokens)
 sql() { curl -s -H "Authorization: Bearer $TOKEN" http://127.0.0.1:8080/sql -d "$1"; echo; }
@@ -33,8 +32,30 @@ sql "INSERT INTO readings VALUES ('2026-01-01 10:00:00', 'a', 21.5), ('2026-01-0
 sql "SELECT sensor, AVG(value) FROM readings GROUP BY sensor"
 ```
 
-The server listens on your own computer only. Do not open it to a network without a TLS proxy in
-front: it has no encryption of its own yet.
+The server listens on your own computer only, until you tell it otherwise:
+
+```bash
+speedydb serve --data-dir data --http 0.0.0.0:8080 --pg-port 5432 --allow-remote
+```
+
+Other computers must then use encryption (`https://`, `sslmode=require`); unencrypted connections
+from them are refused. The server makes its own certificate, `data/speedydb-cert.pem`: copy it to the
+other computers, so that they can check who they are talking to (`curl --cacert`,
+`sslmode=verify-full sslrootcert=...`). `--tls-name db.example.org` adds a name to it, `--tls-cert` and
+`--tls-key` use yours instead. Everyone needs a token from `data/speedydb.tokens`.
+
+### AI assistants (MCP)
+
+An assistant that speaks the [Model Context Protocol](https://modelcontextprotocol.io) can list the
+tables, look at their columns and run queries. It can only read. For Claude Code:
+
+```bash
+claude mcp add speedydb -- speedydb mcp --table sales=/path/to/sales       # table files
+claude mcp add speedydb -- speedydb mcp --url http://127.0.0.1:8080 --token-file /path/to/data/speedydb.tokens   # a running server
+```
+
+Other programs take the same command, or `https://<server>:8080/mcp` with a token as bearer token.
+What the assistant reads goes to whoever runs it: give it only tables that may leave your computer.
 
 ## What it is
 
@@ -160,8 +181,8 @@ few-group totals on made-up payments from 137 to 58 ms (DuckDB 77 ms).
 
 ## Not there yet
 
-- Encrypted remote access (TLS), and installers. A native Windows build is being tested.
-- Clients that need Postgres' prepared statements and system tables, such as DBeaver.
+- Installers. A native Windows build is being tested.
+- DBeaver connects through its PostgreSQL driver, but browsing and editing in it are not fully tested yet.
 - Copying whole databases from PostgreSQL and ClickHouse.
 - TPC-H query 18 (a large GROUP BY with joins) is about 5x slower than in DuckDB.
 

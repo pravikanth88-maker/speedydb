@@ -468,7 +468,7 @@ flowchart LR
 ```
 
 - Tokens come from the OS random generator into `<file>.tokens` (mode 0600 on Unix; the maintainer profile's permissions on Windows) on first `serve`, one per role (reader < writer < admin), at least 32 characters, compared in constant time. A role is never taken from a client-supplied header.
-- `serve` listens on loopback only unless `--allow-remote` is given (put a TLS proxy in front). `--allow-origin` must list each origin; `*` is refused.
+- `serve` listens on loopback only unless `--allow-remote` is given. That turns TLS on for HTTP, WebSocket, pgwire and the line protocol (`src/net.rs`, rustls): unencrypted connections from other computers are refused, programs on the same computer may connect either way. The certificate is made on first use next to the tokens (`speedydb-cert.pem`, its key readable by the owner only), or given with `--tls-cert`/`--tls-key`; `--no-tls` is for a private tunnel or a TLS proxy in front. `--allow-origin` must list each origin; `*` is refused.
 - Limits: 64 HTTP connections, 64 WebSocket clients, 32 pgwire connections, 15 s HTTP socket timeouts, 10 s pgwire handshake timeout, 8 KiB header lines, 64 headers.
 - pgwire asks for a cleartext password (= token) and checks the role per statement through `SqlEngine`.
 
@@ -999,7 +999,8 @@ Dashboard queries are answered by the kernel/index and never queue behind heavy 
 - No GPU path since B6: the kernels' host code (in git history at `7c9590a`) returns over `.dash` blocks in N4.
 - ClickBench gaps: `COUNT(DISTINCT)` on 64-bit and string keys, `LIKE '%..%'` over URLs and huge GROUP BYs on string or mixed keys go through DataFusion's generic hash tables and string kernels (one-integer-key GROUP BYs use the radix operator, §10.1); the dictionary-id bitmaps planned for them apply to general tables' group columns, not to ClickBench's plain Vortex table.
 - No ClickHouse projection/materialized-view run for the concurrency test; distributed queries are out of scope.
-- Token changes need a restart; no TLS of its own (use a tunnel or proxy).
+- Token changes need a restart.
+- `src/mcp.rs`: Model Context Protocol, tools only and reading only (every statement runs with the reader's role): `speedydb mcp` over standard input and output, `POST /mcp` in `serve`. Versions 2026-07-28 and the four before it.
 - Index-path gaps (S2): no HyperLogLog sketches; `COUNT(DISTINCT)` of non-group columns, `first/last` and `twa` go through DataFusion; trigram skip indexes don't help common substrings; skip side files are held in RAM (≈190 MB for hits 100M) and take minutes to build; codecs 6/7 (double-delta, Gorilla) are never picked on hits or TAQ; time-only filters on group-sorted parts are 10–40% slower through the index than DataFusion over the same parts (the index decodes every granule's time column).
 - Single node; no replication.
 

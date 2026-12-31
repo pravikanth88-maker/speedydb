@@ -102,6 +102,8 @@
           <div><dt>Survives crashes</dt><dd>Killed at random 1,000 times while taking in rows, it kept every confirmed row.</dd></div>
           <div><dt>Compact files</dt><dd>Its own column format. The 100-million-row table takes 16.1 GB, against 17.3 GB in DuckDB and 14.5 GB in ClickHouse.</dd></div>
           <div><dt>Time series</dt><dd>Joins by nearest time, price bars, latest row per key and time buckets are built in.</dd></div>
+          <div><dt>AI assistants</dt><dd>Claude and others can list tables and run queries through the Model Context Protocol. They can only read.</dd></div>
+          <div><dt>Encrypted</dt><dd>Other computers connect with TLS and a token, or not at all.</dd></div>
           <div><dt>Fits the machine</dt><dd><code>speedydb tune</code> tests settings on your computer and keeps only those that are clearly faster.</dd></div>
         </dl>
       </section>
@@ -116,7 +118,7 @@ cargo build --release</code></pre>
         <pre tabindex="0"><code>target/release/speedydb import sales.csv sales/
 echo "SELECT city, SUM(sales) FROM sales GROUP BY city" &gt; queries.sql
 target/release/speedydb sql-batch - --table sales=sales/ &lt; queries.sql</code></pre>
-        <p>The <a href="https://github.com/pravikanth88-maker/speedydb#readme">README</a> shows how to run it as a server. By default it listens only on your own computer. Encrypted remote access and a Windows program are being worked on.</p>
+        <p>The <a href="https://github.com/pravikanth88-maker/speedydb#readme">README</a> shows how to run it as a server. By default it listens only on your own computer; opened to others, it encrypts every connection. A Windows program is being worked on.</p>
         <p>Something wrong or missing? <a href="https://github.com/pravikanth88-maker/speedydb/issues">Tell us on GitHub</a>.</p>
       </section>
     </main>

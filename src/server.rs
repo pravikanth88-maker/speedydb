@@ -23,7 +23,8 @@ use crate::catalog::{AuthConfig, Role};
 use crate::sql::{SqlEngine, SqlError};
 use std::collections::HashMap;
 use std::io::{BufRead, BufReader, Read, Write};
-use std::net::{TcpListener, TcpStream};
+use crate::net::{Conn, Tls};
+use std::net::TcpListener;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 use std::thread;
@@ -138,7 +139,7 @@ fn user_slot<'a>(m: &'a Mutex<HashMap<String, usize>>, user: &str) -> Option<Use
 
 /// `/sql` as an Arrow IPC stream: written batch by batch to the socket (no length, the
 /// connection closes at the end), so a large result is never copied into one buffer.
-fn arrow_resp(stream: &mut TcpStream, cors: &Option<String>, out: &crate::sql::SqlOutput) -> std::io::Result<()> {
+fn arrow_resp(stream: &mut Conn, cors: &Option<String>, out: &crate::sql::SqlOutput) -> std::io::Result<()> {
     LAST_STATUS.set(200);
     let cors_hdr = match cors {
         Some(o) => format!("Access-Control-Allow-Origin: {o}\r\nVary: Origin\r\n"),
@@ -158,12 +159,12 @@ fn arrow_resp(stream: &mut TcpStream, cors: &Option<String>, out: &crate::sql::S
 }
 
 /// `cors` is the request's Origin, set only when that origin is on the allow-list.
-fn http_resp(stream: &mut TcpStream, cors: &Option<String>, status: &str, ctype: &str, body: &str) -> std::io::Result<()> {
+fn http_resp(stream: &mut Conn, cors: &Option<String>, status: &str, ctype: &str, body: &str) -> std::io::Result<()> {
     http_resp_hdr(stream, cors, status, ctype, body, "")
 }
 
 /// `http_resp` with extra header lines (each ending in CRLF).
-fn http_resp_hdr(stream: &mut TcpStream, cors: &Option<String>, status: &str, ctype: &str, body: &str, extra: &str) -> std::io::Result<()> {
+fn http_resp_hdr(stream: &mut Conn, cors: &Option<String>, status: &str, ctype: &str, body: &str, extra: &str) -> std::io::Result<()> {
     LAST_STATUS.set(status.split(' ').next().and_then(|c| c.parse().ok()).unwrap_or(0));
     let cors_hdr = match cors {
         Some(o) => format!(
@@ -195,7 +196,7 @@ const DASHBOARD_HTML: &str = include_str!("../demo/dashboard.html");
 
 /// Serves a static HTML page with headers that keep it from loading anything foreign or
 /// being framed by another site.
-fn page_resp(stream: &mut TcpStream, html: &str) -> std::io::Result<()> {
+fn page_resp(stream: &mut Conn, html: &str) -> std::io::Result<()> {
     LAST_STATUS.set(200);
     let resp = format!(
         "HTTP/1.1 200 OK\r\nContent-Type: text/html; charset=utf-8\r\nContent-Length: {}\r\n\
@@ -267,7 +268,7 @@ fn base64_encode(input: &[u8]) -> String {
 
 /// A WebSocket client: `/ws` (every message) or `/t/<name>/ws` (that table's messages only).
 pub struct WsClient {
-    pub stream: TcpStream,
+    pub stream: Conn,
     pub table: Option<String>,
 }
 
@@ -303,7 +304,7 @@ fn broadcast_to(state: &ServerState, table: Option<&str>, text: &str) {
 }
 
 /// Read one header line, refusing lines longer than MAX_HEADER_LINE.
-fn read_line_limited(reader: &mut BufReader<TcpStream>, line: &mut String) -> std::io::Result<usize> {
+fn read_line_limited(reader: &mut BufReader<Conn>, line: &mut String) -> std::io::Result<usize> {
     let n = reader.by_ref().take(MAX_HEADER_LINE).read_line(line)?;
     if n as u64 == MAX_HEADER_LINE && !line.ends_with('\n') {
         return Err(std::io::Error::new(std::io::ErrorKind::InvalidData, "header line too long"));
@@ -323,11 +324,11 @@ fn bearer_token(headers: &HashMap<String, String>) -> Option<&str> {
 
 /// Handles one connection and records the request in `state.metrics` (path, status, time from
 /// the first byte read to the response written). WebSocket upgrades are not timed.
-fn handle_http(stream: TcpStream, state: Arc<ServerState>) -> std::io::Result<()> {
+fn handle_http(stream: impl Into<Conn>, state: Arc<ServerState>) -> std::io::Result<()> {
     let t0 = Instant::now();
     LAST_STATUS.set(0);
     let mut req: Option<(String, String)> = None;
-    let res = handle_http_inner(stream, &state, &mut req);
+    let res = handle_http_inner(stream.into(), &state, &mut req);
     if let Some((path, qs)) = req {
         if !is_ws_path(&path) {
             let status = match (LAST_STATUS.get(), &res) {
@@ -340,7 +341,7 @@ fn handle_http(stream: TcpStream, state: Arc<ServerState>) -> std::io::Result<()
     res
 }
 
-fn handle_http_inner(stream: TcpStream, state: &Arc<ServerState>, req: &mut Option<(String, String)>) -> std::io::Result<()> {
+fn handle_http_inner(stream: Conn, state: &Arc<ServerState>, req: &mut Option<(String, String)>) -> std::io::Result<()> {
     let state = Arc::clone(state);
     let mut reader = BufReader::new(stream.try_clone()?);
     let mut request_line = String::new();
@@ -373,11 +374,16 @@ fn handle_http_inner(stream: TcpStream, state: &Arc<ServerState>, req: &mut Opti
         }
     }
 
-    let content_len = headers
-        .get("content-length")
-        .and_then(|v| v.parse::<usize>().ok())
-        .unwrap_or(0)
-        .min(if path.starts_with("/t/") { MAX_TABLE_BODY } else { 4 * 1024 * 1024 });
+    let content_len = headers.get("content-length").and_then(|v| v.parse::<usize>().ok()).unwrap_or(0);
+    let most = if path.starts_with("/t/") { MAX_TABLE_BODY } else { 4 * 1024 * 1024 };
+    if content_len > most {
+        // (never cut: the rows after the limit would be lost without a word)
+        let mut s = stream;
+        http_resp(&mut s, &None, "413 Content Too Large", "application/json", &json_error(&format!("the request has {content_len} bytes, the limit is {most}: send it in parts")))?;
+        // read on a little, so that the client gets to see the answer
+        let _ = std::io::copy(&mut reader.take(content_len.min(1 << 30) as u64), &mut std::io::sink());
+        return Ok(());
+    }
     let mut body = vec![0u8; content_len];
     if content_len > 0 {
         reader.read_exact(&mut body)?;
@@ -432,10 +438,10 @@ fn handle_http_inner(stream: TcpStream, state: &Arc<ServerState>, req: &mut Opti
     let (role, user) = ident.unwrap_or((Role::Reader, String::new()));
     // Per-user concurrency: one user cannot take every query slot. Writes are not queries: they
     // are bounded by the WAL's group commit and the tables' tail limit (503 busy).
-    let is_query = path == "/sql" || (path.starts_with("/t/") && !path.ends_with("/ingest") && !path.ends_with("/create") && !is_ws_path(path));
+    let is_query = path == "/sql" || path == "/mcp" || (path.starts_with("/t/") && !path.ends_with("/ingest") && !path.ends_with("/create") && !is_ws_path(path));
     // table reads count as running queries (background merges yield to them); `/sql` counts
     // its own, queries only (not INSERTs)
-    let _reading = (is_query && path != "/sql").then(crate::gtable::QueryGuard::new);
+    let _reading = (is_query && path != "/sql" && path != "/mcp").then(crate::gtable::QueryGuard::new);
     let _slot = if is_query {
         match user_slot(&state.user_inflight, &user) {
             Some(s) => Some(s),
@@ -518,6 +524,11 @@ fn handle_http_inner(stream: TcpStream, state: &Arc<ServerState>, req: &mut Opti
             "application/json",
             &json_error("/find returned row positions of the retired .spdb engine; use GET /t/<name>/find?g=<group column>&key=..., or SQL"),
         ),
+        ("POST", "/mcp") => {
+            let a = crate::mcp::answer(&state.sql, &body_str, Some(&headers));
+            http_resp(&mut out_stream, &cors, a.status, "application/json", a.body.as_deref().unwrap_or(""))
+        }
+        ("GET" | "DELETE", "/mcp") => http_resp_hdr(&mut out_stream, &cors, "405 Method Not Allowed", "application/json", &json_error("POST only"), "Allow: POST\r\n"),
         ("POST", "/sql") => {
             let arrow = headers.get("accept").is_some_and(|a| a.contains("application/vnd.apache.arrow.stream"));
             // `?explain=1`: also how it ran (index answers, physical plan with metrics).
@@ -589,9 +600,9 @@ pub fn try_acquire(live: &Arc<AtomicUsize>, max: usize) -> Option<ConnGuard> {
     }
 }
 
-pub fn serve_http(addr: &str, state: Arc<ServerState>) -> Result<(), String> {
+pub fn serve_http(addr: &str, state: Arc<ServerState>, tls: Option<Tls>) -> Result<(), String> {
     let listener = TcpListener::bind(addr).map_err(|e| format!("http bind {addr} failed: {e}"))?;
-    println!("SpeedyDB HTTP/WS server listening on http://{addr}");
+    println!("SpeedyDB HTTP/WS server listening on {}://{addr}", if tls.is_some() { "https" } else { "http" });
     // Coalesced ingest notices to WebSocket clients: at most 20 a second per table, the latest
     // always delivered (16 writers would otherwise send thousands of frames a second).
     {
@@ -609,17 +620,21 @@ pub fn serve_http(addr: &str, state: Arc<ServerState>) -> Result<(), String> {
     }
     let live = Arc::new(AtomicUsize::new(0));
     for stream in listener.incoming() {
-        if let Ok(mut s) = stream {
+        if let Ok(s) = stream {
             let Some(guard) = try_acquire(&live, MAX_HTTP_CONNECTIONS) else {
-                let _ = http_resp(&mut s, &None, "503 Service Unavailable", "application/json", &json_error("too many connections"));
+                let _ = http_resp(&mut s.into(), &None, "503 Service Unavailable", "application/json", &json_error("too many connections"));
                 continue;
             };
             let _ = s.set_read_timeout(Some(READ_TIMEOUT));
             let _ = s.set_write_timeout(Some(READ_TIMEOUT));
-            let st = Arc::clone(&state);
+            let (st, tls) = (Arc::clone(&state), tls.clone());
             thread::spawn(move || {
                 let _g = guard;
-                let _ = handle_http(s, st);
+                let _ = match Conn::accept(s, tls.as_ref()) {
+                    Ok(s) => handle_http(s, st),
+                    Err(Some(s)) => http_resp(&mut s.into(), &None, "403 Forbidden", "application/json", &json_error("this server takes encrypted connections only: use https://")),
+                    Err(None) => Ok(()),
+                };
             });
         }
     }
@@ -719,6 +734,7 @@ fn default_viewport(state: &ServerState, params: &HashMap<String, String>) -> Re
 
 #[cfg(test)]
 mod tests {
+    use std::net::TcpStream;
     use super::*;
 
     const ADMIN: &str = "a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0";
