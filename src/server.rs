@@ -466,7 +466,8 @@ fn handle_http_inner(stream: Conn, state: &Arc<ServerState>, req: &mut Option<(S
             if state.ws_clients.lock().unwrap().len() >= MAX_WS_CLIENTS {
                 return http_resp(&mut out_stream, &cors, "503 Service Unavailable", "application/json", &json_error("too many websocket clients"));
             }
-            let _ = out_stream.set_read_timeout(None);
+            // (on Windows each copy of a socket has a timeout of its own: the one read from matters)
+            let _ = (reader.get_ref().set_read_timeout(None), out_stream.set_read_timeout(None));
             // A stalled page must not hold up broadcasts to everyone else.
             let _ = out_stream.set_write_timeout(Some(Duration::from_millis(250)));
             let accept_in = format!("{ws_key}258EAFA5-E914-47DA-95CA-C5AB0DC85B11");

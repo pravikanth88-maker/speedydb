@@ -880,7 +880,8 @@ fn handle_client(stream: TcpStream, engine: Arc<SqlEngine>, auth: Arc<AuthConfig
         return out.0.flush();
     };
     // Authenticated sessions may sit idle (e.g. an open psql prompt).
-    let _ = socket.set_read_timeout(None);
+    // (on Windows each copy of a socket has a timeout of its own: the one read from matters)
+    let _ = input.get_ref().set_read_timeout(None);
     let user = given.get("user").cloned().unwrap_or_else(|| "speedydb".into());
     out.msg(b'R', &0i32.to_be_bytes())?;
     for (k, v) in pgcat::SETTINGS.iter().filter(|s| matches!(s.0, "server_version" | "server_encoding" | "client_encoding" | "DateStyle" | "IntervalStyle" | "TimeZone" | "integer_datetimes" | "standard_conforming_strings")) {

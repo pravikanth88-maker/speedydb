@@ -194,6 +194,13 @@ def test_parameters_text_and_binary(pg):
         pg.x("SELECT $1, $2", (b"1",), (23,))
 
 
+def test_a_quiet_connection_stays(pg):
+    """The time limit for logging in (10 s) must not end a connection that waits."""
+    assert pg.q("SELECT 1") == [["1"]]
+    time.sleep(11)
+    assert pg.q("SELECT 1") == [["1"]]
+
+
 def test_row_limit_and_pieces(pg):
     cols, rows, tag = pg.x("SELECT t.* FROM public.trades t", most=200)
     assert len(rows) == 200 and tag == "more"

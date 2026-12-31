@@ -60,6 +60,10 @@ pub fn sync_or_defer(f: &File, path: &Path) -> std::io::Result<()> {
 /// fsyncs every file `sync_or_defer` put off (those since deleted are skipped), then their
 /// directories.
 pub fn sync_pending() -> std::io::Result<()> {
+    // One at a time: the list is shared by all tables, and who finds it empty must know that the
+    // files are on the disk, not that another table's save point is just syncing them.
+    static ONE: std::sync::Mutex<()> = std::sync::Mutex::new(());
+    let _one = ONE.lock().unwrap_or_else(|e| e.into_inner());
     let files = std::mem::take(&mut *PENDING.lock().unwrap());
     if files.is_empty() {
         return Ok(());
