@@ -16,6 +16,21 @@ use std::time::Duration;
 /// The server's certificate, ready to use.
 pub type Tls = Arc<ServerConfig>;
 
+/// Ends a connection after a last message, so that the message arrives: closing with something the
+/// client sent still unread makes the system drop what was on its way (seen on Windows). Reads
+/// at most 64 KB and one second.
+pub fn hang_up(mut s: TcpStream) {
+    let _ = s.shutdown(Shutdown::Write);
+    let _ = s.set_read_timeout(Some(Duration::from_millis(200)));
+    let (end, mut left, mut buf) = (std::time::Instant::now() + Duration::from_secs(1), 1 << 16, [0u8; 4096]);
+    while left > 0 && std::time::Instant::now() < end {
+        match s.read(&mut buf) {
+            Ok(n) if n > 0 => left -= n.min(left),
+            _ => break,
+        }
+    }
+}
+
 /// One end of a connection; clones share it, one of them reading while another writes.
 pub enum Conn {
     Plain(TcpStream),

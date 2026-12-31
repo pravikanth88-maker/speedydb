@@ -134,6 +134,8 @@ def duckdb_connect(parquet, sorted_db="", order_by=""):
         con = duckdb.connect()
         con.execute(f"CREATE VIEW hits AS {src}")
     con.execute("CREATE TEMP MACRO toDateTime(t) AS epoch_ms(t * 1000)")
+    if os.environ.get("DUCK_MEM"):  # e.g. 10GB: its default, 80% of all memory, may be more than is free
+        con.execute(f"SET memory_limit='{os.environ['DUCK_MEM']}'")
     return con, duckdb.__version__
 
 

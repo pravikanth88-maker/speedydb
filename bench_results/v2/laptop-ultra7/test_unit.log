@@ -1,8 +1,8 @@
    Compiling speedydb v2.0.0-dev (/src)
 warning: use of deprecated function `rustls::crypto::ring::default_provider`: no support for post-quantum algorithms
-   --> src/net.rs:216:85
+   --> src/net.rs:231:85
     |
-216 |     let config = ServerConfig::builder_with_provider(Arc::new(rustls::crypto::ring::default_provider()))
+231 |     let config = ServerConfig::builder_with_provider(Arc::new(rustls::crypto::ring::default_provider()))
     |                                                                                     ^^^^^^^^^^^^^^^^
     |
     = note: `#[warn(deprecated)]` on by default
@@ -188,11 +188,11 @@ warning: method `schema_ref` is never used
      |            ^^^^^^^^^^
 
 warning: field `schema` is never read
-   --> src/sql/mod.rs:339:9
+   --> src/sql/mod.rs:364:9
     |
-338 | pub struct Rows {
+363 | pub struct Rows {
     |            ---- field in this struct
-339 |     pub schema: SchemaRef,
+364 |     pub schema: SchemaRef,
     |         ^^^^^^
 
 warning: method `texts_of` is never used
@@ -276,165 +276,166 @@ help: use `let _ = ...` to ignore the expression or result
      |
 
 warning: `speedydb` (bin "speedydb" test) generated 34 warnings (run `cargo fix --bin "speedydb" -p speedydb --tests` to apply 7 suggestions)
-    Finished `release` profile [optimized] target(s) in 4m 54s
+    Finished `release` profile [optimized] target(s) in 3m 59s
      Running unittests src/main.rs (/target/fast/release/build/speedydb/a14ef740cc65571b/out/speedydb-a14ef740cc65571b)
 
-running 155 tests
-test encoding::tests::alp_compresses_decimal_prices_losslessly ... ok
-test catalog::tests::tokens_map_to_roles_and_unknown_tokens_get_nothing ... ok
+running 156 tests
 test encoding::tests::alp_preserves_every_ieee754_edge_case_bit_exact ... ok
-test encoding::tests::rle_roundtrip ... ok
-test encoding::tests::for_roundtrip_and_compression ... ok
-test format::tests::huge_row_count_is_rejected_without_allocating ... ok
+test catalog::tests::tokens_map_to_roles_and_unknown_tokens_get_nothing ... ok
 test encoding::tests::delta_roundtrip_sorted_timestamps ... ok
+test encoding::tests::for_roundtrip_and_compression ... ok
+test encoding::tests::rle_roundtrip ... ok
+test encoding::tests::alp_compresses_decimal_prices_losslessly ... ok
 test catalog::tests::token_file_is_created_then_reloaded ... ok
+test encoding::v4::tests::v4_roundtrip_bit_exact ... ok
+test format::tests::huge_row_count_is_rejected_without_allocating ... ok
+test encoding::v4::tests::v4_lazy_granule_skips_corrupt_pruned_granule_and_catches_when_read ... ok
+test format::tests::corrupt_byte_is_detected ... ok
+test encoding::v2::tests::v2_lossless_roundtrip_bit_exact ... ok
 test gtable::budget::tests::oversized_reservation_runs_alone ... ok
 test format::tests::roundtrip_with_footer ... ok
 test gtable::index::unpack_bench::unpack_speed ... ignored
-test format::tests::corrupt_byte_is_detected ... ok
-test format::tests::legacy_file_without_footer_loads ... ok
+test format::tests::truncated_file_is_rejected ... ok
 test gtable::skip::tests::like_patterns_give_the_trigrams_every_match_contains ... ok
 test gtable::skip::tests::literal_hashes_equal_stored_hashes_across_types ... ok
-test encoding::v2::tests::v2_lossless_roundtrip_bit_exact ... ok
 test gtable::skip::tests::bloom_has_no_false_negatives_and_few_false_positives ... ok
-test format::tests::truncated_file_is_rejected ... ok
-test encoding::v4::tests::v4_roundtrip_bit_exact ... ok
-test encoding::v4::tests::v4_lazy_granule_skips_corrupt_pruned_granule_and_catches_when_read ... ok
+test format::tests::legacy_file_without_footer_loads ... ok
 test gtable::budget::tests::reserve_waits_until_memory_is_given_back ... ok
 test gtable::sql::asof_runs_tests::asof_runs_equal_counting_sort ... ok
-test gtable::tests::asof_join_streamed_matches_brute_force ... ok
+test gtable::tests::asof_join_from_the_index_equals_the_column_path ... ok
 test gtable::tests::asof_join_matches_brute_force ... ok
-test gtable::tests::dash_codec_roundtrip_edge_cases ... ok
+test gtable::tests::added_columns_are_null_before_and_kept_after ... ok
+test gtable::tests::adopt_existing_part_files ... ok
+test gtable::tests::asof_join_streamed_matches_brute_force ... ok
+test gtable::tests::cell_layouts_agree_and_large_aggregations_are_capped ... ok
+test gtable::tests::brush_cells_equal_exact_brush ... ok
 test gtable::tests::dash_codec_speed ... ignored
 test gtable::tests::dash_file_probe ... ignored
 test gtable::tests::dash_v1_and_v2_files_read_the_same ... ok
-test gtable::tests::cell_layouts_agree_and_large_aggregations_are_capped ... ok
-test gtable::tests::brush_cells_equal_exact_brush ... ok
+test gtable::tests::dash_codec_roundtrip_edge_cases ... ok
 test gtable::tests::date_bin_groups_from_the_index ... ok
-test gtable::tests::asof_join_from_the_index_equals_the_column_path ... ok
 test gtable::tests::day_partitions_split_folds_and_bound_merges ... ok
+test gtable::tests::concurrent_folds_keep_commit_order ... ok
+test gtable::tests::bloom_and_ngram_skip_indexes ... ok
 test gtable::tests::distinct_group_keys_from_the_index ... ok
 test gtable::tests::dedup_drops_retried_rows_wherever_the_originals_are ... ok
 test gtable::tests::decimal_prices_stay_exact ... ok
-test gtable::tests::bloom_and_ngram_skip_indexes ... ok
-test gtable::tests::delete_and_update_wait_for_a_fold_in_flight ... ok
-test gtable::tests::concurrent_folds_keep_commit_order ... ok
-test gtable::tests::adopt_existing_part_files ... ok
-test gtable::tests::added_columns_are_null_before_and_kept_after ... ok
 test gtable::tests::explain_reports_index_answers_and_plan_metrics ... ok
+test gtable::tests::delete_and_update_wait_for_a_fold_in_flight ... ok
+test gtable::tests::drop_before_removes_old_rows_and_keeps_order ... ok
 test gtable::tests::full_tail_queues_commits_until_a_fold_makes_room ... ok
 test gtable::tests::index_operations_match_brute_force ... ok
+test gtable::tests::folds_of_many_batches_write_the_order_their_index_has ... ok
+test gtable::tests::info_during_folds_does_not_deadlock ... ok
 test gtable::tests::integer_time_buckets_from_the_index_equal_in_memory ... ok
+test gtable::tests::general_table_ingest_fold_reopen_merge_and_sql ... ok
 test gtable::tests::line_protocol_rows_commit_like_csv ... ok
 test gtable::tests::m2_fold_cost ... ignored
-test gtable::tests::drop_before_removes_old_rows_and_keeps_order ... ok
-test gtable::tests::info_during_folds_does_not_deadlock ... ok
-test gtable::tests::narrow_integer_value_column_compared_with_float_literal ... ok
-test gtable::tests::nan_rows_match_value_filters_like_in_memory ... ok
 test gtable::tests::large_parts_merge_by_tiers ... ok
-test gtable::tests::periods_number_calendar_units ... ok
-test gtable::tests::folds_of_many_batches_write_the_order_their_index_has ... ok
+test gtable::tests::nan_rows_match_value_filters_like_in_memory ... ok
+test gtable::tests::narrow_integer_value_column_compared_with_float_literal ... ok
 test gtable::tests::materialized_view_equals_its_query ... ok
+test gtable::tests::grid_pages_at_any_offset_match_a_full_sort ... ok
+test gtable::tests::periods_number_calendar_units ... ok
+test gtable::tests::online_backup_is_consistent_and_restores ... ok
+test gtable::tests::large_fold_writes_files_in_parallel ... ok
 test gtable::tests::primary_key_rejects_duplicates ... ok
-test gtable::tests::general_table_ingest_fold_reopen_merge_and_sql ... ok
 test gtable::tests::sample_by_fills_and_macros ... ok
-test gtable::tests::several_value_columns_and_linear_expressions_from_the_index ... ok
 test gtable::tests::pinned_table_answers_the_same_and_holds_its_blocks ... ok
 test gtable::tests::scans_skip_granules_by_index_statistics ... ok
-test gtable::tests::grid_pages_at_any_offset_match_a_full_sort ... ok
+test gtable::tests::several_value_columns_and_linear_expressions_from_the_index ... ok
 test gtable::tests::sql_creates_inserts_and_drops_durable_tables ... ok
-test gtable::tests::large_fold_writes_files_in_parallel ... ok
+test gtable::tests::sql_delete_and_update_rewrite_parts ... ok
 test gtable::tests::tail_chunk_totals_answer_like_parts ... ok
+test gtable::tests::streaming_index_merge_equals_whole_merge ... ok
 test gtable::tests::time_runs_read_in_place_equal_decoded_for_every_codec ... ok
 test gtable::tests::time_slices_through_sub_zones_equal_in_memory ... ok
-test gtable::tests::online_backup_is_consistent_and_restores ... ok
-test gtable::tests::time_slices_through_the_time_projection_equal_in_memory ... ok
 test gtable::tests::time_ordered_folds_sort_only_scrambled_arrivals ... ok
-test gtable::tests::wal_records_are_compressed_and_round_trip ... ok
-test gtable::tests::sql_delete_and_update_rewrite_parts ... ok
-test gtable::tests::widened_common_expression_from_the_index ... ok
+test gtable::tests::time_slices_through_the_time_projection_equal_in_memory ... ok
+test gtable::tests::transactions_commit_across_tables_or_not_at_all ... ok
 test gtable::tests::variance_and_stddev_from_the_index ... ok
+test gtable::tests::wal_records_are_compressed_and_round_trip ... ok
+test gtable::tests::transactions_are_atomic_for_concurrent_readers ... ok
+test gtable::tests::randomized_transaction_checker ... ok
+test gtable::tests::widened_common_expression_from_the_index ... ok
 test metrics::tests::buckets_are_monotonic_and_bounded ... ok
 test metrics::tests::percentiles_and_slow_ring ... ok
 test metrics::tests::total_memory_is_detected ... ok
 test pgwire::tests::pgwire_handshake_and_simple_query_roundtrip ... ok
 test server::tests::connection_cap_refuses_extra_clients ... ok
-test gtable::tests::transactions_commit_across_tables_or_not_at_all ... ok
-test gtable::tests::streaming_index_merge_equals_whole_merge ... ok
+test gtable::tests::wide_rows_sort_in_runs_of_bounded_memory ... ok
+test gtable::window_join::tests::window_join_matches_brute_force ... ok
 test spb::alp::tests::computed_values_come_back_exactly ... ok
 test spb::alp::tests::damaged_payloads_are_refused ... ok
-test spb::alp::tests::decimals_round_trip_bit_for_bit_and_shrink ... ok
+test spb::agg::tests::aggregates_from_blocks_equal_datafusion_s ... ok
 test spb::alp::tests::exceptions_come_back_exactly ... ok
 test spb::alp::tests::true_doubles_stay_raw ... ok
 test spb::calc::tests::bounds_find_every_overflow ... ok
+test spb::alp::tests::decimals_round_trip_bit_for_bit_and_shrink ... ok
 test spb::file::tests::a_new_version_only_for_parts_with_new_types ... ok
 test spb::file::tests::damaged_parts_are_refused ... ok
-test gtable::window_join::tests::window_join_matches_brute_force ... ok
-test gtable::tests::wide_rows_sort_in_runs_of_bounded_memory ... ok
+test spb::file::tests::open_part_survives_delete_and_rename ... ok
+test spb::file::tests::parts_round_trip_every_kind ... ok
 test spb::file::tests::unsupported_types_are_named ... ok
-test spb::agg::tests::aggregates_from_blocks_equal_datafusion_s ... ok
+test spb::file::tests::footer_index_opens_parts_as_their_own_footers_do ... ok
 test spb::ints::tests::damaged_blocks_are_refused ... ok
 test spb::ints::tests::every_encoding_and_width_decodes_in_order ... ok
-test spb::file::tests::parts_round_trip_every_kind ... ok
-test spb::file::tests::footer_index_opens_parts_as_their_own_footers_do ... ok
+test server::tests::http_server_rbac_viewport_brush_and_ingest_on_the_default_table ... ok
+test spb::groups::tests::few_groups_from_blocks_equal_datafusion_s ... ok
 test spb::share::tests::a_partition_run_alone_or_again_reads_its_own_share ... ok
 test spb::share::tests::a_run_after_an_abandoned_one_reads_every_block_once ... ok
 test spb::share::tests::an_idle_partition_takes_the_back_half_of_the_largest_share ... ok
-test server::tests::http_server_rbac_viewport_brush_and_ingest_on_the_default_table ... ok
+test spb::share::tests::every_block_is_read_once_per_run ... ok
 test spb::share::tests::overlapping_runs_each_read_every_block_once ... ok
 test spb::table::tests::a_blocks_cut_keeps_its_top_k_and_ties ... ok
-test spb::share::tests::every_block_is_read_once_per_run ... ok
-test spb::table::tests::bits_of_picked_rows_spread_over_the_block ... ok
 test spb::table::tests::a_sample_reads_runs_spread_over_the_table_through_its_filters ... ok
-test spb::groups::tests::few_groups_from_blocks_equal_datafusion_s ... ok
+test spb::table::tests::bits_of_picked_rows_spread_over_the_block ... ok
 test spb::nested::tests::damaged_blocks_do_not_crash ... ok
 test spb::table::tests::decimals_answer_as_the_same_rows_in_memory ... ok
+test spb::table::tests::queries_over_spb_equal_the_same_rows_in_memory ... ok
 test spb::table::tests::sorted_files_merge_without_a_full_sort ... ok
 test spb::text::tests::blocks_without_stored_code_counts_search_and_decode_the_same ... ok
-test spb::text::tests::find_in_values_matches_a_search_of_each_value ... ok
 test spb::text::tests::damaged_text_is_refused ... ok
-test spb::text::tests::text_blocks_round_trip ... ok
+test spb::text::tests::find_in_values_matches_a_search_of_each_value ... ok
 test spb::text::tests::substring_search_on_compressed_text_equals_decoding ... ok
-test spb::wide::tests::wide_blocks_decode_to_the_same_values ... ok
+test spb::text::tests::text_blocks_round_trip ... ok
 test spb::text::tests::urls_compress_well ... ok
-test spb::table::tests::queries_over_spb_equal_the_same_rows_in_memory ... ok
+test spb::wide::tests::wide_blocks_decode_to_the_same_values ... ok
+test spb::nested::tests::every_type_comes_back_whole_and_by_rows ... ok
+test spb::table::tests::top_k_reads_best_blocks_first_and_skips_the_rest ... ok
 test sql::decimals::tests::a_double_becomes_the_digits_it_was_written_with ... ok
 test sql::decimals::tests::constants_beside_decimals_are_exact ... ok
 test sql::decimals::tests::long_constants_keep_their_digits ... ok
-test spb::nested::tests::every_type_comes_back_whole_and_by_rows ... ok
 test sql::files::tests::a_table_of_an_earlier_build_still_opens ... ok
-test gtable::tests::transactions_are_atomic_for_concurrent_readers ... ok
-test spb::table::tests::top_k_reads_best_blocks_first_and_skips_the_rest ... ok
-test gtable::tests::randomized_transaction_checker ... ok
+test sql::files::tests::import_rolls_parts_and_queries_match_parquet ... ok
+test sql::codes::tests::text_dicts_old_and_new_layouts_hold_the_same_texts ... ok
+test sql::codes::tests::codes_give_the_same_answers ... ok
+test sql::files::tests::sorted_import_records_its_key_and_spreads_filtered_aggregates ... ok
 test sql::intgroup::tests::whole_runs_equal_value_by_value ... ok
 test sql::latest_on::tests::rewrites_latest_on_and_by ... ok
 test sql::radix_probe::tests::radix_probe ... ignored
 test sql::sample_by::tests::rewrites_sample_by_with_keys_macros_and_tail ... ok
 test sql::tests::a2_concurrent_ddl_invalidation_stress ... ok
+test sql::files::tests::spb_import_with_text_codes_answers_as_parquet_does ... ok
 test sql::tests::a2_now_is_not_cached ... ok
 test sql::tests::a2_plan_cache_hits_and_invalidates_on_ddl_and_register ... ok
-test sql::files::tests::sorted_import_records_its_key_and_spreads_filtered_aggregates ... ok
-test sql::files::tests::spb_import_with_text_codes_answers_as_parquet_does ... ok
 test sql::files::tests::imports_write_spb_or_vortex_for_types_spb_lacks ... ok
 test sql::tests::count_distinct_in_partitioned_sets_equals_datafusion ... ok
-test sql::files::tests::import_rolls_parts_and_queries_match_parquet ... ok
+test sql::tests::group_by_text_is_chosen_from_a_sample ... ok
+test sql::tests::int_group_by_top_k_and_narrow_states_equal_datafusion ... ok
 test sql::tests::roles_and_disabled_statements ... ok
 test sql::trading::tests::vwap_and_twa_by_hand ... ok
 test sql::transfer::tests::a_bloom_filter_finds_every_key_and_few_others ... ok
 test sql::transfer::tests::an_exact_filter_is_asked_to_the_end ... ok
-test sql::codes::tests::text_dicts_old_and_new_layouts_hold_the_same_texts ... ok
-test sql::transfer::tests::keys_of_whole_numbers_are_exact_when_close_together ... ok
 test sql::transfer::tests::joins_with_filters_between_tables_give_the_same_rows ... ok
+test sql::transfer::tests::keys_of_whole_numbers_are_exact_when_close_together ... ok
+test sql::tests::int_group_by_in_partitioned_maps_equals_datafusion ... ok
 test tune::tests::a_setting_must_win_clearly_and_hurt_nothing ... ok
 test storage::wal::tail_tests::replay_drops_any_unacknowledged_tail_and_rejects_damage_in_closed_segments ... ok
 test tune::tests::settings_file_is_checked ... ok
-test sql::codes::tests::codes_give_the_same_answers ... ok
-test sql::tests::latest_on_partition_by_after_filter ... ok
-test sql::tests::group_by_text_is_chosen_from_a_sample ... ok
-test sql::tests::int_group_by_top_k_and_narrow_states_equal_datafusion ... ok
 test tune::tests::every_setting_gives_the_same_answers ... ok
-test sql::tests::int_group_by_in_partitioned_maps_equals_datafusion ... ok
+test sql::tests::latest_on_partition_by_after_filter ... ok
 test gtable::tests::part_indexes_describe_the_rows_at_their_place ... ok
 
-test result: ok. 150 passed; 0 failed; 5 ignored; 0 measured; 0 filtered out; finished in 47.14s
+test result: ok. 151 passed; 0 failed; 5 ignored; 0 measured; 0 filtered out; finished in 35.47s
 

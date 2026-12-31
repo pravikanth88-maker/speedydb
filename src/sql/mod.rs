@@ -216,7 +216,32 @@ pub trait DurableCatalog: Send + Sync {
     }
 }
 
+/// Rules and locks SpeedyDB does not keep are refused: accepted and ignored, they let through the
+/// very rows or races they are there to stop.
+fn refuse_unkept(s: &SqlStatement) -> Result<(), String> {
+    use datafusion::sql::sqlparser::ast::ColumnOption;
+    match s {
+        SqlStatement::Query(q) if !q.locks.is_empty() => Err("SELECT .. FOR UPDATE / FOR SHARE: row locks are not supported yet".into()),
+        SqlStatement::CreateTable(ct) => {
+            if let Some(c) = ct.constraints.first() {
+                return Err(format!("CREATE TABLE: {c}: not enforced yet, so not accepted. WITH (primary_key = 'col') refuses rows equal on the time column and col"));
+            }
+            for c in &ct.columns {
+                for o in &c.options {
+                    // temporary tables are DataFusion's, which fills defaults in
+                    if !matches!(o.option, ColumnOption::Null | ColumnOption::NotNull | ColumnOption::Comment(_)) && !(ct.temporary && matches!(o.option, ColumnOption::Default(_))) {
+                        return Err(format!("CREATE TABLE: column {}: {}: not enforced yet, so not accepted", c.name, o.option));
+                    }
+                }
+            }
+            Ok(())
+        }
+        _ => Ok(()),
+    }
+}
+
 fn statement_role(s: &SqlStatement) -> Result<(Role, Kind), String> {
+    refuse_unkept(s)?;
     Ok(match s {
         SqlStatement::Query(_) => (Role::Reader, Kind::Query),
         SqlStatement::ShowTables { .. } | SqlStatement::ShowColumns { .. } => (Role::Reader, Kind::Query),

@@ -78,6 +78,7 @@
         <div>
           <h2>Where it is slower</h2>
           <p>DuckDB is faster on TPC-H, a test with many joins, and far ahead on its query 18. On the Join Order Benchmark the two are level.</p>
+          <p>QuestDB finds the latest row per key about 50 times faster, and answered most of our ten time-series queries faster. SpeedyDB took in the rows faster and needed less than half the disk space.</p>
           <p>Every answer is checked against DuckDB's. The rules allow no code for a particular query and no results kept between runs, and misses are written down next to wins.</p>
           <p><a href="https://github.com/pravikanth88-maker/speedydb/tree/main/bench_results">See the raw results</a></p>
         </div>
@@ -110,7 +111,7 @@
 
       <section id="start">
         <h2>Get started</h2>
-        <p>SpeedyDB is an early version. There is no installer yet, so you build it from source on Linux, or in Docker on Windows. You need Rust and clang, and the build takes about 10 minutes.</p>
+        <p>SpeedyDB is an early version. There is no installer yet, so you build it from source on Linux or Windows. You need Rust, and clang on Linux or Microsoft's C++ build tools on Windows. The build takes 10 to 30 minutes.</p>
         <pre tabindex="0"><code>git clone https://github.com/pravikanth88-maker/speedydb
 cd speedydb
 cargo build --release</code></pre>
@@ -118,7 +119,7 @@ cargo build --release</code></pre>
         <pre tabindex="0"><code>target/release/speedydb import sales.csv sales/
 echo "SELECT city, SUM(sales) FROM sales GROUP BY city" &gt; queries.sql
 target/release/speedydb sql-batch - --table sales=sales/ &lt; queries.sql</code></pre>
-        <p>The <a href="https://github.com/pravikanth88-maker/speedydb#readme">README</a> shows how to run it as a server. By default it listens only on your own computer; opened to others, it encrypts every connection. A Windows program is being worked on.</p>
+        <p>The <a href="https://github.com/pravikanth88-maker/speedydb#readme">README</a> shows how to run it as a server. By default it listens only on your own computer; opened to others, it encrypts every connection.</p>
         <p>Something wrong or missing? <a href="https://github.com/pravikanth88-maker/speedydb/issues">Tell us on GitHub</a>.</p>
       </section>
     </main>

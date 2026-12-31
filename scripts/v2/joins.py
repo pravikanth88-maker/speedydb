@@ -30,7 +30,7 @@ SWITCHES |= {f"new_{x}": {J: "on", L: "on", "SPEEDYDB_JOINS2": x} for x in ("abc
 what = sys.argv[1]
 ROUNDS = int(sys.argv[2]) if len(sys.argv) > 2 else 3
 OUT = sys.argv[3] if len(sys.argv) > 3 and sys.argv[3] != "-" else None
-ROOT = f"/work/{what}"
+ROOT = f"{os.environ.get('BENCH_DATA', '/work')}/{what}"  # BENCH_DATA: the folder with job/ and tpch10/
 Q = re.sub(r"\bat(?=\.)|(?<=AS )at\b", '"at"', open(f"{ROOT}/queries.sql").read()).splitlines()
 NAMES = open(f"{ROOT}/names.txt").read().split() if what == "job" else [str(i + 1) for i in range(len(Q))]
 if len(sys.argv) > 4:
@@ -47,7 +47,7 @@ def start(a):
 
 
 P = {a: start(a) for a in ARMS if a != "duckdb"}
-D = duckdb.connect(f"{ROOT}/{'job' if what == 'job' else 'tpch'}.duckdb", read_only=True, config={"memory_limit": "6GB"})
+D = duckdb.connect(f"{ROOT}/{'job' if what == 'job' else 'tpch'}.duckdb", read_only=True, config={"memory_limit": os.environ.get("DUCK_MEM", "6GB")})
 
 
 def cell(v):

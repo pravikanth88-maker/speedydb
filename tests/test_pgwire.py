@@ -354,3 +354,43 @@ def test_decimals_stay_exact_in_pieces(pg):
     sql = "SELECT CAST(12345678901234567.89 AS DECIMAL(20,2)) AS x, NULL AS y FROM generate_series(1, 3)"
     whole = pg.x(sql)[1]
     assert whole[0] == [b"12345678901234567.89", None] and pg.x(sql, most=2, portal="C_9")[1] == whole[:2]
+
+
+def test_dbeaver_grid_edits(pg):
+    """Changing, adding and deleting a row in DBeaver's grid: every old value is compared, NULLs with IS NULL."""
+    pg.q("CREATE TABLE grid (time TIMESTAMP NOT NULL, sensor TEXT, value DOUBLE, ok BOOLEAN, price DECIMAL(10,2)) WITH (time = 'time')")
+    add = "INSERT INTO public.grid (\"time\", sensor, value, ok, price) VALUES($1, $2, $3, $4, $5)"
+    types = (0, 1043, 701, 16, 1700)
+    assert pg.x(add, (b"2026-01-01 10:00:00+05:30"[:19], b"a", b"21.5", b"t", b"1.50"), types)[2] == "INSERT 0 1"
+    assert pg.x(add, (b"2026-01-01 10:02:00", b"c", None, b"t", None), types)[2] == "INSERT 0 1"
+    old = "WHERE \"time\"=$2 AND sensor=$3 AND value{} AND ok=$4 AND price{}"
+    _, _, tag = pg.x("UPDATE public.grid\n\tSET value=$1\n\t" + old.format(" IS NULL", " IS NULL"),
+                     (b"20.5", b"2026-01-01 10:02:00", b"c", b"t"), (701, 0, 1043, 16))
+    assert tag == "UPDATE 1"
+    _, _, tag = pg.x("UPDATE public.grid\n\tSET price=$1\n\t" + old.format("=$5", "=$6"),
+                     (b"9.99", b"2026-01-01 10:00:00", b"a", b"t", b"21.5", b"1.50"), (1700, 0, 1043, 16, 701, 1700))
+    assert tag == "UPDATE 1"
+    assert pg.q("SELECT sensor, value, price FROM grid ORDER BY time") == [["a", "21.5", "9.99"], ["c", "20.5", None]]
+    _, _, tag = pg.x("DELETE FROM public.grid\n\tWHERE \"time\"=$1 AND sensor=$2 AND value=$3 AND ok=$4 AND price IS NULL",
+                     (b"2026-01-01 10:02:00", b"c", b"20.5", b"t"), (0, 1043, 701, 16))
+    assert tag == "DELETE 1" and pg.q("SELECT sensor FROM grid") == [["a"]]
+    # its sort, filter and row count
+    assert pg.q("SELECT * FROM public.trades t WHERE name LIKE '%99%' ORDER BY t.price DESC LIMIT 1")[0][1] == "2999"
+    assert pg.q("select count(*) from ( SELECT * FROM trades ) dbvrcnt") == [["3000"]]
+
+
+def test_nothing_accepted_and_ignored(pg):
+    """A key, rule, default or row lock that is not kept is refused, and no table is left behind."""
+    for cols in ("id BIGINT PRIMARY KEY", "id BIGINT UNIQUE", "id BIGINT, PRIMARY KEY (id)", "id BIGINT, UNIQUE (id)", "id BIGINT DEFAULT 5",
+                 "id BIGINT CHECK (id > 0)", "id BIGINT REFERENCES trades(id)"):
+        for temporary in ("", "TEMPORARY "):
+            if temporary and "DEFAULT" in cols:
+                continue
+            with pytest.raises(PgError, match="not enforced yet"):
+                pg.q(f"CREATE {temporary}TABLE ruled (at TIMESTAMP NOT NULL, {cols})")
+    with pytest.raises(PgError):
+        pg.q("SELECT * FROM ruled")
+    for lock in ("FOR UPDATE", "FOR SHARE"):
+        with pytest.raises(PgError, match="row locks"):
+            pg.q(f"SELECT * FROM trades WHERE id = 1 {lock}")
+    pg.q("CREATE TABLE plain_rules (at TIMESTAMP NOT NULL, id BIGINT NULL)")

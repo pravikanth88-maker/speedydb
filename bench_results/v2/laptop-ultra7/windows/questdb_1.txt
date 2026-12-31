@@ -1,0 +1,15 @@
+speedydb {'rows_per_s': 3844663, 'seconds': 5.2, 'queryable_after_s': 0.1, 'ack_ms_median': 12.4, 'ack_ms_p99': 125.2, 'disk_mb': 587}
+questdb_sync {'rows_per_s': 2285114, 'seconds': 8.8, 'queryable_after_s': 0.2, 'ack_ms_median': 14.1, 'ack_ms_p99': 355.4, 'disk_mb': 1437}
+questdb {'rows_per_s': 2540347, 'seconds': 7.9, 'queryable_after_s': 0.2, 'ack_ms_median': 10.2, 'ack_ms_p99': 341.6, 'disk_mb': 1414}
+median ms                       speedydb  questdb_sync       questdb   answers
+total                               2.20          8.45          7.45   equal
+by symbol                           3.89         81.02         93.63   equal
+by venue, one hour                  7.25          6.28          6.31   equal
+one symbol, one hour                3.06          3.59          7.21   equal
+minute bars, one symbol            16.12         17.76         18.41   equal
+hour totals                        35.77          8.84          7.61   equal
+latest per symbol                 291.10          5.52          4.72   equal
+price filter                       15.84         18.33         14.86   equal
+largest trades                     26.66          3.15          3.27   equal
+two keys                          209.62        100.42        110.04   equal
+geometric mean                     17.58         12.27         12.74

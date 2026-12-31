@@ -1,0 +1,13 @@
+Q22  speedydb     783.8 ms   duckdb    1753.3 ms   equal
+Q23  speedydb    2030.7 ms   duckdb    2253.8 ms   equal
+Q24  speedydb      64.6 ms   duckdb     177.1 ms   equal
+Q25  speedydb      24.4 ms   duckdb      50.8 ms   equal up to ties
+Q26  speedydb      72.2 ms   duckdb     420.8 ms   equal
+Q27  speedydb      14.3 ms   duckdb      64.1 ms   equal
+Q28  speedydb     638.9 ms   duckdb    3268.1 ms   equal
+Q29  speedydb   11919.1 ms   duckdb   24392.4 ms   equal
+Q30  speedydb      32.1 ms   duckdb      83.0 ms   equal
+Q31  speedydb     609.8 ms   duckdb    2854.0 ms   equal up to ties
+Q32  speedydb     706.7 ms   duckdb    5930.0 ms   equal up to ties
+Q33  speedydb    2479.3 ms   duckdb   42650.4 ms   equal up to ties
+Q34  speedydb     694.5 ms   duckdb   62415.7 ms   equal

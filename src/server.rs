@@ -632,7 +632,14 @@ pub fn serve_http(addr: &str, state: Arc<ServerState>, tls: Option<Tls>) -> Resu
                 let _g = guard;
                 let _ = match Conn::accept(s, tls.as_ref()) {
                     Ok(s) => handle_http(s, st),
-                    Err(Some(s)) => http_resp(&mut s.into(), &None, "403 Forbidden", "application/json", &json_error("this server takes encrypted connections only: use https://")),
+                    Err(Some(s)) => match s.try_clone() {
+                        Ok(c) => {
+                            let r = http_resp(&mut c.into(), &None, "403 Forbidden", "application/json", &json_error("this server takes encrypted connections only: use https://"));
+                            crate::net::hang_up(s);
+                            r
+                        }
+                        Err(e) => Err(e),
+                    },
                     Err(None) => Ok(()),
                 };
             });

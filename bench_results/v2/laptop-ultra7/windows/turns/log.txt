@@ -1,0 +1,13 @@
+19:51:09 battery-status 2 free 19.1 GB before a r1
+19:51:21 battery-status 2 free 19.0 GB after a r1
+19:51:33 battery-status 2 free 19.2 GB duckdb a r1
+19:53:39 battery-status 2 free 19.6 GB after b r1
+19:54:13 battery-status 2 free 19.5 GB before b r1
+19:54:52 battery-status 2 free 19.8 GB duckdb b r1
+20:00:06 battery-status 2 free 19.7 GB after a r2
+20:00:20 battery-status 2 free 20.2 GB before a r2
+20:00:36 battery-status 2 free 20.1 GB duckdb a r2
+20:02:46 battery-status 2 free 19.9 GB before b r2
+20:03:28 battery-status 2 free 20.2 GB after b r2
+20:04:02 battery-status 2 free 20.4 GB duckdb b r2
+20:09:37 battery-status 2 free 20.7 GB

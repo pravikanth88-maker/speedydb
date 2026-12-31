@@ -12,7 +12,7 @@ Website: <https://pravikanth88-maker.github.io/speedydb/>
 ## Quick start
 
 Linux, with Rust, clang and libclang (`apt install clang libclang-dev`). The build takes about 10 minutes.
-On Windows, build and run it in Docker for now ([below](#building-and-testing)).
+On Windows, the same command works with Rust and Microsoft's C++ build tools.
 
 ```bash
 cargo build --release
@@ -179,9 +179,34 @@ Old Vortex tables still open. SPB now stores decimals, lists, structs, maps and 
 **Totals over decimals** (laptop, 31 December 2026, repeats): TPC-H query 1 went from 2,011 to 426 ms (DuckDB 374 ms),
 few-group totals on made-up payments from 137 to 58 ms (DuckDB 77 ms).
 
+**Native Windows, without Docker** (laptop, 31 December 2026, repeats, geometric mean, every compared answer equal):
+
+| | SpeedyDB | DuckDB 2.0.1 |
+|---|---|---|
+| ClickBench, 43 queries, 100M rows | **52 ms** | 207 ms with a new process per query, 388 ms in one long process |
+| TPC-H at 10 GB, 22 queries | **197 ms** (all added up: 8.2 s) | 233 ms (added up: **6.8 s**) |
+| Join Order Benchmark, 113 queries | **70 ms** | 109 ms |
+
+DuckDB does clearly worse on Windows here than on Linux on the same laptop, so this is not its general speed.
+
+**Against QuestDB 10.4.0** (native Windows, same laptop, 20 million random trades sent by 8 clients in
+batches of 10,000, two runs in opposite order, all answers equal; `scripts/v2/questdb_compare.py`):
+
+| | SpeedyDB | QuestDB, on disk before it confirms | QuestDB's default |
+|---|---|---|---|
+| Rows taken in per second | **3.8M and 3.2M** | 2.3M and 2.3M | 2.5M and 2.5M |
+| On disk afterwards | **587 and 516 MB** | 1,437 and 1,457 MB | 1,414 and 1,323 MB |
+| Ten queries, geometric mean of repeats | 17.6 and 16.7 ms | **12.3 and 11.0 ms** | 12.7 and 13.1 ms |
+
+SpeedyDB is far faster on totals by symbol (4 ms against 76-81). QuestDB is far faster on the latest row per
+symbol (5 ms against 271-291), and faster on the last 20 rows matching a filter (3 against 17-27), totals
+per hour (7-9 against 20-36) and totals by two keys (86-100 against 173-210).
+
 ## Not there yet
 
-- Installers. A native Windows build is being tested.
+- Installers.
+- `LATEST ON` over a whole table reads far too much: about 50x slower than QuestDB.
+- Primary keys, unique and foreign keys, row locks and updates inside a transaction: refused with a clear error for now ([plan](docs/PLAN_APPLICATION_DB.md)).
 - DBeaver connects through its PostgreSQL driver, but browsing and editing in it are not fully tested yet.
 - Copying whole databases from PostgreSQL and ClickHouse.
 - TPC-H query 18 (a large GROUP BY with joins) is about 5x slower than in DuckDB.
@@ -196,7 +221,7 @@ few-group totals on made-up payments from 137 to 58 ms (DuckDB 77 ms).
 
 ## Building and testing
 
-Everything runs in Docker (Linux), so Windows and Linux machines behave the same.
+The scripts run everything in Docker (Linux), so Windows and Linux machines behave the same.
 
 ```bash
 bash scripts/v2/home_setup.sh              # build the images and SpeedyDB, download (14 GB) and import ClickBench's table, run all tests

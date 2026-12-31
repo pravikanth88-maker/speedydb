@@ -67,6 +67,7 @@ pub fn serve_ilp(addr: &str, tables: Arc<Tables>, auth: Arc<AuthConfig>, tls: Op
                 }
                 Err(Some(mut stream)) => {
                     let _ = stream.write_all(b"error: this server takes encrypted connections only (TLS)\n");
+                    crate::net::hang_up(stream);
                 }
                 Err(None) => {}
             }

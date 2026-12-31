@@ -1,0 +1,111 @@
+{
+ "duckdb_version": "2.0.1",
+ "memory_limit": "12GB",
+ "results": [
+  {
+   "q": 1,
+   "duckdb_first_ms": 18.895199988037348,
+   "duckdb_hot_ms": 0.4640999832190573
+  },
+  {
+   "q": 2,
+   "duckdb_first_ms": 50.44449999695644,
+   "duckdb_hot_ms": 7.07019999390468
+  },
+  {
+   "q": 3,
+   "duckdb_first_ms": 68.16550000803545,
+   "duckdb_hot_ms": 34.42330000689253
+  },
+  {
+   "q": 4,
+   "duckdb_first_ms": 234.49120001168922,
+   "duckdb_hot_ms": 45.340900018345565
+  },
+  {
+   "q": 5,
+   "duckdb_first_ms": 536.134599999059,
+   "duckdb_hot_ms": 544.7579000028782
+  },
+  {
+   "q": 6,
+   "duckdb_first_ms": 1107.990000047721,
+   "duckdb_hot_ms": 960.2719999966212
+  },
+  {
+   "q": 7,
+   "duckdb_first_ms": 12.757500051520765,
+   "duckdb_hot_ms": 4.888200026471168
+  },
+  {
+   "q": 8,
+   "duckdb_first_ms": 18.485400010831654,
+   "duckdb_hot_ms": 8.604499977082014
+  },
+  {
+   "q": 9,
+   "duckdb_first_ms": 701.8444000277668,
+   "duckdb_hot_ms": 672.2168999840505
+  },
+  {
+   "q": 10,
+   "duckdb_first_ms": 949.2846999783069,
+   "duckdb_hot_ms": 968.3366999961436
+  },
+  {
+   "q": 11,
+   "duckdb_first_ms": 373.00570000661537,
+   "duckdb_hot_ms": 219.45039997808635
+  },
+  {
+   "q": 12,
+   "duckdb_first_ms": 256.0277000302449,
+   "duckdb_hot_ms": 235.97209999570623
+  },
+  {
+   "q": 13,
+   "duckdb_first_ms": 1274.6119999792427,
+   "duckdb_hot_ms": 1371.8787000398152
+  },
+  {
+   "q": 14,
+   "duckdb_first_ms": 2516.3056000019424,
+   "duckdb_hot_ms": 3119.305500003975
+  },
+  {
+   "q": 15,
+   "duckdb_first_ms": 2086.7096000001766,
+   "duckdb_hot_ms": 2081.30279998295
+  },
+  {
+   "q": 16,
+   "duckdb_first_ms": 855.3920999984257,
+   "duckdb_hot_ms": 861.9304999592714
+  },
+  {
+   "q": 17,
+   "duckdb_first_ms": 3845.722800004296,
+   "duckdb_hot_ms": 4001.1184999602847
+  },
+  {
+   "q": 18,
+   "duckdb_first_ms": 3427.351100021042,
+   "duckdb_hot_ms": 3393.838300020434
+  },
+  {
+   "q": 19,
+   "duckdb_first_ms": 9014.117299986538,
+   "duckdb_hot_ms": 9585.59490001062
+  },
+  {
+   "q": 20,
+   "duckdb_first_ms": 68.80970002384856,
+   "duckdb_hot_ms": 66.64149998687208
+  },
+  {
+   "q": 21,
+   "duckdb_first_ms": 8668.248000030871,
+   "duckdb_hot_ms": 11925.501000019722
+  }
+ ]
+}

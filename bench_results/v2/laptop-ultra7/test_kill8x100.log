@@ -1,10 +1,10 @@
-iter 1/8: 0 rows recovered and checked (0 parts, 0 tail rows at start); 51 batches acknowledged so far
-iter 2/8: 127551 rows recovered and checked (0 parts, 127551 tail rows at start); 80 batches acknowledged so far
-iter 3/8: 321880 rows recovered and checked (1 parts, 111015 tail rows at start); 114 batches acknowledged so far
-iter 4/8: 663614 rows recovered and checked (3 parts, 0 tail rows at start); 125 batches acknowledged so far
-iter 5/8: 801125 rows recovered and checked (3 parts, 137511 tail rows at start); 135 batches acknowledged so far
-iter 6/8: 952936 rows recovered and checked (4 parts, 70505 tail rows at start); 144 batches acknowledged so far
-iter 7/8: 1087045 rows recovered and checked (5 parts, 0 tail rows at start); 148 batches acknowledged so far
-iter 8/8: 1150049 rows recovered and checked (5 parts, 63004 tail rows at start); 159 batches acknowledged so far
+iter 1/8: 0 rows recovered and checked (0 parts, 0 tail rows at start); 68 batches acknowledged so far
+iter 2/8: 227868 rows recovered and checked (1 parts, 0 tail rows at start); 113 batches acknowledged so far
+iter 3/8: 641913 rows recovered and checked (2 parts, 0 tail rows at start); 152 batches acknowledged so far
+iter 4/8: 1172352 rows recovered and checked (3 parts, 0 tail rows at start); 165 batches acknowledged so far
+iter 5/8: 1402666 rows recovered and checked (4 parts, 0 tail rows at start); 178 batches acknowledged so far
+iter 6/8: 1635379 rows recovered and checked (5 parts, 0 tail rows at start); 188 batches acknowledged so far
+iter 7/8: 1827889 rows recovered and checked (5 parts, 192510 tail rows at start); 190 batches acknowledged so far
+iter 8/8: 1867991 rows recovered and checked (6 parts, 0 tail rows at start); 200 batches acknowledged so far
 part files: ['.spb']
-PASS: 8 kills, 159 acknowledged batches, 1333760 rows in 6 parts + 34302 tail rows, all present and whole; 125 batches with lists, 828627 rows (seen during runs: 7 folds, 0 merges)
+PASS: 8 kills, 200 acknowledged batches, 2076501 rows in 7 parts + 0 tail rows, all present and whole; 157 batches with lists, 1306160 rows (seen during runs: 9 folds, 0 merges)

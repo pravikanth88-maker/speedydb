@@ -1,0 +1,102 @@
+{
+ "rows": 20000000,
+ "clients": 8,
+ "batch": 10000,
+ "speedydb": {
+  "rows_per_s": 3844663,
+  "seconds": 5.2,
+  "queryable_after_s": 0.1,
+  "ack_ms_median": 12.4,
+  "ack_ms_p99": 125.2,
+  "disk_mb": 587,
+  "ms": {
+   "total": 2.2,
+   "by symbol": 3.89,
+   "by venue, one hour": 7.25,
+   "one symbol, one hour": 3.06,
+   "minute bars, one symbol": 16.12,
+   "hour totals": 35.77,
+   "latest per symbol": 291.1,
+   "price filter": 15.84,
+   "largest trades": 26.66,
+   "two keys": 209.62
+  },
+  "first_ms": {
+   "total": 2.86,
+   "by symbol": 4.49,
+   "by venue, one hour": 10.01,
+   "one symbol, one hour": 4.39,
+   "minute bars, one symbol": 17.99,
+   "hour totals": 33.76,
+   "latest per symbol": 222.68,
+   "price filter": 33.6,
+   "largest trades": 25.21,
+   "two keys": 201.43
+  }
+ },
+ "questdb_sync": {
+  "rows_per_s": 2285114,
+  "seconds": 8.8,
+  "queryable_after_s": 0.2,
+  "ack_ms_median": 14.1,
+  "ack_ms_p99": 355.4,
+  "disk_mb": 1437,
+  "ms": {
+   "total": 8.45,
+   "by symbol": 81.02,
+   "by venue, one hour": 6.28,
+   "one symbol, one hour": 3.59,
+   "minute bars, one symbol": 17.76,
+   "hour totals": 8.84,
+   "latest per symbol": 5.52,
+   "price filter": 18.33,
+   "largest trades": 3.15,
+   "two keys": 100.42
+  },
+  "first_ms": {
+   "total": 56.34,
+   "by symbol": 139.08,
+   "by venue, one hour": 19.28,
+   "one symbol, one hour": 26.92,
+   "minute bars, one symbol": 311.27,
+   "hour totals": 14.99,
+   "latest per symbol": 22.22,
+   "price filter": 173.53,
+   "largest trades": 9.16,
+   "two keys": 374.7
+  }
+ },
+ "questdb": {
+  "rows_per_s": 2540347,
+  "seconds": 7.9,
+  "queryable_after_s": 0.2,
+  "ack_ms_median": 10.2,
+  "ack_ms_p99": 341.6,
+  "disk_mb": 1414,
+  "ms": {
+   "total": 7.45,
+   "by symbol": 93.63,
+   "by venue, one hour": 6.31,
+   "one symbol, one hour": 7.21,
+   "minute bars, one symbol": 18.41,
+   "hour totals": 7.61,
+   "latest per symbol": 4.72,
+   "price filter": 14.86,
+   "largest trades": 3.27,
+   "two keys": 110.04
+  },
+  "first_ms": {
+   "total": 56.03,
+   "by symbol": 137.2,
+   "by venue, one hour": 19.35,
+   "one symbol, one hour": 30.76,
+   "minute bars, one symbol": 274.8,
+   "hour totals": 16.39,
+   "latest per symbol": 25.67,
+   "price filter": 170.65,
+   "largest trades": 8.41,
+   "two keys": 384.58
+  }
+ },
+ "different": []
+}

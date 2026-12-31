@@ -1,0 +1,26 @@
+ms, median of repeats        all    duckdb
+1                          213.2     294.2
+2                           51.9      62.8
+3                          233.2     228.0
+4                          214.5     187.4
+5                          263.8     214.7
+6                           75.7      98.7
+7                          239.6     238.8
+8                          232.1     207.9
+9                          782.8     806.9
+10                         497.9     326.2
+11                          32.9      41.6
+12                         162.6     225.1
+13                         451.6     792.9
+14                          82.3     171.8
+15                         176.4     153.9
+16                         133.2     292.7
+17                         143.5     202.5
+18                        3092.0    1150.2
+19                         103.3     242.2
+20                         116.3     245.8
+21                         784.9     486.1
+22                          66.8     143.5
+repeats: geomean ms {'all': 197.4, 'duckdb': 233.1} sum s {'all': 8.15, 'duckdb': 6.81} | off / arm {}
+first runs: geomean ms {'all': 248.3, 'duckdb': 288.8} sum s {'all': 8.62, 'duckdb': 8.22} | off / arm {}
+queries counted 22 of 22 | answers unlike DuckDB's: none | failed: none

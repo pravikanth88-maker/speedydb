@@ -587,10 +587,13 @@ fn minmax_f(v: impl Iterator<Item = f64>) -> Option<(f64, f64)> {
 
 // ---- reading ---------------------------------------------------------------------------
 
-/// The bytes of a part file: mapped into memory on Linux, read by range elsewhere.
+/// The bytes of a part file: mapped into memory on Linux and Windows, read by range elsewhere
+/// (or where mapping fails).
 enum Source {
     #[cfg(target_os = "linux")]
     Map { ptr: *const u8, len: usize, reader: Option<Arc<std::fs::File>> },
+    #[cfg(windows)]
+    Map { ptr: *const u8, len: usize },
     #[allow(dead_code)]
     File { file: std::fs::File, len: usize },
 }
@@ -603,17 +606,66 @@ impl Drop for Source {
         if let Source::Map { ptr, len, .. } = self {
             unsafe { libc::munmap(*ptr as *mut libc::c_void, *len) };
         }
+        #[cfg(windows)]
+        if let Source::Map { ptr, .. } = self {
+            // SAFETY: the address MapViewOfFile gave, unmapped once
+            unsafe { map::UnmapViewOfFile(*ptr as *const _) };
+        }
+    }
+}
+
+/// Windows' calls for mapping a file. std opens files so that others may delete or rename them,
+/// and a mapping keeps that: a merge can remove a part that a query still reads.
+#[cfg(windows)]
+mod map {
+    use std::ffi::c_void;
+    #[repr(C)]
+    pub struct Range {
+        pub start: *const c_void,
+        pub bytes: usize,
+    }
+    #[link(name = "kernel32")]
+    unsafe extern "system" {
+        pub fn CreateFileMappingW(file: *mut c_void, attr: *const c_void, protect: u32, hi: u32, lo: u32, name: *const u16) -> *mut c_void;
+        pub fn MapViewOfFile(mapping: *mut c_void, access: u32, hi: u32, lo: u32, bytes: usize) -> *mut c_void;
+        pub fn UnmapViewOfFile(at: *const c_void) -> i32;
+        pub fn CloseHandle(h: *mut c_void) -> i32;
+        pub fn GetCurrentProcess() -> *mut c_void;
+        pub fn PrefetchVirtualMemory(process: *mut c_void, count: usize, ranges: *const Range, flags: u32) -> i32;
+    }
+    pub const PAGE_READONLY: u32 = 2;
+    pub const FILE_MAP_READ: u32 = 4;
+
+    /// SPEEDYDB_SPB_MAP=off: parts are read by range, as before (for comparisons).
+    pub fn on() -> bool {
+        static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+        *ON.get_or_init(|| !matches!(std::env::var("SPEEDYDB_SPB_MAP").as_deref(), Ok("off") | Ok("0")))
+    }
+
+    /// The whole file mapped for reading, None when Windows refuses.
+    pub fn open(file: &std::fs::File) -> Option<*const u8> {
+        use std::os::windows::io::AsRawHandle;
+        // SAFETY: a valid file handle; the view keeps the mapping alive after its handle closes
+        unsafe {
+            let m = CreateFileMappingW(file.as_raw_handle() as *mut _, std::ptr::null(), PAGE_READONLY, 0, 0, std::ptr::null());
+            if m.is_null() {
+                return None;
+            }
+            let at = MapViewOfFile(m, FILE_MAP_READ, 0, 0, 0);
+            CloseHandle(m);
+            (!at.is_null()).then_some(at as *const u8)
+        }
     }
 }
 
 /// SPEEDYDB_SPB_PREFETCH=off: no exact read-ahead advice before reading a mapped range.
-#[cfg(target_os = "linux")]
+#[cfg(any(target_os = "linux", windows))]
 fn prefetch() -> bool {
     static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
     *ON.get_or_init(|| !matches!(std::env::var("SPEEDYDB_SPB_PREFETCH").as_deref(), Ok("off") | Ok("0")))
 }
 
-#[cfg(target_os = "linux")]
+#[cfg(any(target_os = "linux", windows))]
 fn advise_each() -> bool {
     static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
     *ON.get_or_init(|| !matches!(std::env::var("SPEEDYDB_SPB_ADVISE_EACH").as_deref(), Ok("off") | Ok("0")))
@@ -652,12 +704,19 @@ impl Source {
                 return Ok(Source::Map { ptr: ptr as *const u8, len, reader });
             }
         }
+        #[cfg(windows)]
+        if len > 0
+            && map::on()
+            && let Some(ptr) = map::open(&file)
+        {
+            return Ok(Source::Map { ptr, len });
+        }
         Ok(Source::File { file, len })
     }
 
     fn len(&self) -> usize {
         match self {
-            #[cfg(target_os = "linux")]
+            #[cfg(any(target_os = "linux", windows))]
             Source::Map { len, .. } => *len,
             Source::File { len, .. } => *len,
         }
@@ -676,6 +735,15 @@ impl Source {
             // SAFETY: inside the mapping (checked above); madvise only gives advice
             unsafe { libc::madvise(ptr.add(start) as *mut libc::c_void, off as usize + len as usize - start, libc::MADV_WILLNEED) };
         }
+        #[cfg(windows)]
+        if let Source::Map { ptr, len: size } = self
+            && len > 0
+            && prefetch()
+            && off.saturating_add(len) <= *size as u64
+        {
+            // SAFETY: inside the mapping (checked above); only advice
+            unsafe { map::PrefetchVirtualMemory(map::GetCurrentProcess(), 1, &map::Range { start: ptr.add(off as usize) as *const _, bytes: len as usize }, 0) };
+        }
         let _ = (off, len);
     }
 
@@ -683,7 +751,7 @@ impl Source {
         let end = off.checked_add(len).filter(|&e| e <= self.len() as u64).ok_or("SPB: range outside the file")?;
         let _ = end;
         match self {
-            #[cfg(target_os = "linux")]
+            #[cfg(any(target_os = "linux", windows))]
             Source::Map { ptr, .. } => {
                 // Ask for exactly these bytes before touching them. Otherwise the first fault
                 // reads `read_ahead_kb` around the page (8 MB on WSL's disks, 128 KB on most
@@ -1739,6 +1807,29 @@ mod tests {
             ],
         )
         .unwrap()
+    }
+
+    /// A part being read can be deleted, renamed and made anew, on every system: merges do.
+    #[test]
+    fn open_part_survives_delete_and_rename() {
+        let d = std::env::temp_dir().join(format!("spb-src-{}", std::process::id()));
+        std::fs::create_dir_all(&d).unwrap();
+        let (a, b) = (d.join("a"), d.join("b"));
+        let bytes = |x: u8| vec![x; 3 << 20];
+        std::fs::write(&a, bytes(1)).unwrap();
+        let first = Source::open(&a).unwrap();
+        #[cfg(any(target_os = "linux", windows))]
+        assert!(matches!(first, Source::Map { .. }));
+        std::fs::rename(&a, &b).unwrap();
+        std::fs::remove_file(&b).unwrap();
+        std::fs::write(&b, bytes(2)).unwrap();
+        let second = Source::open(&b).unwrap();
+        second.advise(0, 3 << 20);
+        assert!(first.range(4096, 2 << 20).unwrap().get().iter().all(|&x| x == 1));
+        assert!(second.range(100, 2 << 20).unwrap().get().iter().all(|&x| x == 2));
+        assert!(first.range(3 << 20, 1).is_err());
+        drop((first, second));
+        std::fs::remove_dir_all(&d).unwrap();
     }
 
     #[test]

@@ -41,6 +41,22 @@ fn hit(point: &str) -> u64 {
     *n
 }
 
+/// Ends the process at once. On Windows not by `abort`: that waits for the system's error report,
+/// up to 40 s in which the process still holds its files and ports.
+fn die() -> ! {
+    #[cfg(windows)]
+    {
+        #[link(name = "kernel32")]
+        unsafe extern "system" {
+            fn GetCurrentProcess() -> *mut std::ffi::c_void;
+            fn TerminateProcess(process: *mut std::ffi::c_void, code: u32) -> i32;
+        }
+        // SAFETY: the pseudo handle of this process is always valid
+        unsafe { TerminateProcess(GetCurrentProcess(), 3) };
+    }
+    std::process::abort()
+}
+
 /// Aborts the process here if SPEEDYDB_CRASH_AT names this point (on its n-th visit).
 #[inline]
 pub fn crash(point: &str) {
@@ -51,7 +67,7 @@ pub fn crash(point: &str) {
     if let Some(&n) = f.crash.get(point) {
         if hit(point) == n {
             eprintln!("fault: crash at {point}");
-            std::process::abort();
+            die();
         }
     }
 }
