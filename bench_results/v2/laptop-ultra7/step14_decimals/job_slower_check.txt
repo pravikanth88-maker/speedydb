@@ -1,0 +1,12 @@
+ms, median of repeats        all       new
+2b                          32.6      33.6
+2d                          53.3      52.9
+4a                          58.3      58.3
+4c                          52.1      51.7
+6e                         106.9     111.5
+10b                         89.4      89.7
+20a                        144.9     145.6
+repeats: geomean ms {'all': 68.8, 'new': 69.4} sum s {'all': 0.54, 'new': 0.54} | off / arm {}
+first runs: geomean ms {'all': 80.1, 'new': 81.4} sum s {'all': 0.59, 'new': 0.6} | off / arm {}
+new/all: geomean 1.009, over 1.1x slower none
+queries counted 7 of 7 | answers unlike DuckDB's: none | failed: none

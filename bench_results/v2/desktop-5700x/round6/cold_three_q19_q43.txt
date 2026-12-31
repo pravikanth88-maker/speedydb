@@ -1,0 +1,6 @@
+Q19  spb:      9498 ms  clickhouse:     21083 ms  duckdb:     30991 ms
+Q43  spb:       549 ms  clickhouse:       777 ms  duckdb:       741 ms
+queries all three ran: 43 of 43
+spb geomean of best cold run 3630.5 ms, fastest on 31
+clickhouse geomean of best cold run 4573.2 ms, fastest on 10
+duckdb geomean of best cold run 9365.3 ms, fastest on 2

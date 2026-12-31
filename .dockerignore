@@ -1,0 +1,5 @@
+target/
+*.spdb
+*.parquet
+__pycache__/
+.git/

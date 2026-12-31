@@ -1,0 +1,8 @@
+Computer: desktop-5700x (home PC), checked 25 December 2026
+CPU: AMD Ryzen 7 5700X, 8 cores / 16 threads (Zen 3, AVX2, no AVX-512)
+Memory: 32 GB; Docker Desktop (WSL 2) gets 16 CPUs and 15.6 GB
+Disks: C: Samsung 960 EVO 250 GB NVMe SSD (system)
+       D: Seagate ST4000DM004 4 TB SATA HDD (5400 rpm) - holds the repository and Docker's disk image
+          (D:\BP\Data\Docker\DockerDesktopWSL), so all benchmark data is on a spinning disk
+OS: Windows 11 Pro, Docker Desktop on WSL 2
+Note: first runs (cold cache) read from the HDD, so they are slower here than on an SSD.

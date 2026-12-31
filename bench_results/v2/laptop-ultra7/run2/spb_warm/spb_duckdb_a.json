@@ -1,0 +1,365 @@
+{
+ "benchmark": "clickbench-43",
+ "machine": "5fcd730151fa",
+ "platform": "Linux-6.6.87.2-microsoft-standard-WSL2-x86_64-with-glibc2.36",
+ "python": "3.11.2",
+ "cpu_count": 14,
+ "threads": "each engine's default (all cores)",
+ "duckdb_version": "2.0.1",
+ "duckdb_layout": "sorted by  (/work/hits_sorted.duckdb)",
+ "cold_first_runs": false,
+ "results": [
+  {
+   "q": 1,
+   "sql": "SELECT COUNT(*) FROM hits;",
+   "speedydb_peak_rss_mb": 120.80078125,
+   "speedydb_first_ms": 2.4502,
+   "speedydb_hot_ms": 0.2429,
+   "speedydb_majflt": [
+    0,
+    0,
+    0
+   ],
+   "duckdb_peak_rss_mb": 73.0390625,
+   "duckdb_first_ms": 17.946487000699562,
+   "duckdb_hot_ms": 0.7845509999242495,
+   "answers": "equal"
+  },
+  {
+   "q": 2,
+   "sql": "SELECT COUNT(*) FROM hits WHERE \"AdvEngineID\" <> 0;",
+   "speedydb_peak_rss_mb": 180.87109375,
+   "speedydb_first_ms": 17.5109,
+   "speedydb_hot_ms": 2.8982,
+   "speedydb_majflt": [
+    0,
+    0,
+    0
+   ],
+   "duckdb_peak_rss_mb": 245.7890625,
+   "duckdb_first_ms": 71.28183099939633,
+   "duckdb_hot_ms": 5.330310000317695,
+   "answers": "equal"
+  },
+  {
+   "q": 3,
+   "sql": "SELECT SUM(\"AdvEngineID\"), COUNT(*), AVG(\"ResolutionWidth\") FROM hits;",
+   "speedydb_peak_rss_mb": 339.39453125,
+   "speedydb_first_ms": 23.7999,
+   "speedydb_hot_ms": 14.2392,
+   "speedydb_majflt": [
+    1,
+    0,
+    0
+   ],
+   "duckdb_peak_rss_mb": 454.2890625,
+   "duckdb_first_ms": 95.23474800062104,
+   "duckdb_hot_ms": 35.703129000467015,
+   "answers": "equal"
+  },
+  {
+   "q": 4,
+   "sql": "SELECT AVG(\"UserID\") FROM hits;",
+   "speedydb_peak_rss_mb": 691.046875,
+   "speedydb_first_ms": 81.8067,
+   "speedydb_hot_ms": 31.2929,
+   "speedydb_majflt": [
+    36,
+    0,
+    0
+   ],
+   "duckdb_peak_rss_mb": 775.6640625,
+   "duckdb_first_ms": 161.96883199972945,
+   "duckdb_hot_ms": 67.65952899968397,
+   "answers": "equal"
+  },
+  {
+   "q": 5,
+   "sql": "SELECT COUNT(DISTINCT \"UserID\") FROM hits;",
+   "speedydb_peak_rss_mb": 1604.01953125,
+   "speedydb_first_ms": 439.626,
+   "speedydb_hot_ms": 230.7585,
+   "speedydb_majflt": [
+    0,
+    0,
+    0
+   ],
+   "duckdb_peak_rss_mb": 1287.34375,
+   "duckdb_first_ms": 572.7787590003572,
+   "duckdb_hot_ms": 479.2304229995352,
+   "answers": "equal"
+  },
+  {
+   "q": 6,
+   "sql": "SELECT COUNT(DISTINCT \"SearchPhrase\") FROM hits;",
+   "speedydb_peak_rss_mb": 1604.01953125,
+   "speedydb_first_ms": 118.0556,
+   "speedydb_hot_ms": 82.2733,
+   "speedydb_majflt": [
+    12,
+    0,
+    0
+   ],
+   "duckdb_peak_rss_mb": 2411.7265625,
+   "duckdb_first_ms": 851.0048429998278,
+   "duckdb_hot_ms": 522.7031160002298,
+   "answers": "equal"
+  },
+  {
+   "q": 7,
+   "sql": "SELECT MIN(\"EventDate\"), MAX(\"EventDate\") FROM hits;",
+   "speedydb_peak_rss_mb": 1095.48828125,
+   "speedydb_first_ms": 2.661,
+   "speedydb_hot_ms": 0.5043,
+   "speedydb_majflt": [
+    3,
+    0,
+    0
+   ],
+   "duckdb_peak_rss_mb": 2305.0546875,
+   "duckdb_first_ms": 11.632623999503267,
+   "duckdb_hot_ms": 5.434376999801316,
+   "answers": "equal"
+  },
+  {
+   "q": 8,
+   "sql": "SELECT \"AdvEngineID\", COUNT(*) FROM hits WHERE \"AdvEngineID\" <> 0 GROUP BY \"AdvEngineID\" ORDER BY COUNT(*) DESC;",
+   "speedydb_peak_rss_mb": 1095.86328125,
+   "speedydb_first_ms": 21.9504,
+   "speedydb_hot_ms": 9.6422,
+   "speedydb_majflt": [
+    44,
+    0,
+    0
+   ],
+   "duckdb_peak_rss_mb": 2305.3046875,
+   "duckdb_first_ms": 14.135089000774315,
+   "duckdb_hot_ms": 8.823433000543446,
+   "answers": "equal"
+  },
+  {
+   "q": 9,
+   "sql": "SELECT \"RegionID\", COUNT(DISTINCT \"UserID\") AS u FROM hits GROUP BY \"RegionID\" ORDER BY u DESC LIMIT 10;",
+   "speedydb_peak_rss_mb": 1760.5234375,
+   "speedydb_first_ms": 440.9033,
+   "speedydb_hot_ms": 354.6634,
+   "speedydb_majflt": [
+    0,
+    0,
+    0
+   ],
+   "duckdb_peak_rss_mb": 2242.03125,
+   "duckdb_first_ms": 703.2721949999541,
+   "duckdb_hot_ms": 633.7109329997475,
+   "answers": "equal"
+  },
+  {
+   "q": 10,
+   "sql": "SELECT \"RegionID\", SUM(\"AdvEngineID\"), COUNT(*) AS c, AVG(\"ResolutionWidth\"), COUNT(DISTINCT \"UserID\") FROM hits GROUP BY \"RegionID\" ORDER BY c DESC LIMIT 10;",
+   "speedydb_peak_rss_mb": 1756.65625,
+   "speedydb_first_ms": 876.7662,
+   "speedydb_hot_ms": 647.9548,
+   "speedydb_majflt": [
+    1,
+    0,
+    0
+   ],
+   "duckdb_peak_rss_mb": 2037.89453125,
+   "duckdb_first_ms": 900.983871999415,
+   "duckdb_hot_ms": 948.2435879999684,
+   "answers": "equal"
+  },
+  {
+   "q": 11,
+   "sql": "SELECT \"MobilePhoneModel\", COUNT(DISTINCT \"UserID\") AS u FROM hits WHERE \"MobilePhoneModel\" <> '' GROUP BY \"MobilePhoneModel\" ORDER BY u DESC LIMIT 10;",
+   "speedydb_peak_rss_mb": 919.9453125,
+   "speedydb_first_ms": 112.9983,
+   "speedydb_hot_ms": 58.4791,
+   "speedydb_majflt": [
+    0,
+    0,
+    0
+   ],
+   "duckdb_peak_rss_mb": 1972.78515625,
+   "duckdb_first_ms": 222.84531999957835,
+   "duckdb_hot_ms": 136.78833599988138,
+   "answers": "equal"
+  },
+  {
+   "q": 12,
+   "sql": "SELECT \"MobilePhone\", \"MobilePhoneModel\", COUNT(DISTINCT \"UserID\") AS u FROM hits WHERE \"MobilePhoneModel\" <> '' GROUP BY \"MobilePhone\", \"MobilePhoneModel\" ORDER BY u DESC LIMIT 10;",
+   "speedydb_peak_rss_mb": 1037.0390625,
+   "speedydb_first_ms": 203.0809,
+   "speedydb_hot_ms": 70.416,
+   "speedydb_majflt": [
+    37,
+    0,
+    0
+   ],
+   "duckdb_peak_rss_mb": 1906.8828125,
+   "duckdb_first_ms": 169.90797900052712,
+   "duckdb_hot_ms": 132.66273800036288,
+   "answers": "equal"
+  },
+  {
+   "q": 13,
+   "sql": "SELECT \"SearchPhrase\", COUNT(*) AS c FROM hits WHERE \"SearchPhrase\" <> '' GROUP BY \"SearchPhrase\" ORDER BY c DESC LIMIT 10;",
+   "speedydb_peak_rss_mb": 1228.2109375,
+   "speedydb_first_ms": 163.2109,
+   "speedydb_hot_ms": 105.5961,
+   "speedydb_majflt": [
+    0,
+    0,
+    0
+   ],
+   "duckdb_peak_rss_mb": 2900.91015625,
+   "duckdb_first_ms": 791.6536639995684,
+   "duckdb_hot_ms": 627.379347999522,
+   "answers": "equal"
+  },
+  {
+   "q": 14,
+   "sql": "SELECT \"SearchPhrase\", COUNT(DISTINCT \"UserID\") AS u FROM hits WHERE \"SearchPhrase\" <> '' GROUP BY \"SearchPhrase\" ORDER BY u DESC LIMIT 10;",
+   "speedydb_peak_rss_mb": 1666.15625,
+   "speedydb_first_ms": 549.8174,
+   "speedydb_hot_ms": 302.7631,
+   "speedydb_majflt": [
+    1,
+    1,
+    1
+   ],
+   "duckdb_peak_rss_mb": 3318.97265625,
+   "duckdb_first_ms": 1361.8774509996001,
+   "duckdb_hot_ms": 1280.233655000302,
+   "answers": "equal"
+  },
+  {
+   "q": 15,
+   "sql": "SELECT \"SearchEngineID\", \"SearchPhrase\", COUNT(*) AS c FROM hits WHERE \"SearchPhrase\" <> '' GROUP BY \"SearchEngineID\", \"SearchPhrase\" ORDER BY c DESC LIMIT 10;",
+   "speedydb_peak_rss_mb": 1665.65625,
+   "speedydb_first_ms": 221.2133,
+   "speedydb_hot_ms": 164.8977,
+   "speedydb_majflt": [
+    20,
+    0,
+    0
+   ],
+   "duckdb_peak_rss_mb": 3042.28125,
+   "duckdb_first_ms": 809.7683370006052,
+   "duckdb_hot_ms": 766.1509660001684,
+   "answers": "equal"
+  },
+  {
+   "q": 16,
+   "sql": "SELECT \"UserID\", COUNT(*) FROM hits GROUP BY \"UserID\" ORDER BY COUNT(*) DESC LIMIT 10;",
+   "speedydb_peak_rss_mb": 1676.28515625,
+   "speedydb_first_ms": 474.8504,
+   "speedydb_hot_ms": 353.5326,
+   "speedydb_majflt": [
+    0,
+    0,
+    0
+   ],
+   "duckdb_peak_rss_mb": 2762.4765625,
+   "duckdb_first_ms": 613.7519909998446,
+   "duckdb_hot_ms": 621.5743120001207,
+   "answers": "equal"
+  },
+  {
+   "q": 17,
+   "sql": "SELECT \"UserID\", \"SearchPhrase\", COUNT(*) FROM hits GROUP BY \"UserID\", \"SearchPhrase\" ORDER BY COUNT(*) DESC LIMIT 10;",
+   "speedydb_peak_rss_mb": 2252.99609375,
+   "speedydb_first_ms": 944.4999,
+   "speedydb_hot_ms": 648.2942,
+   "speedydb_majflt": [
+    0,
+    0,
+    0
+   ],
+   "duckdb_peak_rss_mb": 3991.390625,
+   "duckdb_first_ms": 1740.859714999715,
+   "duckdb_hot_ms": 1632.0642950004185,
+   "answers": "equal"
+  },
+  {
+   "q": 18,
+   "sql": "SELECT \"UserID\", \"SearchPhrase\", COUNT(*) FROM hits GROUP BY \"UserID\", \"SearchPhrase\" LIMIT 10;",
+   "speedydb_peak_rss_mb": 1082.11328125,
+   "speedydb_first_ms": 295.901,
+   "speedydb_hot_ms": 271.6175,
+   "speedydb_majflt": [
+    0,
+    0,
+    0
+   ],
+   "duckdb_peak_rss_mb": 4113.51171875,
+   "duckdb_first_ms": 1346.6168310005742,
+   "duckdb_hot_ms": 1202.909949000059,
+   "answers": "any rows valid (LIMIT without ORDER BY)"
+  },
+  {
+   "q": 19,
+   "sql": "SELECT \"UserID\", extract(minute FROM to_timestamp_seconds(\"EventTime\")) AS m, \"SearchPhrase\", COUNT(*) FROM hits GROUP BY \"UserID\", m, \"SearchPhrase\" ORDER BY COUNT(*) DESC LIMIT 10;",
+   "speedydb_peak_rss_mb": 3031.06640625,
+   "speedydb_first_ms": 1612.7507,
+   "speedydb_hot_ms": 1184.2652,
+   "speedydb_majflt": [
+    76,
+    5,
+    14
+   ],
+   "duckdb_peak_rss_mb": 6595.5546875,
+   "duckdb_first_ms": 4152.864927999872,
+   "duckdb_hot_ms": 3388.9975269994466,
+   "answers": "equal"
+  },
+  {
+   "q": 20,
+   "sql": "SELECT \"UserID\" FROM hits WHERE \"UserID\" = 435090932899640449;",
+   "speedydb_peak_rss_mb": 2931.65625,
+   "speedydb_first_ms": 173.7581,
+   "speedydb_hot_ms": 5.3737,
+   "speedydb_majflt": [
+    40,
+    0,
+    0
+   ],
+   "duckdb_peak_rss_mb": 5028.828125,
+   "duckdb_first_ms": 10.68556400059606,
+   "duckdb_hot_ms": 14.963287000682612,
+   "answers": "equal"
+  },
+  {
+   "q": 21,
+   "sql": "SELECT COUNT(*) FROM hits WHERE \"URL\" LIKE '%google%';",
+   "speedydb_peak_rss_mb": 2781.02734375,
+   "speedydb_first_ms": 623.425,
+   "speedydb_hot_ms": 190.9945,
+   "speedydb_majflt": [
+    14,
+    0,
+    0
+   ],
+   "duckdb_peak_rss_mb": 4896.140625,
+   "duckdb_first_ms": 2575.9589540002708,
+   "duckdb_hot_ms": 934.4100139996954,
+   "answers": "equal"
+  }
+ ],
+ "summary": {
+  "queries_both_ran": 21,
+  "speedydb_errors": 0,
+  "duckdb_errors": 0,
+  "answers": {
+   "equal": 20,
+   "equal up to ties": 0,
+   "any rows valid": 1,
+   "different": 0
+  },
+  "speedydb_hot_geomean_ms": 58.04,
+  "duckdb_hot_geomean_ms": 166.92,
+  "speedydb_hot_total_ms": 4730.7,
+  "duckdb_hot_total_ms": 13445.8,
+  "speedydb_faster_on": 20
+ }
+}

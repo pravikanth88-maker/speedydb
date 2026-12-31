@@ -1,0 +1,6 @@
+plain 4709 ms
+index 3626 ms
+plain 4598 ms
+index 3547 ms
+plain 4774 ms
+index 3535 ms

@@ -1,0 +1,28 @@
+tests/gtable_crash_test.py, December 23, 2026, binary with parts sorted by (group, time):
+--iters 20: PASS: 20 kills, 9307 acknowledged batches, 1398561 rows in 45 parts + 0 tail rows, all present and whole (178 folds, 45 merges)
+--iters 8 --scale 100: PASS: 8 kills, 408 acknowledged batches, 5022711 rows in 18 parts + 150813 tail rows, all present and whole (18 folds, 0 merges)
+Forced large merges (SPEEDYDB_MERGE_SMALL_ROWS=100000000, 200M-row ingest): 6 merges, answers equal, restart recovered all.
+
+----- Earlier: tests/gtable_crash_test.py, release build, Docker (Ubuntu) on the Ultra 7 laptop, December 23, 2026,
+binary with the compressed .dash v2 index.
+
+--iters 20:
+PASS: 20 kills, 9763 acknowledged batches, 1462893 rows in 45 parts + 0 tail rows, all present and whole (seen during runs: 181 folds, 44 merges)
+
+--iters 8 --scale 100:
+PASS: 8 kills, 482 acknowledged batches, 6195684 rows in 3 parts + 190510 tail rows, all present and whole (seen during runs: 20 folds, 5 merges)
+
+----- Earlier: tests/gtable_crash_test.py, release build, Docker (Ubuntu) on the Ultra 7 laptop, December 23, 2026,
+final binary of the sprint (after the fold, allocator and parser changes).
+Schema batch:i64,ts:ts_ns,sym:str,price:f64,size:i64,note:str; SIGKILL at random moments during
+ingest, folds and merges; every acknowledged batch checked by SQL (count + sum per batch), /info
+and /agg after each restart.
+
+--iters 20:
+PASS: 20 kills, 12835 acknowledged batches, 1929589 rows in 54 parts + 0 tail rows, all present and whole (seen during runs: 201 folds, 49 merges)
+
+--iters 8 --scale 100:
+PASS: 8 kills, 504 acknowledged batches, 6625006 rows in 3 parts + 128706 tail rows, all present and whole (seen during runs: 23 folds, 6 merges)
+
+Earlier run (first general-tables commit): 20 kills / 539 batches / 35 folds / 10 merges, and
+8 kills at 100x / 1.73M rows; both passed.

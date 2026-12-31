@@ -1,0 +1,11 @@
+  [                              ]   0.0%     0.0M/20M rows   0.00M/s  elapsed 0s  eta 29m59s
+  [                              ]   0.1%     0.0M/20M rows   0.00M/s  elapsed 5s  eta 29m54s
+  [                              ]   0.2%     0.0M/20M rows   0.00M/s  elapsed 10s  eta 29m49s
+  [####                          ]  15.4%     3.1M/20M rows   0.21M/s  elapsed 15s  eta 1m22s
+  [#########                     ]  33.0%     6.6M/20M rows   0.33M/s  elapsed 20s  eta 40s
+  [##############                ]  48.2%     9.7M/20M rows   0.39M/s  elapsed 25s  eta 26s
+  [##################            ]  62.7%    12.6M/20M rows   0.42M/s  elapsed 30s  eta 17s
+  [#######################       ]  78.8%    15.8M/20M rows   0.45M/s  elapsed 35s  eta 9s
+  [############################  ]  94.0%    18.8M/20M rows   0.47M/s  elapsed 40s  eta 2s
+{"mode": "speedydb_arrow", "rows": 20000000, "seconds": 41.9, "rows_per_s": 477066, "insert_p50_ms": 214.1, "insert_p99_ms": 1837.89, "rows_per_s_by_10s": [4000, 656000, 595000, 626000, 119000], "query_during_ingest": {"n": 163, "p50_ms": 6.76, "p99_ms": 33.91, "max_ms": 40.35}, "brush_during_ingest": {"n": 163, "p50_ms": 1.13, "p99_ms": 10.06, "max_ms": 29.7, "cached_share": 1.0, "granules_scanned_p50": 2, "server_p50_ms": 0.62, "server_p99_ms": 8.91, "stages_p50_ms": {"snapshot": 0.01, "range": 0.05, "parts": 0.0, "tail": 0.54}, "stages_p99_ms": {"snapshot": 0.1, "range": 0.36, "parts": 0.02, "tail": 8.46}}, "rss_mb_max": 2340, "rss_mb_by_10s": [96, 812, 1462, 1705], "parts_max": 4, "parts_by_10s": [0, 2, 2, 3], "answers": "equal", "parts_at_end": 4, "folds": 11, "merges": 5, "busy_rejections": 0, "disk_bytes": 83574253, "restart_s": 0.35, "restart_recovered_all": true}
+Wrote bench_results/v2/desktop-5700x/s4/ingest_alp2/vortex_2.json

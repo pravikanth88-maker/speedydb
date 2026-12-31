@@ -1,0 +1,15 @@
+Q29  new:    44246 ms    2865 MB  old:    45804 ms    2854 MB
+Q37  new:      391 ms      53 MB  old:      391 ms      59 MB
+Q38  new:      283 ms      53 MB  old:      272 ms      62 MB
+Q39  new:      426 ms      56 MB  old:      371 ms      56 MB
+Q40  new:     1150 ms      66 MB  old:      759 ms      72 MB
+Q41  new:      564 ms      72 MB  old:      321 ms      68 MB
+Q14  new:     5508 ms     392 MB  old:     6634 ms     391 MB
+Q15  new:     3687 ms     176 MB  old:     3246 ms     177 MB
+Q21  new:    20794 ms    1686 MB  old:    20970 ms    1686 MB
+Q13  new:     2917 ms     143 MB  old:     2726 ms     152 MB
+Q11  new:     4910 ms     306 MB  old:     5117 ms     308 MB
+new geomean of best cold run 2267.9 ms
+old geomean of best cold run 2056.3 ms
+new faster on 5 of 11
+new more than 20% slower on [40, 41]

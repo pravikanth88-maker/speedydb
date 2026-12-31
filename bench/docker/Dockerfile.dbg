@@ -1,0 +1,3 @@
+# The test image plus gdb, so a stalled server's thread stacks can be dumped (bench/run.sh).
+FROM speedydb-test:vortex
+RUN apt-get update -q && apt-get install -y -q --no-install-recommends gdb && rm -rf /var/lib/apt/lists/*

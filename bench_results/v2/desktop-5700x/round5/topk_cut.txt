@@ -1,0 +1,3 @@
+Q24: cut on 35.5 ms, off 39.4 ms (1.11x), answers equal
+Q25: cut on 13.2 ms, off 18.7 ms (1.41x), answers equal
+Q27: cut on 11.4 ms, off 11.8 ms (1.03x), answers equal

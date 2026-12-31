@@ -1,0 +1,21 @@
+Q 1  speedydb       0.7 ms   duckdb       nan ms   
+Q 2  speedydb       2.7 ms   duckdb       nan ms   
+Q 3  speedydb      14.1 ms   duckdb       nan ms   
+Q 4  speedydb      23.9 ms   duckdb       nan ms   
+Q 5  speedydb     150.8 ms   duckdb       nan ms   
+Q 6  speedydb      56.7 ms   duckdb       nan ms   
+Q 7  speedydb       0.4 ms   duckdb       nan ms   
+Q 8  speedydb       6.9 ms   duckdb       nan ms   
+Q 9  speedydb     216.9 ms   duckdb       nan ms   
+Q10  speedydb     388.4 ms   duckdb       nan ms   
+Q11  speedydb      42.9 ms   duckdb       nan ms   
+Q12  speedydb      45.5 ms   duckdb       nan ms   
+Q13  speedydb      91.5 ms   duckdb       nan ms   
+Q14  speedydb     236.4 ms   duckdb       nan ms   
+Q15  speedydb     122.3 ms   duckdb       nan ms   
+Q16  speedydb     160.8 ms   duckdb       nan ms   
+Q17  speedydb     367.8 ms   duckdb       nan ms   
+Q18  speedydb     134.9 ms   duckdb       nan ms   
+Q19  speedydb     726.4 ms   duckdb       nan ms   
+Q20  speedydb       4.7 ms   duckdb       nan ms   
+Q21  speedydb     177.9 ms   duckdb       nan ms   

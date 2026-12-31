@@ -1,0 +1,46 @@
+memory 29.0 GB/s, disk 80.0 MB/s; floors are for reading only
+  q      MB hot floor  spb hot      x  umbra | cold floor  spb cold     x  columns
+  1     0.0      0.00      0.2      2      1 |          0        83  82.6  
+  2     1.9      0.07     10.5    105      4 |         24      3530 148.6  AdvEngineID
+  3    56.7      1.96     24.3     12      8 |        709      3619   5.1  AdvEngineID, ResolutionWidth
+  4   259.1      8.93     24.6      3     13 |       3239      7172   2.2  UserID
+  5   259.1      8.93    691.4     77     55 |       3239      1491   0.5  UserID
+  6   321.8     11.10     55.5      5     77 |       4022      3632   0.9  SearchPhrase *
+  7     0.3      0.01      0.3      3      1 |          4        61  16.4  EventDate
+  8     1.9      0.07     18.0    180      4 |         24       613  25.8  AdvEngineID
+  9   326.5     11.26   1112.5     99    143 |       4081      2696   0.7  RegionID, UserID
+ 10   383.2     13.21   1291.8     98    206 |       4790      1639   0.3  AdvEngineID, RegionID, ResolutionWidth, UserID
+ 11   277.5      9.57    172.3     18     21 |       3469      2666   0.8  MobilePhoneModel, UserID *
+ 12   285.0      9.83    227.7     23     24 |       3562      2908   0.8  MobilePhone, MobilePhoneModel, UserID *
+ 13   321.8     11.10    156.9     14    144 |       4022       295   0.1  SearchPhrase *
+ 14   580.9     20.03    624.1     31    288 |       7261       646   0.1  SearchPhrase, UserID *
+ 15   355.9     12.27    270.2     22    159 |       4449      2772   0.6  SearchEngineID, SearchPhrase *
+ 16   259.1      8.93    271.9     30    146 |       3239       276   0.1  UserID
+ 17   580.9     20.03    977.5     49    301 |       7261      1157   0.2  SearchPhrase, UserID *
+ 18   580.9     20.03    994.6     50     65 |       7261       891   0.1  SearchPhrase, UserID *
+ 19   815.7     28.13   2484.9     88    510 |      10196      7858   0.8  EventTime, SearchPhrase, UserID *
+ 20   259.1      8.93     17.9      2      2 |       3239        16   0.0  UserID
+ 21  1679.8     57.92    376.4      6    112 |      20998     19363   0.9  URL *
+ 22  2001.6     69.02    552.4      8     54 |      25020       833   0.0  SearchPhrase, URL *
+ 23  3321.8    114.54    930.0      8     65 |      41522     12006   0.3  SearchPhrase, Title, URL, UserID *
+ 24 11310.2    390.01     90.9      0     23 |     141378      7920   0.1  105 columns *
+ 25   556.6     19.19     70.0      4      4 |       6958      2911   0.4  EventTime, SearchPhrase *
+ 26   321.8     11.10    347.6     31      9 |       4022      7611   1.9  SearchPhrase *
+ 27   556.6     19.19     73.6      4      4 |       6958       264   0.0  EventTime, SearchPhrase *
+ 28  1680.0     57.93   1476.3     25     42 |      21000      6492   0.3  CounterID, URL *
+ 29  1640.2     56.56   5454.7     96    426 |      20502     35537   1.7  Referer *
+ 30    54.8      1.89     33.0     17      9 |        685       423   0.6  ResolutionWidth
+ 31   590.8     20.37    912.2     45     68 |       7385      3074   0.4  ClientIP, IsRefresh, ResolutionWidth, SearchEngineID, SearchPhrase *
+ 32  1331.8     45.92    959.3     21     98 |      16648      7273   0.4  ClientIP, IsRefresh, ResolutionWidth, SearchPhrase, WatchID *
+ 33  1010.0     34.83   5832.0    167    663 |      12625      6245   0.5  ClientIP, IsRefresh, ResolutionWidth, WatchID
+ 34  1679.8     57.92    862.8     15    651 |      20998      3054   0.1  URL *
+ 35  1679.8     57.92    774.3     13    645 |      20998       812   0.0  URL *
+ 36   172.8      5.96    271.5     46    120 |       2160       295   0.1  ClientIP
+ 37  1694.1     58.42     15.0      0     10 |      21176       666   0.0  CounterID, DontCountHits, EventDate, IsRefresh, URL *
+ 38  1075.4     37.08     12.0      0      5 |      13442       346   0.0  CounterID, DontCountHits, EventDate, IsRefresh, Title *
+ 39  1692.4     58.36     12.5      0      3 |      21155       420   0.0  CounterID, EventDate, IsDownload, IsLink, IsRefresh, URL *
+ 40  3403.5    117.36     88.8      1     21 |      42544       670   0.0  8 columns *
+ 41   889.2     30.66      6.1      0      3 |      11115       636   0.1  CounterID, EventDate, IsRefresh, RefererHash, TraficSourceID, URLHash
+ 42   651.1     22.45      6.6      0      3 |       8139       129   0.0  CounterID, DontCountHits, EventDate, IsRefresh, URLHash, WindowClientHeight, WindowClientWidth
+ 43   249.1      8.59      6.2      1      4 |       3114        70   0.0  CounterID, DontCountHits, EventDate, EventTime, IsRefresh
+geometric means: hot floor 13.20 ms, spb hot 125.5 ms, umbra 30.8 ms; cold floor 3881 ms, spb cold 1274 ms

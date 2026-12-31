@@ -1,0 +1,129 @@
+{
+ "rows": 5000000,
+ "sizes": {
+  "spb": 155232608,
+  "vortex": 150116484,
+  "duckdb": 103559168
+ },
+ "import_s": {
+  "spb": 2.0904831886291504,
+  "vortex": 1.840188980102539,
+  "duckdb": 2.212733030319214
+ },
+ "queries": {
+  "lists by length": {
+   "first": {
+    "spb": 115.2301,
+    "vortex": 75.213,
+    "duckdb": 47.41467100029695
+   },
+   "repeats": {
+    "spb": 53.0921,
+    "vortex": 34.638,
+    "duckdb": 27.988956000626786
+   }
+  },
+  "has a tag": {
+   "first": {
+    "spb": 61.1852,
+    "vortex": 43.4009,
+    "duckdb": 41.388875999473385
+   },
+   "repeats": {
+    "spb": 60.4516,
+    "vortex": 42.7686,
+    "duckdb": 43.46094799984712
+   }
+  },
+  "top tags": {
+   "first": {
+    "spb": 231.2839,
+    "vortex": 149.5771,
+    "duckdb": 144.86188699993363
+   },
+   "repeats": {
+    "spb": 195.9483,
+    "vortex": 120.2502,
+    "duckdb": 114.59546300102375
+   }
+  },
+  "sum of readings": {
+   "first": {
+    "spb": 192.2179,
+    "vortex": 124.0749,
+    "duckdb": 61.948485999892
+   },
+   "repeats": {
+    "spb": 128.4559,
+    "vortex": 105.6007,
+    "duckdb": 52.77017800108297
+   }
+  },
+  "first reading": {
+   "first": {
+    "spb": 40.8424,
+    "vortex": 25.5878,
+    "duckdb": 8.527504000085173
+   },
+   "repeats": {
+    "spb": 40.5608,
+    "vortex": 21.2768,
+    "duckdb": 7.208271999843419
+   }
+  },
+  "struct field": {
+   "first": {
+    "spb": 44.0394,
+    "vortex": 31.4015,
+    "duckdb": 13.544024999646354
+   },
+   "repeats": {
+    "spb": 41.738,
+    "vortex": 24.7008,
+    "duckdb": 11.44362300146895
+   }
+  },
+  "struct filter": {
+   "first": {
+    "spb": 25.4312,
+    "vortex": 21.5694,
+    "duckdb": 45.119141999748535
+   },
+   "repeats": {
+    "spb": 27.2423,
+    "vortex": 16.0599,
+    "duckdb": 36.753873000634485
+   }
+  },
+  "one row": {
+   "first": {
+    "spb": 2.8088,
+    "vortex": 10.1592,
+    "duckdb": 4.1304530004708795
+   },
+   "repeats": {
+    "spb": 2.3838,
+    "vortex": 7.375,
+    "duckdb": 3.7492680003197165
+   }
+  },
+  "newest": {
+   "first": {
+    "spb": 8.1682,
+    "vortex": 33.1294,
+    "duckdb": 13.200352999774623
+   },
+   "repeats": {
+    "spb": 7.8859,
+    "vortex": 24.4007,
+    "duckdb": 7.941018000565236
+   }
+  }
+ },
+ "geomean": {
+  "spb": 34.54384652440115,
+  "vortex": 31.26843194008684,
+  "duckdb": 20.5860771349159
+ },
+ "wrong": 0
+}

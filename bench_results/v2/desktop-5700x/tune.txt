@@ -1,0 +1,21 @@
+AMD Ryzen 7 5700X 8-Core Processor (16 threads), 15.6 GB memory
+Memory: 26 GB/s with one thread, 27 GB/s with all
+Disk (/work/tunedisk): reads 68 MB/s
+
+Trying settings on 17M generated rows...
+  local_groups  speed against the current choice: 4096: +11%, 8192: +10%, 32768: +10%, 65536: +25%, 131072: +20%
+  partitions    speed against the current choice: 64: -18%, 128: -7%, 256: -2%, 1024: -5%, 2048: -9%
+  threads       speed against the current choice: 12: -6%, 8: -17%
+
+The defaults are right for this machine: nothing was at least 10% faster.
+
+local_groups = 16384
+partitions = 512
+Saved to /work/tuned/settings.conf in 38 s. Restart a running server to use it.
+exit 0
+---
+# Written by `speedydb tune`. Changes speed only, never answers. Edit or delete freely.
+cpu = AMD Ryzen 7 5700X 8-Core Processor
+cpus = 16
+local_groups = 16384
+partitions = 512

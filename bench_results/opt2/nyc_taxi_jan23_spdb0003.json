@@ -1,0 +1,41 @@
+{
+  "phase": "opt2-spdbv2-parallel-rle",
+  "machine": "laptop-ultra7-docker-lavapipe",
+  "dataset": "nyc_taxi_jan23",
+  "rows": 3066766,
+  "results": [
+    {
+      "format": "SPDB0001_uncompressed_4cols",
+      "size_mb": 46.8,
+      "ratio_vs_v1": 1.0,
+      "lossless": true,
+      "bit_exact": true
+    },
+    {
+      "format": "SPDB0002_serial_delta_for_alp_4cols",
+      "size_mb": 9.7,
+      "ratio_vs_v1": 4.81,
+      "encode_ms": 65.0,
+      "decode_crc_ms": 48.9,
+      "decode_raw_equiv_mbps": 957.0,
+      "lossless": true,
+      "bit_exact": true
+    },
+    {
+      "format": "SPDB0003_parallel_adaptive_rle_alp_4cols",
+      "size_mb": 8.0,
+      "ratio_vs_v1": 5.83,
+      "encode_ms": 27.2,
+      "decode_crc_ms": 37.7,
+      "decode_raw_equiv_mbps": 1243.0,
+      "lossless": true,
+      "bit_exact": true
+    },
+    {
+      "format": "parquet_snappy_3cols_ref",
+      "size_mb": 7.0,
+      "lossless": true,
+      "note": "3 columns only (ts, region_id, val); omits series_id"
+    }
+  ]
+}

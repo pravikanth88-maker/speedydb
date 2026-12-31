@@ -1,0 +1,15 @@
+threads  1  read   9.6 GB/s  copy  15.7 GB/s (r+w)  random     90 M loads/s  (1)
+threads  2  read  28.6 GB/s  copy  18.7 GB/s (r+w)  random    176 M loads/s  (1)
+threads  4  read  29.1 GB/s  copy  18.0 GB/s (r+w)  random    315 M loads/s  (1)
+threads  8  read  28.1 GB/s  copy  17.5 GB/s (r+w)  random    359 M loads/s  (1)
+threads 16  read  26.1 GB/s  copy  16.5 GB/s (r+w)  random    357 M loads/s  (1)
+_text_2.dict
+_text_1.dict
+part_00026.spb
+-rw-r--r-- 1 root root 1001330569 Dec 26 07:43 /work/hits_spb/_text_2.dict
+1001330569 bytes (1.0 GB, 955 MiB) copied, 15.9345 s, 62.8 MB/s
+131072000 bytes (131 MB, 125 MiB) copied, 2.863 s, 45.8 MB/s
+582 Dec 26 07:39 /work/hits_spb/part_00026.spb
+667973582 bytes (668 MB, 637 MiB) copied, 9.32834 s, 71.6 MB/s
+886 Dec 26 07:34 /work/hits_spb/part_00003.spb
+325839886 bytes (326 MB, 311 MiB) copied, 3.14223 s, 104 MB/s

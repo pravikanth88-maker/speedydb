@@ -1,0 +1,78 @@
+{
+  "dataset": "ghcn",
+  "machine": "laptop-ultra7-docker",
+  "duckdb_version": "2.0.1",
+  "clickhouse_version": "25.8.33.6",
+  "clickhouse_load": {
+    "load_ms": 1534.4,
+    "rows": 8805569,
+    "bytes_on_disk": 68578147,
+    "parts": 1
+  },
+  "clickhouse_empty_roundtrip_ms": 4.451,
+  "results": [
+    {
+      "query": "full_scan",
+      "speedydb_cpu_ms": 0.3935,
+      "speedydb_scan_only_ms": 8.8981,
+      "duckdb_ms": 68.9281,
+      "clickhouse_server_ms": 78.382,
+      "clickhouse_roundtrip_ms": 85.178,
+      "answers": "equal (all three)"
+    },
+    {
+      "query": "slice_10pct",
+      "speedydb_cpu_ms": 0.0443,
+      "speedydb_scan_only_ms": 3.0949,
+      "duckdb_ms": 9.2288,
+      "clickhouse_server_ms": 10.171,
+      "clickhouse_roundtrip_ms": 14.781,
+      "answers": "equal (all three)"
+    },
+    {
+      "query": "slice_1pct",
+      "speedydb_cpu_ms": 0.0314,
+      "speedydb_scan_only_ms": 0.3137,
+      "duckdb_ms": 7.3919,
+      "clickhouse_server_ms": 6.8,
+      "clickhouse_roundtrip_ms": 10.841,
+      "answers": "equal (all three)"
+    },
+    {
+      "query": "slice_0_1pct",
+      "speedydb_cpu_ms": 0.0388,
+      "speedydb_scan_only_ms": 0.0814,
+      "duckdb_ms": 5.1599,
+      "clickhouse_server_ms": 5.286,
+      "clickhouse_roundtrip_ms": 9.062,
+      "answers": "equal (all three)"
+    },
+    {
+      "query": "high_val",
+      "speedydb_cpu_ms": 4.7799,
+      "speedydb_scan_only_ms": 8.1957,
+      "duckdb_ms": 18.4489,
+      "clickhouse_server_ms": 34.615,
+      "clickhouse_roundtrip_ms": 40.006,
+      "answers": "equal (all three)"
+    },
+    {
+      "query": "cube_year_band",
+      "speedydb_cpu_ms": 0.5155,
+      "speedydb_scan_only_ms": 14.485,
+      "duckdb_ms": 84.4552,
+      "clickhouse_server_ms": 81.977,
+      "clickhouse_roundtrip_ms": 88.767,
+      "answers": "equal (all three)"
+    },
+    {
+      "query": "cube_reg_none",
+      "speedydb_cpu_ms": 0.1926,
+      "speedydb_scan_only_ms": 8.8871,
+      "duckdb_ms": 31.2494,
+      "clickhouse_server_ms": 55.626,
+      "clickhouse_roundtrip_ms": 60.59,
+      "answers": "equal (all three)"
+    }
+  ]
+}

@@ -1,0 +1,3 @@
+error: XDG_RUNTIME_DIR is invalid or not set in the environment.
+error: XDG_RUNTIME_DIR is invalid or not set in the environment.
+test result: ok. 124 passed; 0 failed; 5 ignored; 0 measured; 0 filtered out; finished in 67.53s

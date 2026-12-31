@@ -1,0 +1,147 @@
+{
+  "base": "/work/bls_M.spdb",
+  "ingest": [
+    {
+      "clients": 1,
+      "batch_rows": 100,
+      "rows": 975600,
+      "seconds": 4.0,
+      "rows_per_s": 243883,
+      "requests": 9756,
+      "p50_ms": 0.37,
+      "p99_ms": 0.8,
+      "mode": "memory"
+    },
+    {
+      "clients": 1,
+      "batch_rows": 10000,
+      "rows": 25060000,
+      "seconds": 4.0,
+      "rows_per_s": 6263962,
+      "requests": 2506,
+      "p50_ms": 1.52,
+      "p99_ms": 2.59,
+      "mode": "memory"
+    },
+    {
+      "clients": 4,
+      "batch_rows": 100,
+      "rows": 670500,
+      "seconds": 4.0,
+      "rows_per_s": 167565,
+      "requests": 6705,
+      "p50_ms": 2.3,
+      "p99_ms": 4.61,
+      "mode": "memory"
+    },
+    {
+      "clients": 4,
+      "batch_rows": 10000,
+      "rows": 33550000,
+      "seconds": 3.29,
+      "rows_per_s": 10198489,
+      "requests": 3355,
+      "p50_ms": 3.76,
+      "p99_ms": 7.04,
+      "mode": "memory"
+    },
+    {
+      "clients": 16,
+      "batch_rows": 100,
+      "rows": 536800,
+      "seconds": 4.01,
+      "rows_per_s": 133970,
+      "requests": 5368,
+      "p50_ms": 11.53,
+      "p99_ms": 23.07,
+      "mode": "memory"
+    },
+    {
+      "clients": 16,
+      "batch_rows": 10000,
+      "rows": 33550000,
+      "seconds": 3.32,
+      "rows_per_s": 10113529,
+      "requests": 3355,
+      "p50_ms": 14.98,
+      "p99_ms": 27.28,
+      "mode": "memory"
+    },
+    {
+      "clients": 1,
+      "batch_rows": 100,
+      "rows": 232300,
+      "seconds": 4.0,
+      "rows_per_s": 58070,
+      "requests": 2323,
+      "p50_ms": 1.6,
+      "p99_ms": 3.05,
+      "mode": "durable"
+    },
+    {
+      "clients": 1,
+      "batch_rows": 10000,
+      "rows": 11080000,
+      "seconds": 4.0,
+      "rows_per_s": 2767895,
+      "requests": 1108,
+      "p50_ms": 3.38,
+      "p99_ms": 8.1,
+      "mode": "durable"
+    },
+    {
+      "clients": 4,
+      "batch_rows": 100,
+      "rows": 473700,
+      "seconds": 4.0,
+      "rows_per_s": 118352,
+      "requests": 4737,
+      "p50_ms": 3.2,
+      "p99_ms": 6.23,
+      "mode": "durable"
+    },
+    {
+      "clients": 4,
+      "batch_rows": 10000,
+      "rows": 20380000,
+      "seconds": 4.0,
+      "rows_per_s": 5089368,
+      "requests": 2038,
+      "p50_ms": 7.37,
+      "p99_ms": 20.39,
+      "mode": "durable"
+    },
+    {
+      "clients": 16,
+      "batch_rows": 100,
+      "rows": 447400,
+      "seconds": 4.01,
+      "rows_per_s": 111604,
+      "requests": 4474,
+      "p50_ms": 13.71,
+      "p99_ms": 27.46,
+      "mode": "durable"
+    },
+    {
+      "clients": 16,
+      "batch_rows": 10000,
+      "rows": 27480000,
+      "seconds": 4.02,
+      "rows_per_s": 6840472,
+      "requests": 2748,
+      "p50_ms": 22.14,
+      "p99_ms": 52.55,
+      "mode": "durable"
+    }
+  ],
+  "sql": {
+    "live_rows": 27480000,
+    "fast_path_group": 62.05,
+    "general_group": 46.08
+  },
+  "restart": {
+    "live_rows": 27480000,
+    "start_s": 0.96,
+    "recovered_all": true
+  }
+}

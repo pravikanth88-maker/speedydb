@@ -1,0 +1,14 @@
+# X0: what can this machine do? Measures only; never linked into the database.
+[package]
+name = "speedlimit"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[workspace]
+
+[dependencies]
+memchr = "2.8"
+
+[profile.release]
+debug = false

@@ -1,0 +1,75 @@
+{
+  "mixed": [
+    {
+      "server_rss_peak_mb": 1734,
+      "server_alive": true,
+      "dashboard_errors": 0,
+      "dashboard_error_sample": [],
+      "dashboard_clients": 4,
+      "heavy_clients": 0,
+      "dashboard_queries": 5602,
+      "dashboard_p50_ms": 1.14,
+      "dashboard_p99_ms": 3.04,
+      "dashboard_max_ms": 27.28,
+      "heavy_done": 0,
+      "heavy_errors": 0,
+      "setting": "dashboard alone",
+      "heavy_limit": 7,
+      "heavy_waited_total": 0
+    },
+    {
+      "server_rss_peak_mb": 12256,
+      "server_alive": true,
+      "dashboard_errors": 0,
+      "dashboard_error_sample": [],
+      "dashboard_clients": 4,
+      "heavy_clients": 12,
+      "dashboard_queries": 7993,
+      "dashboard_p50_ms": 4.59,
+      "dashboard_p99_ms": 61.91,
+      "dashboard_max_ms": 420.49,
+      "heavy_done": 25,
+      "heavy_errors": 0,
+      "setting": "default limit",
+      "heavy_limit": 7,
+      "heavy_waited_total": 18
+    },
+    {
+      "server_rss_peak_mb": 13774,
+      "server_alive": true,
+      "dashboard_errors": 0,
+      "dashboard_error_sample": [],
+      "dashboard_clients": 4,
+      "heavy_clients": 12,
+      "dashboard_queries": 8603,
+      "dashboard_p50_ms": 3.62,
+      "dashboard_p99_ms": 58.68,
+      "dashboard_max_ms": 771.37,
+      "heavy_done": 13,
+      "heavy_errors": 0,
+      "setting": "no limit",
+      "heavy_limit": "off",
+      "heavy_waited_total": 0
+    }
+  ],
+  "cores": 14,
+  "timeout": {
+    "error": "query cancelled after 300 ms (SPEEDYDB_QUERY_TIMEOUT_MS)",
+    "answered_after_ms": 427,
+    "server_still_answers": true
+  },
+  "python_arrow": {
+    "rows": 99997497,
+    "bytes": 1599959952,
+    "seconds": 2.79,
+    "rows_per_s": 35838046,
+    "mb_per_s": 547,
+    "columns": [
+      "ts",
+      "series_id",
+      "region_id",
+      "val"
+    ]
+  },
+  "python_json_1m_rows_s": 1.11
+}

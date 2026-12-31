@@ -1,0 +1,69 @@
+{
+ "benchmark": "clickbench-43",
+ "machine": "578a1cf42602",
+ "platform": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.36",
+ "python": "3.11.2",
+ "cpu_count": 16,
+ "threads": "each engine's default (all cores)",
+ "duckdb_version": null,
+ "duckdb_layout": "parquet as given",
+ "cold_first_runs": false,
+ "results": [
+  {
+   "q": 20,
+   "sql": "SELECT \"UserID\" FROM hits WHERE \"UserID\" = 435090932899640449;",
+   "speedydb_peak_rss_mb": 369.328125,
+   "speedydb_first_ms": 3232.0245,
+   "speedydb_hot_ms": 111.0013
+  },
+  {
+   "q": 21,
+   "sql": "SELECT COUNT(*) FROM hits WHERE \"URL\" LIKE '%google%';",
+   "speedydb_peak_rss_mb": 1400.2890625,
+   "speedydb_first_ms": 25844.1593,
+   "speedydb_hot_ms": 443.2825
+  },
+  {
+   "q": 22,
+   "sql": "SELECT \"SearchPhrase\", MIN(\"URL\"), COUNT(*) AS c FROM hits WHERE \"URL\" LIKE '%google%' AND \"SearchPhrase\" <> '' GROUP BY \"SearchPhrase\" ORDER BY c DESC LIMIT 10;",
+   "speedydb_peak_rss_mb": 2581.66796875,
+   "speedydb_first_ms": 1471.6804,
+   "speedydb_hot_ms": 1180.0635
+  },
+  {
+   "q": 23,
+   "sql": "SELECT \"SearchPhrase\", MIN(\"URL\"), MIN(\"Title\"), COUNT(*) AS c, COUNT(DISTINCT \"UserID\") FROM hits WHERE \"Title\" LIKE '%Google%' AND \"URL\" NOT LIKE '%.google.%' AND \"SearchPhrase\" <> '' GROUP BY \"SearchPhrase\" ORDER BY c DESC LIMIT 10;",
+   "speedydb_peak_rss_mb": 3246.19921875,
+   "speedydb_first_ms": 17740.4006,
+   "speedydb_hot_ms": 1387.4514
+  },
+  {
+   "q": 24,
+   "sql": "SELECT * FROM hits WHERE \"URL\" LIKE '%google%' ORDER BY \"EventTime\" LIMIT 10;",
+   "speedydb_peak_rss_mb": 2368.2890625,
+   "speedydb_first_ms": 4766.1497,
+   "speedydb_hot_ms": 309.6463
+  },
+  {
+   "q": 25,
+   "sql": "SELECT \"SearchPhrase\" FROM hits WHERE \"SearchPhrase\" <> '' ORDER BY \"EventTime\" LIMIT 10;",
+   "speedydb_peak_rss_mb": 1780.85546875,
+   "speedydb_first_ms": 847.2682,
+   "speedydb_hot_ms": 265.3553
+  },
+  {
+   "q": 26,
+   "sql": "SELECT \"SearchPhrase\" FROM hits WHERE \"SearchPhrase\" <> '' ORDER BY \"SearchPhrase\" LIMIT 10;",
+   "speedydb_peak_rss_mb": 1561.5625,
+   "speedydb_first_ms": 2741.0392,
+   "speedydb_hot_ms": 201.777
+  },
+  {
+   "q": 27,
+   "sql": "SELECT \"SearchPhrase\" FROM hits WHERE \"SearchPhrase\" <> '' ORDER BY \"EventTime\", \"SearchPhrase\" LIMIT 10;",
+   "speedydb_peak_rss_mb": 1571.8984375,
+   "speedydb_first_ms": 263.012,
+   "speedydb_hot_ms": 68.1898
+  }
+ ]
+}

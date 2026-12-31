@@ -1,0 +1,312 @@
+   Compiling speedydb v2.0.0-dev (/src)
+warning: variable does not need to be mutable
+   --> src/gtable/matview.rs:458:9
+    |
+458 |     let mut flush = |bs: &mut Vec<RecordBatch>| -> Result<(), String> {
+    |         ----^^^^^
+    |         |
+    |         help: remove this `mut`
+    |
+    = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: use of deprecated associated function `datafusion::physical_optimizer::datafusion_pruning::PruningPredicate::try_new`: Use PruningPredicateBuilder instead
+    --> src/spb/table.rs:1121:90
+     |
+1121 |                 .and_then(|e| datafusion::physical_optimizer::pruning::PruningPredicate::try_new(e, self.schema.clone()).ok())
+     |                                                                                          ^^^^^^^
+     |
+     = note: `#[warn(deprecated)]` on by default
+
+warning: use of deprecated method `datafusion::physical_plan::ExecutionPlan::with_new_children`: Use `ExecutionPlan::replace_children` with `ReplaceChildrenOptions`
+  --> src/sql/spread.rs:93:7
+   |
+93 |     p.with_new_children(vec![child])
+   |       ^^^^^^^^^^^^^^^^^
+
+warning: use of deprecated method `datafusion::physical_plan::ExecutionPlan::with_new_children`: Use `ExecutionPlan::replace_children` with `ReplaceChildrenOptions`
+   --> src/sql/spread.rs:113:20
+    |
+113 |     if changed { p.with_new_children(new_kids) } else { Ok(p) }
+    |                    ^^^^^^^^^^^^^^^^^
+
+warning: variable does not need to be mutable
+    --> src/gtable/index.rs:3319:5
+     |
+3319 |     mut tot: usize,
+     |     ----^^^
+     |     |
+     |     help: remove this `mut`
+
+warning: variable does not need to be mutable
+   --> src/gtable/skip.rs:145:9
+    |
+145 |     let mut flush = |run: &mut Vec<u8>, out: &mut Vec<u64>| {
+    |         ----^^^^^
+    |         |
+    |         help: remove this `mut`
+
+warning: variable does not need to be mutable
+   --> src/gtable/sql.rs:213:13
+    |
+213 |         let mut keys_of = |j: usize, lits: &[&ScalarValue], p: &mut Pruning| {
+    |             ----^^^^^^^
+    |             |
+    |             help: remove this `mut`
+
+warning: variable does not need to be mutable
+    --> src/gtable/mod.rs:1534:21
+     |
+1534 |                 let mut p = self.pending.lock().unwrap();
+     |                     ----^
+     |                     |
+     |                     help: remove this `mut`
+
+warning: variable does not need to be mutable
+   --> src/spb/ints.rs:617:13
+    |
+617 |         let mut each_group = |f: &mut dyn FnMut(usize, usize, usize)| {
+    |             ----^^^^^^^^^^
+    |             |
+    |             help: remove this `mut`
+
+warning: method `is_covered` is never used
+   --> src/format.rs:196:12
+    |
+193 | impl GranuleAggs {
+    | ---------------- method in this implementation
+...
+196 |     pub fn is_covered(&self, ts_lo: u32, ts_hi: u32, val_min: f32) -> bool {
+    |            ^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: method `ts_range` is never used
+   --> src/format.rs:301:12
+    |
+231 | impl ColumnTable {
+    | ---------------- method in this implementation
+...
+301 |     pub fn ts_range(&self) -> Option<(u32, u32)> {
+    |            ^^^^^^^^
+
+warning: function `cold_read_throughput` is never used
+   --> src/format.rs:464:8
+    |
+464 | pub fn cold_read_throughput(path: &Path) -> std::io::Result<(u64, f64, bool)> {
+    |        ^^^^^^^^^^^^^^^^^^^^
+
+warning: function `rechunk` is never used
+   --> src/gtable/mod.rs:758:4
+    |
+758 | fn rechunk(cols: IndexCols, nv: usize, ng: usize) -> Vec<Arc<IndexCols>> {
+    |    ^^^^^^^
+
+warning: method `rows` is never used
+    --> src/gtable/index.rs:2794:12
+     |
+2779 | impl<'a> View<'a> {
+     | ----------------- method in this implementation
+...
+2794 |     pub fn rows(&self) -> u64 {
+     |            ^^^^
+
+warning: fields `part` and `row` are never read
+    --> src/gtable/index.rs:3567:9
+     |
+3566 | pub struct Hit {
+     |            --- fields in this struct
+3567 |     pub part: usize,
+     |         ^^^^
+3568 |     pub row: u64,
+     |         ^^^
+     |
+     = note: `Hit` has derived impls for the traits `Debug` and `Clone`, but these are intentionally ignored during dead code analysis
+
+warning: type alias `SharedDash` is never used
+    --> src/gtable/index.rs:3891:10
+     |
+3891 | pub type SharedDash = Arc<DashPart>;
+     |          ^^^^^^^^^^
+
+warning: method `value_of` is never used
+   --> src/spb/text.rs:168:12
+    |
+166 | impl Decoded {
+    | ------------ method in this implementation
+167 |     /// Row `i`'s value index into `ends`.
+168 |     pub fn value_of(&self, i: usize) -> usize {
+    |            ^^^^^^^^
+
+warning: method `bytes` is never used
+   --> src/spb/file.rs:216:12
+    |
+199 | impl Writer {
+    | ----------- method in this implementation
+...
+216 |     pub fn bytes(&self) -> u64 {
+    |            ^^^^^
+
+warning: associated function `open` is never used
+  --> src/spb/table.rs:68:12
+   |
+66 | impl SpbTable {
+   | ------------- associated function in this implementation
+67 |     /// The table over `paths`, which must share one schema.
+68 |     pub fn open(paths: &[PathBuf]) -> Result<SpbTable, String> {
+   |            ^^^^
+
+warning: method `schema_ref` is never used
+   --> src/spb/table.rs:878:12
+    |
+760 | impl SpbScanExec {
+    | ---------------- method in this implementation
+...
+878 |     pub fn schema_ref(&self) -> &SchemaRef {
+    |            ^^^^^^^^^^
+
+warning: method `bytes` is never used
+   --> src/sql/intgroup.rs:528:8
+    |
+514 | impl<K: Key, S: States> OTab<K, S> {
+    | ---------------------------------- method in this implementation
+...
+528 |     fn bytes(&self) -> usize {
+    |        ^^^^^
+
+warning: field `ordered` is never read
+  --> src/sql/sample_by.rs:54:9
+   |
+38 | pub struct Sample {
+   |            ------ field in this struct
+...
+54 |     pub ordered: bool,
+   |         ^^^^^^^
+   |
+   = note: `Sample` has a derived impl for the trait `Debug`, but this is intentionally ignored during dead code analysis
+
+warning: method `to_json` is never used
+  --> src/storage/manifest.rs:45:12
+   |
+34 | impl Manifest {
+   | ------------- method in this implementation
+...
+45 |     pub fn to_json(&self) -> String {
+   |            ^^^^^^^
+
+warning: function `write_atomic` is never used
+   --> src/storage/manifest.rs:172:4
+    |
+172 | fn write_atomic(path: &Path, bytes: &[u8]) -> Result<(), String> {
+    |    ^^^^^^^^^^^^
+
+warning: function `save_manifest` is never used
+   --> src/storage/manifest.rs:184:8
+    |
+184 | pub fn save_manifest(dir: &Path, manifest: &Manifest) -> Result<(), String> {
+    |        ^^^^^^^^^^^^^
+
+warning: function `encode_wal_record` is never used
+  --> src/storage/wal.rs:56:8
+   |
+56 | pub fn encode_wal_record(txn_id: u64, batch: &ColumnBatch) -> Result<Vec<u8>, String> {
+   |        ^^^^^^^^^^^^^^^^^
+
+warning: method `append` is never used
+   --> src/storage/wal.rs:484:12
+    |
+336 | impl WalWriter {
+    | -------------- method in this implementation
+...
+484 |     pub fn append(&self, batch: &ColumnBatch) -> Result<CommitTicket, String> {
+    |            ^^^^^^
+
+warning: calls to `std::mem::drop` with a value that implements `Copy` does nothing
+    --> src/gtable/mod.rs:1544:17
+     |
+1544 |                 drop(p.len());
+     |                 ^^^^^-------^
+     |                      |
+     |                      argument has type `usize`
+     |
+     = note: `#[warn(dropping_copy_types)]` on by default
+help: use `let _ = ...` to ignore the expression or result
+     |
+1544 -                 drop(p.len());
+1544 +                 let _ = p.len();
+     |
+
+warning: `speedydb` (bin "speedydb" test) generated 28 warnings (run `cargo fix --bin "speedydb" -p speedydb --tests` to apply 6 suggestions)
+    Finished `release` profile [optimized] target(s) in 2m 56s
+     Running unittests src/main.rs (/target/fast/release/build/speedydb/28bf53495f6e7ddc/out/speedydb-28bf53495f6e7ddc)
+
+running 122 tests
+test encoding::tests::alp_preserves_every_ieee754_edge_case_bit_exact ... ok
+test encoding::tests::delta_roundtrip_sorted_timestamps ... ok
+test encoding::tests::for_roundtrip_and_compression ... ok
+test encoding::tests::rle_roundtrip ... ok
+test catalog::tests::tokens_map_to_roles_and_unknown_tokens_get_nothing ... ok
+test encoding::tests::alp_compresses_decimal_prices_losslessly ... ok
+test catalog::tests::token_file_is_created_then_reloaded ... ok
+test encoding::v4::tests::v4_roundtrip_bit_exact ... ok
+test format::tests::huge_row_count_is_rejected_without_allocating ... ok
+test encoding::v2::tests::v2_lossless_roundtrip_bit_exact ... ok
+test encoding::v4::tests::v4_lazy_granule_skips_corrupt_pruned_granule_and_catches_when_read ... ok
+test format::tests::corrupt_byte_is_detected ... ok
+test gpu::tests::keys_order_like_f64 ... ok
+test gpu::tests::scale_keeps_values_below_2_62 ... ok
+test gtable::budget::tests::oversized_reservation_runs_alone ... ok
+test format::tests::roundtrip_with_footer ... ok
+test gtable::index::unpack_bench::unpack_speed ... ignored
+test gtable::skip::tests::bloom_has_no_false_negatives_and_few_false_positives ... ok
+test gtable::skip::tests::like_patterns_give_the_trigrams_every_match_contains ... ok
+test gtable::skip::tests::literal_hashes_equal_stored_hashes_across_types ... ok
+test format::tests::truncated_file_is_rejected ... ok
+test format::tests::legacy_file_without_footer_loads ... ok
+test gtable::budget::tests::reserve_waits_until_memory_is_given_back ... ok
+test gtable::sql::asof_runs_tests::asof_runs_equal_counting_sort ... ok
+test gtable::tests::asof_join_matches_brute_force ... ok
+test gtable::tests::asof_join_streamed_matches_brute_force ... ok
+test gtable::tests::adopt_existing_vortex_files ... ok
+test gtable::tests::bloom_and_ngram_skip_indexes ... ok
+test gtable::tests::asof_join_from_the_index_equals_the_column_path has been running for over 60 seconds
+test gtable::tests::brush_cells_equal_exact_brush has been running for over 60 seconds
+test gtable::tests::brush_cells_equal_exact_brush ... ok
+test gtable::tests::dash_codec_roundtrip_edge_cases ... ok
+test gtable::tests::dash_codec_speed ... ignored
+test gtable::tests::dash_file_probe ... ignored
+test gtable::tests::dash_v1_and_v2_files_read_the_same ... ok
+test gtable::tests::cell_layouts_agree_and_large_aggregations_are_capped ... ok
+test gtable::tests::concurrent_folds_keep_commit_order has been running for over 60 seconds
+test gtable::tests::date_bin_groups_from_the_index ... ok
+test gtable::tests::asof_join_from_the_index_equals_the_column_path ... ok
+test gtable::tests::decimal_prices_stay_exact ... ok
+test gtable::tests::day_partitions_split_folds_and_bound_merges ... ok
+test gtable::tests::dedup_drops_retried_rows_wherever_the_originals_are has been running for over 60 seconds
+test gtable::tests::delete_and_update_wait_for_a_fold_in_flight has been running for over 60 seconds
+test gtable::tests::distinct_group_keys_from_the_index has been running for over 60 seconds
+test gtable::tests::dedup_drops_retried_rows_wherever_the_originals_are ... ok
+test gtable::tests::distinct_group_keys_from_the_index ... ok
+test gtable::tests::explain_reports_index_answers_and_plan_metrics ... ok
+test gtable::tests::concurrent_folds_keep_commit_order ... ok
+test gtable::tests::delete_and_update_wait_for_a_fold_in_flight ... ok
+error: XDG_RUNTIME_DIR is invalid or not set in the environment.
+error: XDG_RUNTIME_DIR is invalid or not set in the environment.
+test gtable::tests::drop_before_removes_old_rows_and_keeps_order ... ok
+test gtable::tests::full_tail_queues_commits_until_a_fold_makes_room ... FAILED
+test gtable::tests::general_table_ingest_fold_reopen_merge_and_sql has been running for over 60 seconds
+test gtable::tests::gpu_aggregation_matches_the_cpu has been running for over 60 seconds
+test gtable::tests::grid_pages_at_any_offset_match_a_full_sort has been running for over 60 seconds
+test gtable::tests::index_operations_match_brute_force has been running for over 60 seconds
+test gtable::tests::index_operations_match_brute_force ... ok
+test gtable::tests::gpu_aggregation_matches_the_cpu ... ok
+test gtable::tests::grid_pages_at_any_offset_match_a_full_sort ... ok
+test gtable::tests::integer_time_buckets_from_the_index_equal_in_memory ... ok
+test gtable::tests::general_table_ingest_fold_reopen_merge_and_sql ... FAILED
+test gtable::tests::line_protocol_rows_commit_like_csv ... ok
+test gtable::tests::m2_fold_cost ... ignored
+test gtable::tests::info_during_folds_does_not_deadlock has been running for over 60 seconds
+test gtable::tests::large_fold_writes_files_in_parallel has been running for over 60 seconds
+error: test failed, to rerun pass `--bin speedydb`
+
+Caused by:
+  process didn't exit successfully: `/target/fast/release/build/speedydb/28bf53495f6e7ddc/out/speedydb-28bf53495f6e7ddc --test-threads 4` (signal: 6, SIGABRT: process abort signal)

@@ -1,0 +1,97 @@
+{
+ "benchmark": "clickbench-43",
+ "machine": "d0e6f8d61c7b",
+ "platform": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.36",
+ "python": "3.11.2",
+ "cpu_count": 16,
+ "threads": "each engine's default (all cores)",
+ "duckdb_version": null,
+ "duckdb_layout": "parquet as given",
+ "cold_first_runs": false,
+ "results": [
+  {
+   "q": 5,
+   "sql": "SELECT COUNT(DISTINCT \"UserID\") FROM hits;",
+   "speedydb_peak_rss_mb": 1707.99609375,
+   "speedydb_first_ms": 33056.5107,
+   "speedydb_hot_ms": 663.1019
+  },
+  {
+   "q": 9,
+   "sql": "SELECT \"RegionID\", COUNT(DISTINCT \"UserID\") AS u FROM hits GROUP BY \"RegionID\" ORDER BY u DESC LIMIT 10;",
+   "speedydb_peak_rss_mb": 1762.140625,
+   "speedydb_first_ms": 1425.4203,
+   "speedydb_hot_ms": 903.5357
+  },
+  {
+   "q": 10,
+   "sql": "SELECT \"RegionID\", SUM(\"AdvEngineID\"), COUNT(*) AS c, AVG(\"ResolutionWidth\"), COUNT(DISTINCT \"UserID\") FROM hits GROUP BY \"RegionID\" ORDER BY c DESC LIMIT 10;",
+   "speedydb_peak_rss_mb": 1924.3984375,
+   "speedydb_first_ms": 25020.879,
+   "speedydb_hot_ms": 1252.3596
+  },
+  {
+   "q": 19,
+   "sql": "SELECT \"UserID\", extract(minute FROM to_timestamp_seconds(\"EventTime\")) AS m, \"SearchPhrase\", COUNT(*) FROM hits GROUP BY \"UserID\", m, \"SearchPhrase\" ORDER BY COUNT(*) DESC LIMIT 10;",
+   "speedydb_peak_rss_mb": 5059.34375,
+   "speedydb_first_ms": 32692.6552,
+   "speedydb_hot_ms": 2247.5153
+  },
+  {
+   "q": 22,
+   "sql": "SELECT \"SearchPhrase\", MIN(\"URL\"), COUNT(*) AS c FROM hits WHERE \"URL\" LIKE '%google%' AND \"SearchPhrase\" <> '' GROUP BY \"SearchPhrase\" ORDER BY c DESC LIMIT 10;",
+   "speedydb_peak_rss_mb": 4969.3828125,
+   "speedydb_first_ms": 54548.1759,
+   "speedydb_hot_ms": 1337.8228
+  },
+  {
+   "q": 23,
+   "sql": "SELECT \"SearchPhrase\", MIN(\"URL\"), MIN(\"Title\"), COUNT(*) AS c, COUNT(DISTINCT \"UserID\") FROM hits WHERE \"Title\" LIKE '%Google%' AND \"URL\" NOT LIKE '%.google.%' AND \"SearchPhrase\" <> '' GROUP BY \"SearchPhrase\" ORDER BY c DESC LIMIT 10;",
+   "speedydb_peak_rss_mb": 4722.31640625,
+   "speedydb_first_ms": 25528.4987,
+   "speedydb_hot_ms": 2290.5735
+  },
+  {
+   "q": 24,
+   "sql": "SELECT * FROM hits WHERE \"URL\" LIKE '%google%' ORDER BY \"EventTime\" LIMIT 10;",
+   "speedydb_peak_rss_mb": 4729.06640625,
+   "speedydb_first_ms": 15470.667,
+   "speedydb_hot_ms": 1342.7568
+  },
+  {
+   "q": 25,
+   "sql": "SELECT \"SearchPhrase\" FROM hits WHERE \"SearchPhrase\" <> '' ORDER BY \"EventTime\" LIMIT 10;",
+   "speedydb_peak_rss_mb": 4714.328125,
+   "speedydb_first_ms": 6070.7224,
+   "speedydb_hot_ms": 425.1208
+  },
+  {
+   "q": 26,
+   "sql": "SELECT \"SearchPhrase\" FROM hits WHERE \"SearchPhrase\" <> '' ORDER BY \"SearchPhrase\" LIMIT 10;",
+   "speedydb_peak_rss_mb": 4828.0,
+   "speedydb_first_ms": 389.4535,
+   "speedydb_hot_ms": 366.7186
+  },
+  {
+   "q": 27,
+   "sql": "SELECT \"SearchPhrase\" FROM hits WHERE \"SearchPhrase\" <> '' ORDER BY \"EventTime\", \"SearchPhrase\" LIMIT 10;",
+   "speedydb_peak_rss_mb": 4786.36328125,
+   "speedydb_first_ms": 433.249,
+   "speedydb_hot_ms": 432.3603
+  },
+  {
+   "q": 28,
+   "sql": "SELECT \"CounterID\", AVG(octet_length(\"URL\")) AS l, COUNT(*) AS c FROM hits WHERE \"URL\" <> '' GROUP BY \"CounterID\" HAVING COUNT(*) > 100000 ORDER BY l DESC LIMIT 25;",
+   "speedydb_peak_rss_mb": 4882.796875,
+   "speedydb_first_ms": 12822.2448,
+   "speedydb_hot_ms": 1408.5911
+  },
+  {
+   "q": 29,
+   "sql": "SELECT REGEXP_REPLACE(\"Referer\", '^https?://(?:www\\.)?([^/]+)/.*$', '\\1') AS k, AVG(octet_length(\"Referer\")) AS l, COUNT(*) AS c, MIN(\"Referer\") FROM hits WHERE \"Referer\" <> '' GROUP BY k HAVING COUNT(*) > 100000 ORDER BY l DESC LIMIT 25;",
+   "speedydb_peak_rss_mb": 8078.59375,
+   "speedydb_first_ms": 53780.2682,
+   "speedydb_hot_ms": 4981.5972
+  }
+ ]
+}

@@ -1,0 +1,7 @@
+  [                              ]   0.0%     0.0M/20M rows   0.00M/s  elapsed 0s  eta 29m59s
+  [######                        ]  20.1%     4.0M/20M rows   0.80M/s  elapsed 5s  eta 19s
+  [############                  ]  42.4%     8.5M/20M rows   0.85M/s  elapsed 10s  eta 13s
+  [#####################         ]  70.5%    14.1M/20M rows   0.94M/s  elapsed 15s  eta 6s
+  [###########################   ]  91.3%    18.3M/20M rows   0.91M/s  elapsed 20s  eta 1s
+{"mode": "speedydb_arrow", "rows": 20000000, "seconds": 22.2, "rows_per_s": 902320, "insert_p50_ms": 157.42, "insert_p99_ms": 591.59, "rows_per_s_by_10s": [849000, 977000, 174000], "query_during_ingest": {"n": 85, "p50_ms": 8.51, "p99_ms": 46.57, "max_ms": 46.57}, "brush_during_ingest": {"n": 85, "p50_ms": 1.28, "p99_ms": 42.48, "max_ms": 42.48, "cached_share": 1.0, "granules_scanned_p50": 2, "server_p50_ms": 0.72, "server_p99_ms": 35.53, "stages_p50_ms": {"snapshot": 0.02, "range": 0.07, "parts": 0.0, "tail": 0.62}, "stages_p99_ms": {"snapshot": 0.21, "range": 0.75, "parts": 0.01, "tail": 34.65}}, "rss_mb_max": 1937, "rss_mb_by_10s": [80, 1270, 1581], "parts_max": 3, "parts_by_10s": [0, 2, 3], "answers": "equal", "parts_at_end": 4, "folds": 10, "merges": 4, "busy_rejections": 0, "disk_bytes": 178132082, "restart_s": 0.65, "restart_recovered_all": true}
+Wrote bench_results/v2/desktop-5700x/s4/ingest_alp/spb_2.json

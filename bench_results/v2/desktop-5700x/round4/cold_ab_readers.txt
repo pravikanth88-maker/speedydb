@@ -1,0 +1,16 @@
+Q32  r0:    24056 ms    1056 MB  r1:    26882 ms    1655 MB  r2:    28373 ms    1672 MB  r4:    32730 ms    1686 MB  r8:    29390 ms    1678 MB  r4+s4:    26241 ms    2039 MB
+Q33  r0:    18087 ms     961 MB  r1:    25590 ms    1874 MB  r2:    26359 ms    1885 MB  r4:    23913 ms    1875 MB  r8:    25951 ms    1879 MB  r4+s4:    23463 ms    1664 MB
+Q37  r0:      954 ms      57 MB  r1:      822 ms      87 MB  r2:      905 ms      86 MB  r4:     1790 ms      97 MB  r8:     1068 ms      90 MB  r4+s4:     1059 ms      94 MB
+Q38  r0:      400 ms      56 MB  r1:      883 ms      90 MB  r2:      659 ms      84 MB  r4:      909 ms      83 MB  r8:     1114 ms      87 MB  r4+s4:      973 ms      96 MB
+Q39  r0:      534 ms      58 MB  r1:      571 ms      83 MB  r2:      740 ms      86 MB  r4:      919 ms      82 MB  r8:     1919 ms      90 MB  r4+s4:      803 ms      83 MB
+Q40  r0:      699 ms      68 MB  r1:      854 ms      82 MB  r2:     1006 ms      83 MB  r4:     1112 ms      83 MB  r8:     1621 ms      82 MB  r4+s4:     1086 ms      91 MB
+Q41  r0:     1540 ms      68 MB  r1:      994 ms      96 MB  r2:     1018 ms     105 MB  r4:     1186 ms     101 MB  r8:     1918 ms     104 MB  r4+s4:     1736 ms      99 MB
+Q42  r0:      587 ms      61 MB  r1:      877 ms     100 MB  r2:      830 ms      98 MB  r4:     1253 ms      91 MB  r8:     2149 ms     109 MB  r4+s4:     1297 ms      85 MB
+Q43  r0:      507 ms      58 MB  r1:     1160 ms      87 MB  r2:      812 ms      81 MB  r4:      962 ms      80 MB  r8:     1079 ms      82 MB  r4+s4:      956 ms      83 MB
+Q3   r0:     2047 ms      97 MB  r1:    10385 ms     712 MB  r2:     8346 ms     710 MB  r4:     6974 ms     710 MB  r8:     7556 ms     706 MB  r4+s4:    12247 ms     693 MB
+Q4   r0:     5556 ms     295 MB  r1:     9502 ms     800 MB  r2:     8816 ms     796 MB  r4:     7909 ms     798 MB  r8:     7519 ms     794 MB  r4+s4:     9293 ms     713 MB
+Q10  r0:     7065 ms     426 MB  r1:    19646 ms    1593 MB  r2:    15863 ms    1595 MB  r4:    16949 ms    1587 MB  r8:    20040 ms    1587 MB  r4+s4:    24596 ms    1501 MB
+Q24  r0:     7166 ms     194 MB  r1:     7688 ms     193 MB  r2:     6086 ms     190 MB  r4:     8031 ms     191 MB  r8:     7621 ms     191 MB  r4+s4:     6885 ms     195 MB
+Q25  r0:     1251 ms      99 MB  r1:      839 ms     111 MB  r2:     1235 ms      99 MB  r4:      751 ms      99 MB  r8:      887 ms      99 MB  r4+s4:     1006 ms     103 MB
+Q30  r0:     1788 ms     107 MB  r1:     5451 ms     416 MB  r2:     5008 ms     419 MB  r4:     5326 ms     426 MB  r8:     5250 ms     417 MB  r4+s4:     7259 ms     398 MB
+Q31  r0:     9504 ms     402 MB  r1:    17524 ms    1230 MB  r2:    17908 ms    1239 MB  r4:    16926 ms    1237 MB  r8:    17720 ms    1236 MB  r4+s4:    25970 ms    1705 MB

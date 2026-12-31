@@ -1,0 +1,69 @@
+{
+  "dataset": "hits",
+  "machine": "laptop-ultra7-docker",
+  "duckdb_version": "2.0.1",
+  "clickhouse_version": "25.8.33.6",
+  "clickhouse_load": {
+    "load_ms": 7006.6,
+    "rows": 99997497,
+    "bytes_on_disk": 173634552,
+    "parts": 1
+  },
+  "clickhouse_empty_roundtrip_ms": 3.209,
+  "results": [
+    {
+      "query": "full_scan",
+      "speedydb_cpu_ms": 3.4606,
+      "speedydb_scan_only_ms": 65.7292,
+      "duckdb_ms": 316.2233,
+      "clickhouse_server_ms": 716.017,
+      "clickhouse_roundtrip_ms": 723.659,
+      "answers": "equal (all three)"
+    },
+    {
+      "query": "slice_10pct",
+      "speedydb_cpu_ms": 0.339,
+      "speedydb_scan_only_ms": 9.8736,
+      "duckdb_ms": 32.335,
+      "clickhouse_server_ms": 102.511,
+      "clickhouse_roundtrip_ms": 107.802,
+      "answers": "equal (all three)"
+    },
+    {
+      "query": "slice_1pct",
+      "speedydb_cpu_ms": 0.1475,
+      "speedydb_scan_only_ms": 4.2114,
+      "duckdb_ms": 12.3476,
+      "clickhouse_server_ms": 42.327,
+      "clickhouse_roundtrip_ms": 47.602,
+      "answers": "equal (all three)"
+    },
+    {
+      "query": "high_val",
+      "speedydb_cpu_ms": 72.374,
+      "speedydb_scan_only_ms": 34.0137,
+      "duckdb_ms": 156.717,
+      "clickhouse_server_ms": 333.853,
+      "clickhouse_roundtrip_ms": 341.281,
+      "answers": "equal (all three)"
+    },
+    {
+      "query": "cube_year_band",
+      "speedydb_cpu_ms": 3.508,
+      "speedydb_scan_only_ms": 83.6834,
+      "duckdb_ms": 370.6841,
+      "clickhouse_server_ms": 743.359,
+      "clickhouse_roundtrip_ms": 750.779,
+      "answers": "equal (all three)"
+    },
+    {
+      "query": "cube_reg_none",
+      "speedydb_cpu_ms": 2.1783,
+      "speedydb_scan_only_ms": 48.0691,
+      "duckdb_ms": 217.1072,
+      "clickhouse_server_ms": 415.214,
+      "clickhouse_roundtrip_ms": 427.038,
+      "answers": "equal (all three)"
+    }
+  ]
+}

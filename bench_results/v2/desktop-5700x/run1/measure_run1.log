@@ -1,0 +1,113 @@
+    Finished `release` profile [optimized] target(s) in 0.66s
+Q 2 first    554 ->    675  repeat     12 ->     12  first/repeat 45.06 -> 54.95
+Q 4 first   3510 ->   4325  repeat     97 ->    109  first/repeat 36.15 -> 39.57
+Q 6 first   4156 ->   1178  repeat    830 ->     61  first/repeat 5.01 -> 19.19
+Q 8 first     26 ->     26  repeat     14 ->     16  first/repeat 1.93 -> 1.67
+Q11 first    535 ->    667  repeat    125 ->    117  first/repeat 4.30 -> 5.70
+Q12 first    317 ->    480  repeat    140 ->    123  first/repeat 2.27 -> 3.91
+Q13 first   1139 ->    313  repeat    756 ->    142  first/repeat 1.51 -> 2.21
+Q14 first   1801 ->    487  repeat   1373 ->    402  first/repeat 1.31 -> 1.21
+Q15 first   1274 ->    918  repeat    827 ->    212  first/repeat 1.54 -> 4.33
+Q17 first   2260 ->   1136  repeat   1814 ->    815  first/repeat 1.25 -> 1.39
+Q18 first   2218 ->   1176  repeat   1739 ->    900  first/repeat 1.27 -> 1.31
+Q19 first   5367 ->   4386  repeat   4890 ->   2175  first/repeat 1.10 -> 2.02
+Q20 first    336 ->    257  repeat     30 ->     34  first/repeat 11.06 -> 7.61
+Q21 first    519 ->  25818  repeat    427 ->    437  first/repeat 1.21 -> 59.06
+Q22 first   1313 ->   1272  repeat   1114 ->    999  first/repeat 1.18 -> 1.27
+Q23 first  18330 ->  17513  repeat   1318 ->   1182  first/repeat 13.91 -> 14.82
+Q24 first   2611 ->   3093  repeat    208 ->    176  first/repeat 12.55 -> 17.55
+Q25 first    123 ->    894  repeat     51 ->     43  first/repeat 2.39 -> 20.84
+Q26 first    230 ->   3396  repeat    162 ->    173  first/repeat 1.42 -> 19.65
+Q27 first    107 ->    105  repeat     51 ->     59  first/repeat 2.08 -> 1.77
+Q28 first   1677 ->   1890  repeat   1328 ->   1379  first/repeat 1.26 -> 1.37
+Q29 first  23271 ->  37215  repeat   3769 ->   4586  first/repeat 6.17 -> 8.11
+Q30 first   1070 ->   1914  repeat     44 ->     43  first/repeat 24.14 -> 44.85
+Q31 first   7821 ->   6216  repeat    601 ->    579  first/repeat 13.01 -> 10.74
+Q32 first   9269 ->  11186  repeat    766 ->    719  first/repeat 12.09 -> 15.55
+Q34 first  26401 ->   3672  repeat   4947 ->    720  first/repeat 5.34 -> 5.10
+Q35 first   5950 ->   1448  repeat   4883 ->    692  first/repeat 1.22 -> 2.09
+Q36 first   4246 ->   4721  repeat    260 ->    287  first/repeat 16.30 -> 16.43
+Q37 first    427 ->    291  repeat     56 ->     15  first/repeat 7.57 -> 18.85
+Q38 first     97 ->     80  repeat     15 ->     10  first/repeat 6.37 -> 7.78
+Q39 first     64 ->     99  repeat     14 ->     26  first/repeat 4.45 -> 3.79
+Q40 first    499 ->    581  repeat    124 ->     83  first/repeat 4.01 -> 7.04
+Q41 first     79 ->    133  repeat      8 ->      9  first/repeat 9.88 -> 15.49
+Q42 first     33 ->     51  repeat      7 ->      9  first/repeat 4.45 -> 5.95
+Q43 first    121 ->     60  repeat      7 ->      9  first/repeat 16.84 -> 6.63
+geomean first 733 -> 769, repeat 185 -> 134
+raw answers differ (ties?) in [4, 18, 22, 25, 32, 33, 39, 40, 42]
+Q 1  speedydb       0.5 ms   duckdb       0.7 ms   equal
+Q 2  speedydb      12.8 ms   duckdb       3.6 ms   equal
+Q 3  speedydb      57.6 ms   duckdb      18.7 ms   equal
+Q 4  speedydb     108.4 ms   duckdb      28.6 ms   equal
+Q 5  speedydb     683.1 ms   duckdb     337.3 ms   equal
+Q 6  speedydb      63.8 ms   duckdb     365.5 ms   equal
+Q 7  speedydb       0.6 ms   duckdb       2.1 ms   equal
+Q 8  speedydb      16.8 ms   duckdb       4.8 ms   equal
+Q 9  speedydb     883.2 ms   duckdb     388.0 ms   equal
+Q10  speedydb    1047.8 ms   duckdb     509.2 ms   equal
+Q11  speedydb     127.1 ms   duckdb      79.6 ms   equal
+Q12  speedydb     122.0 ms   duckdb      78.1 ms   equal
+Q13  speedydb     131.1 ms   duckdb     429.8 ms   equal
+Q14  speedydb     409.8 ms   duckdb     930.3 ms   equal
+Q15  speedydb     252.3 ms   duckdb     556.8 ms   equal
+Q16  speedydb     335.5 ms   duckdb     414.3 ms   equal
+Q17  speedydb     807.7 ms   duckdb    1075.2 ms   equal
+Q18  speedydb     883.2 ms   duckdb     664.7 ms   any rows valid (LIMIT without ORDER BY)
+Q19  speedydb    2245.1 ms   duckdb    2171.4 ms   equal
+Q20  speedydb     114.0 ms   duckdb      28.8 ms   equal
+Q21  speedydb     452.7 ms   duckdb     448.9 ms   equal
+Q22  speedydb    1068.3 ms   duckdb     474.9 ms   equal
+Q23  speedydb    1274.6 ms   duckdb     560.6 ms   equal
+Q24  speedydb     180.8 ms   duckdb      39.5 ms   equal
+Q25  speedydb      57.6 ms   duckdb      12.4 ms   equal up to ties
+Q26  speedydb     173.4 ms   duckdb      79.9 ms   equal
+Q27  speedydb      54.0 ms   duckdb      12.8 ms   equal
+Q28  speedydb    1777.6 ms   duckdb     377.5 ms   equal
+Q29  speedydb    5652.9 ms   duckdb    6234.0 ms   equal
+Q30  speedydb      55.0 ms   duckdb      22.9 ms   equal
+Q31  speedydb     655.9 ms   duckdb     315.6 ms   equal up to ties
+Q32  speedydb     896.0 ms   duckdb     537.0 ms   equal up to ties
+{
+ "queries_both_ran": 32,
+ "speedydb_errors": 0,
+ "duckdb_errors": 0,
+ "answers": {
+  "equal": 28,
+  "equal up to ties": 3,
+  "any rows valid": 1,
+  "different": 0
+ },
+ "speedydb_hot_geomean_ms": 185.85,
+ "duckdb_hot_geomean_ms": 121.03,
+ "speedydb_hot_total_ms": 20601.3,
+ "duckdb_hot_total_ms": 17203.4,
+ "speedydb_faster_on": 9
+}
+Q33  speedydb    4606.1 ms   duckdb    3164.8 ms   equal up to ties
+Q34  speedydb     680.4 ms   duckdb    3189.1 ms   equal
+Q35  speedydb     729.5 ms   duckdb    3319.0 ms   equal
+Q36  speedydb     285.6 ms   duckdb     400.4 ms   equal
+Q37  speedydb      17.8 ms   duckdb      22.0 ms   equal
+Q38  speedydb      11.4 ms   duckdb       6.5 ms   equal
+Q39  speedydb      28.6 ms   duckdb      11.8 ms   equal up to ties
+Q40  speedydb      83.9 ms   duckdb      59.9 ms   equal up to ties
+Q41  speedydb      10.0 ms   duckdb       5.0 ms   equal up to ties
+Q42  speedydb      10.3 ms   duckdb       4.3 ms   equal up to ties
+Q43  speedydb      10.5 ms   duckdb       4.6 ms   equal
+{
+ "queries_both_ran": 11,
+ "speedydb_errors": 0,
+ "duckdb_errors": 0,
+ "answers": {
+  "equal": 6,
+  "equal up to ties": 5,
+  "any rows valid": 0,
+  "different": 0
+ },
+ "speedydb_hot_geomean_ms": 73.64,
+ "duckdb_hot_geomean_ms": 67.52,
+ "speedydb_hot_total_ms": 6474.2,
+ "duckdb_hot_total_ms": 10187.4,
+ "speedydb_faster_on": 4
+}

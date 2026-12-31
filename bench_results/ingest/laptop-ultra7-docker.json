@@ -1,0 +1,416 @@
+{
+  "base": "/work/bls_M.spdb",
+  "ingest": [
+    {
+      "clients": 1,
+      "batch_rows": 100,
+      "rows": 341400,
+      "seconds": 6.0,
+      "rows_per_s": 56878,
+      "requests": 3414,
+      "p50_ms": 1.63,
+      "p99_ms": 3.36,
+      "mode": "speedydb",
+      "answers": "equal"
+    },
+    {
+      "clients": 1,
+      "batch_rows": 100,
+      "rows": 189800,
+      "seconds": 6.0,
+      "rows_per_s": 31628,
+      "requests": 1898,
+      "p50_ms": 3.04,
+      "p99_ms": 5.4,
+      "mode": "ch_default",
+      "answers": "equal",
+      "merges": {
+        "parts_at_end": 6,
+        "parts_after": 6,
+        "settle_s": 0.0
+      }
+    },
+    {
+      "clients": 1,
+      "batch_rows": 100,
+      "rows": 38700,
+      "seconds": 6.0,
+      "rows_per_s": 6446,
+      "requests": 387,
+      "p50_ms": 14.84,
+      "p99_ms": 22.69,
+      "mode": "ch_fsync",
+      "answers": "equal",
+      "merges": {
+        "parts_at_end": 5,
+        "parts_after": 5,
+        "settle_s": 0.0
+      }
+    },
+    {
+      "clients": 1,
+      "batch_rows": 100,
+      "rows": 9900,
+      "seconds": 6.05,
+      "rows_per_s": 1636,
+      "requests": 99,
+      "p50_ms": 60.85,
+      "p99_ms": 83.74,
+      "mode": "ch_async",
+      "answers": "equal",
+      "merges": {
+        "parts_at_end": 5,
+        "parts_after": 5,
+        "settle_s": 0.0
+      }
+    },
+    {
+      "clients": 1,
+      "batch_rows": 10000,
+      "rows": 18390000,
+      "seconds": 6.0,
+      "rows_per_s": 3063573,
+      "requests": 1839,
+      "p50_ms": 3.08,
+      "p99_ms": 5.36,
+      "mode": "speedydb",
+      "answers": "equal"
+    },
+    {
+      "clients": 1,
+      "batch_rows": 10000,
+      "rows": 11650000,
+      "seconds": 6.01,
+      "rows_per_s": 1939683,
+      "requests": 1165,
+      "p50_ms": 5.07,
+      "p99_ms": 7.38,
+      "mode": "ch_default",
+      "answers": "equal",
+      "merges": {
+        "parts_at_end": 12,
+        "parts_after": 12,
+        "settle_s": 0.0
+      }
+    },
+    {
+      "clients": 1,
+      "batch_rows": 10000,
+      "rows": 3180000,
+      "seconds": 6.01,
+      "rows_per_s": 529094,
+      "requests": 318,
+      "p50_ms": 18.86,
+      "p99_ms": 26.2,
+      "mode": "ch_fsync",
+      "answers": "equal",
+      "merges": {
+        "parts_at_end": 7,
+        "parts_after": 7,
+        "settle_s": 0.0
+      }
+    },
+    {
+      "clients": 4,
+      "batch_rows": 100,
+      "rows": 927400,
+      "seconds": 6.0,
+      "rows_per_s": 154500,
+      "requests": 9274,
+      "p50_ms": 2.39,
+      "p99_ms": 4.42,
+      "mode": "speedydb",
+      "answers": "equal"
+    },
+    {
+      "clients": 4,
+      "batch_rows": 100,
+      "rows": 458800,
+      "seconds": 6.0,
+      "rows_per_s": 76416,
+      "requests": 4588,
+      "p50_ms": 5.14,
+      "p99_ms": 8.1,
+      "mode": "ch_default",
+      "answers": "equal",
+      "merges": {
+        "parts_at_end": 7,
+        "parts_after": 7,
+        "settle_s": 0.0
+      }
+    },
+    {
+      "clients": 4,
+      "batch_rows": 100,
+      "rows": 84000,
+      "seconds": 6.0,
+      "rows_per_s": 13988,
+      "requests": 840,
+      "p50_ms": 28.04,
+      "p99_ms": 40.16,
+      "mode": "ch_fsync",
+      "answers": "equal",
+      "merges": {
+        "parts_at_end": 6,
+        "parts_after": 6,
+        "settle_s": 0.0
+      }
+    },
+    {
+      "clients": 4,
+      "batch_rows": 100,
+      "rows": 14900,
+      "seconds": 6.03,
+      "rows_per_s": 2471,
+      "requests": 149,
+      "p50_ms": 172.22,
+      "p99_ms": 204.26,
+      "mode": "ch_async",
+      "answers": "equal",
+      "merges": {
+        "parts_at_end": 4,
+        "parts_after": 4,
+        "settle_s": 0.0
+      }
+    },
+    {
+      "clients": 4,
+      "batch_rows": 10000,
+      "rows": 24000000,
+      "seconds": 3.38,
+      "rows_per_s": 7091823,
+      "requests": 2400,
+      "p50_ms": 5.24,
+      "p99_ms": 12.96,
+      "query_during_ingest": {
+        "n": 72,
+        "p50_ms": 40.11,
+        "p99_ms": 81.6,
+        "max_ms": 81.6
+      },
+      "mode": "speedydb",
+      "query_idle": {
+        "p50_ms": 2.04,
+        "p99_ms": 2.8
+      },
+      "answers": "equal"
+    },
+    {
+      "clients": 4,
+      "batch_rows": 10000,
+      "rows": 17120000,
+      "seconds": 6.01,
+      "rows_per_s": 2849241,
+      "requests": 1712,
+      "p50_ms": 10.41,
+      "p99_ms": 46.41,
+      "query_during_ingest": {
+        "n": 52,
+        "p50_ms": 68.65,
+        "p99_ms": 101.21,
+        "max_ms": 101.21
+      },
+      "mode": "ch_default",
+      "query_idle": {
+        "p50_ms": 22.92,
+        "p99_ms": 38.91
+      },
+      "answers": "equal",
+      "merges": {
+        "parts_at_end": 15,
+        "parts_after": 9,
+        "settle_s": 0.5
+      }
+    },
+    {
+      "clients": 4,
+      "batch_rows": 10000,
+      "rows": 4640000,
+      "seconds": 6.02,
+      "rows_per_s": 770801,
+      "requests": 464,
+      "p50_ms": 54.51,
+      "p99_ms": 73.56,
+      "query_during_ingest": {
+        "n": 71,
+        "p50_ms": 34.73,
+        "p99_ms": 49.38,
+        "max_ms": 49.38
+      },
+      "mode": "ch_fsync",
+      "query_idle": {
+        "p50_ms": 21.89,
+        "p99_ms": 26.07
+      },
+      "answers": "equal",
+      "merges": {
+        "parts_at_end": 7,
+        "parts_after": 7,
+        "settle_s": 0.0
+      }
+    },
+    {
+      "clients": 16,
+      "batch_rows": 100,
+      "rows": 2131500,
+      "seconds": 6.01,
+      "rows_per_s": 354905,
+      "requests": 21315,
+      "p50_ms": 4.37,
+      "p99_ms": 7.51,
+      "mode": "speedydb",
+      "answers": "equal"
+    },
+    {
+      "clients": 16,
+      "batch_rows": 100,
+      "rows": 654700,
+      "seconds": 6.01,
+      "rows_per_s": 108846,
+      "requests": 6547,
+      "p50_ms": 14.05,
+      "p99_ms": 29.57,
+      "mode": "ch_default",
+      "answers": "equal",
+      "merges": {
+        "parts_at_end": 10,
+        "parts_after": 10,
+        "settle_s": 0.0
+      }
+    },
+    {
+      "clients": 16,
+      "batch_rows": 100,
+      "rows": 150700,
+      "seconds": 6.04,
+      "rows_per_s": 24952,
+      "requests": 1507,
+      "p50_ms": 63.4,
+      "p99_ms": 101.84,
+      "mode": "ch_fsync",
+      "answers": "equal",
+      "merges": {
+        "parts_at_end": 5,
+        "parts_after": 5,
+        "settle_s": 0.0
+      }
+    },
+    {
+      "clients": 16,
+      "batch_rows": 100,
+      "rows": 55600,
+      "seconds": 6.06,
+      "rows_per_s": 9172,
+      "requests": 556,
+      "p50_ms": 173.26,
+      "p99_ms": 214.55,
+      "mode": "ch_async",
+      "answers": "equal",
+      "merges": {
+        "parts_at_end": 2,
+        "parts_after": 2,
+        "settle_s": 0.0
+      }
+    },
+    {
+      "clients": 16,
+      "batch_rows": 10000,
+      "rows": 24000000,
+      "seconds": 1.76,
+      "rows_per_s": 13639366,
+      "requests": 2400,
+      "p50_ms": 11.54,
+      "p99_ms": 19.49,
+      "mode": "speedydb",
+      "answers": "equal"
+    },
+    {
+      "clients": 16,
+      "batch_rows": 10000,
+      "rows": 24000000,
+      "seconds": 4.02,
+      "rows_per_s": 5964736,
+      "requests": 2400,
+      "p50_ms": 23.17,
+      "p99_ms": 62.27,
+      "mode": "ch_default",
+      "answers": "equal",
+      "merges": {
+        "parts_at_end": 28,
+        "parts_after": 12,
+        "settle_s": 0.5
+      }
+    },
+    {
+      "clients": 16,
+      "batch_rows": 10000,
+      "rows": 12330000,
+      "seconds": 6.06,
+      "rows_per_s": 2035187,
+      "requests": 1233,
+      "p50_ms": 77.9,
+      "p99_ms": 118.81,
+      "mode": "ch_fsync",
+      "answers": "equal",
+      "merges": {
+        "parts_at_end": 21,
+        "parts_after": 7,
+        "settle_s": 0.5
+      }
+    }
+  ],
+  "concurrency": [
+    {
+      "engine": "speedydb",
+      "clients": 1,
+      "queries": 3415,
+      "qps": 569.2,
+      "p50_ms": 2.04,
+      "p99_ms": 3.71
+    },
+    {
+      "engine": "speedydb",
+      "clients": 4,
+      "queries": 10116,
+      "qps": 1686.0,
+      "p50_ms": 2.66,
+      "p99_ms": 4.25
+    },
+    {
+      "engine": "speedydb",
+      "clients": 16,
+      "queries": 15255,
+      "qps": 2542.5,
+      "p50_ms": 5.69,
+      "p99_ms": 17.63
+    },
+    {
+      "engine": "clickhouse",
+      "clients": 1,
+      "queries": 47,
+      "qps": 7.8,
+      "p50_ms": 164.01,
+      "p99_ms": 274.87
+    },
+    {
+      "engine": "clickhouse",
+      "clients": 4,
+      "queries": 48,
+      "qps": 8.0,
+      "p50_ms": 741.72,
+      "p99_ms": 1375.64
+    },
+    {
+      "engine": "clickhouse",
+      "clients": 16,
+      "queries": 52,
+      "qps": 8.7,
+      "p50_ms": 2841.02,
+      "p99_ms": 5150.02
+    }
+  ],
+  "notes": [
+    "answers equal: SELECT region_id, COUNT(*), SUM(val) FROM t WHERE ts >= 0 GROUP BY reg",
+    "answers equal: SELECT region_id, COUNT(*), SUM(val) FROM t WHERE ts BETWEEN 15902 AND"
+  ]
+}

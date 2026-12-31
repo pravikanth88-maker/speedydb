@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SpeedyDB live dashboard</title>
+  <style>
+    :root { color-scheme: dark; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; padding: 16px; background: #0d1117; color: #e6edf3; }
+    h1 { font-size: 18px; margin: 0 0 12px; }
+    .bar { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 12px; font-size: 13px; }
+    input, button, select { background: #161b22; color: #e6edf3; border: 1px solid #30363d; border-radius: 6px; padding: 6px 10px; font: inherit; }
+    button { cursor: pointer; background: #238636; border-color: #2ea043; font-weight: 600; }
+    .hud { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; margin-bottom: 12px; }
+    .card { background: #161b22; border: 1px solid #30363d; border-radius: 8px; padding: 10px 12px; }
+    .label { color: #8b949e; font-size: 11px; text-transform: uppercase; letter-spacing: .04em; }
+    .val { font-size: 18px; font-weight: 700; margin-top: 2px; font-variant-numeric: tabular-nums; }
+    canvas { width: 100%; background: #161b22; border: 1px solid #30363d; border-radius: 8px; display: block; margin-bottom: 12px; }
+    #gridCanvas { cursor: ns-resize; }
+    .hint { color: #8b949e; font-size: 12px; margin: -6px 0 12px; }
+    #err { color: #f85149; font-size: 13px; min-height: 1em; }
+    body.demo { padding-bottom: 110px; }
+    #debug { display: none; background: #161b22; border: 1px solid #30363d; border-radius: 8px; padding: 10px 12px; margin-bottom: 12px; font-size: 12px; }
+    #debug table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+    #debug th, #debug td { text-align: right; padding: 3px 8px; border-bottom: 1px solid #21262d; }
+    #debug th:first-child, #debug td:first-child { text-align: left; }
+    #debug .slow { color: #d29922; }
+    #demoBtn { background: #1f6feb; border-color: #388bfd; }
+    #caption { position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%); max-width: 80%;
+      background: rgba(13, 17, 23, .92); border: 1px solid #388bfd; border-radius: 10px; padding: 12px 18px;
+      font-size: 18px; font-weight: 600; text-align: center; display: none; z-index: 10; }
+  </style>
+</head>
+<body>
+  <h1>SpeedyDB live dashboard</h1>
+  <div class="bar">
+    <label>Server <input id="url" size="24"></label>
+    <label>Reader token <input id="tok" type="password" size="34" autocomplete="off"></label>
+    <button id="connect">Connect</button>
+    <button id="demoBtn" title="Walks through the features with captions, for screen recording">Play demo</button>
+    <label>val &ge; <input id="vmin" type="number" value="0" step="0.5" style="width:80px"></label>
+    <label>Sort <select id="sort">
+      <option value="">file order</option>
+      <option value="val&amp;desc=1">val, largest first</option>
+      <option value="val">val, smallest first</option>
+      <option value="ts&amp;desc=1">ts, newest first</option>
+      <option value="ts">ts, oldest first</option>
+    </select></label>
+    <label>Row <input id="off" type="number" value="0" min="0" step="1000" style="width:120px"></label>
+    <label title="When rows arrive, show the newest ones"><input id="follow" type="checkbox"> Follow live</label>
+    <label title="Server request timings since start (GET /metrics), refreshed every 2 s"><input id="dbg" type="checkbox"> Debug</label>
+  </div>
+  <div id="err"></div>
+  <div id="debug"></div>
+  <div class="hud">
+    <div class="card"><div class="label">Rows</div><div class="val" id="h-rows">—</div></div>
+    <div class="card"><div class="label">Matched</div><div class="val" id="h-match">—</div></div>
+    <div class="card"><div class="label">Brush round trip</div><div class="val" id="h-bms">—</div></div>
+    <div class="card"><div class="label">Grid round trip</div><div class="val" id="h-vms">—</div></div>
+    <div class="card"><div class="label">Granules scanned</div><div class="val" id="h-gran">—</div></div>
+    <div class="card"><div class="label">Rows not yet in parts (tail)</div><div class="val" id="h-live">—</div></div>
+    <div class="card"><div class="label">Ingest rate</div><div class="val" id="h-rate">—</div></div>
+  </div>
+  <canvas id="chart" width="1200" height="180"></canvas>
+  <canvas id="gridCanvas" width="1200" height="384"></canvas>
+  <div class="hint">Scroll the grid to move through every row; only the visible rows are fetched and drawn.</div>
+  <div id="caption"></div>
+
+  <script>
+    "use strict";
+    const $ = id => document.getElementById(id);
+    const VISIBLE = 15;
+    let ws = null, total = 0, offset = 0, inflight = false, pending = false, defaultTable = null;
+    let ingestLog = [], refreshTimer = null;
+
+    $("url").value = location.protocol.startsWith("http") ? location.origin : "http://127.0.0.1:8080";
+    const base = () => $("url").value.replace(/\/+$/, "");
+    const auth = () => ({ Authorization: "Bearer " + $("tok").value.trim() });
+    const fmt = n => Number(n || 0).toLocaleString();
+
+    async function getJson(path, opts = {}) {
+      const r = await fetch(base() + path, opts);
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(`${path.split("?")[0]}: ${r.status} ${j.error || ""}`.trim());
+      return j;
+    }
+
+    function fitCanvas(c) {
+      const dpr = window.devicePixelRatio || 1;
+      const w = Math.round(c.clientWidth * dpr), h = Math.round(c.clientWidth * dpr * c.height / c.width);
+      if (c.width !== w) { c.style.height = (h / dpr) + "px"; c.width = w; c.height = h; }
+      return dpr;
+    }
+
+    function drawHistogram(bins, matched) {
+      const c = $("chart"), dpr = fitCanvas(c), ctx = c.getContext("2d");
+      const W = c.width, H = c.height, pad = 28 * dpr;
+      ctx.clearRect(0, 0, W, H);
+      ctx.fillStyle = "#8b949e";
+      ctx.font = `${12 * dpr}px system-ui`;
+      ctx.fillText(`Matched rows over time (${bins.length} bins): ${fmt(matched)} of ${fmt(total)}`, pad, 18 * dpr);
+      const max = Math.max(1, ...bins);
+      const bw = (W - 2 * pad) / Math.max(1, bins.length);
+      ctx.fillStyle = "#2ea043";
+      bins.forEach((v, i) => {
+        const h = (H - 2 * pad) * v / max;
+        ctx.fillRect(pad + i * bw + 1, H - pad - h, Math.max(1, bw - 2), h);
+      });
+      ctx.fillStyle = "#30363d";
+      ctx.fillRect(pad, H - pad, W - 2 * pad, 1);
+    }
+
+    function drawGrid(rows) {
+      const c = $("gridCanvas"), dpr = fitCanvas(c), ctx = c.getContext("2d");
+      const W = c.width, rh = c.height / (VISIBLE + 1);
+      const cols = ["row", "ts", "series_id", "region_id", "val"];
+      const cw = W / cols.length;
+      ctx.clearRect(0, 0, W, c.height);
+      ctx.fillStyle = "#21262d";
+      ctx.fillRect(0, 0, W, rh);
+      ctx.textBaseline = "middle";
+      ctx.fillStyle = "#8b949e";
+      ctx.font = `bold ${12 * dpr}px ui-monospace, monospace`;
+      cols.forEach((name, i) => ctx.fillText(name, i * cw + 12 * dpr, rh / 2));
+      ctx.font = `${12 * dpr}px ui-monospace, monospace`;
+      rows.forEach((row, r) => {
+        const y = (r + 1) * rh;
+        if (r % 2 === 1) { ctx.fillStyle = "#1c2128"; ctx.fillRect(0, y, W, rh); }
+        ctx.fillStyle = "#e6edf3";
+        [fmt(offset + r + 1), ...row].forEach((v, i) => ctx.fillText(String(v), i * cw + 12 * dpr, y + rh / 2));
+      });
+      // Scrollbar: where the visible rows sit in the whole table.
+      if (total > 0) {
+        const trackH = c.height - rh, thumbH = Math.max(8 * dpr, trackH * VISIBLE / total);
+        const y = rh + (trackH - thumbH) * Math.min(1, offset / Math.max(1, total - VISIBLE));
+        ctx.fillStyle = "#30363d";
+        ctx.fillRect(W - 8 * dpr, y, 6 * dpr, thumbH);
+      }
+    }
+
+    async function loadGrid() {
+      if (inflight) { pending = true; return; }
+      inflight = true;
+      try {
+        const sort = $("sort").value ? "&sort=" + $("sort").value : "";
+        const t0 = performance.now();
+        const j = await getJson(`/viewport?offset=${offset}&limit=${VISIBLE}${sort}`, { headers: auth() });
+        $("h-vms").textContent = (performance.now() - t0).toFixed(2) + " ms" + (j.sort_backend && j.sort_backend !== "none" ? ` (${j.sort_backend})` : "");
+        drawGrid(j.rows || []);
+        $("err").textContent = "";
+      } catch (e) {
+        $("err").textContent = e.message;
+      } finally {
+        inflight = false;
+        if (pending) { pending = false; loadGrid(); }
+      }
+    }
+
+    async function doBrush() {
+      try {
+        const t0 = performance.now();
+        const j = await getJson("/brush", { method: "POST", headers: auth(), body: `0,4294967295,${Number($("vmin").value) || 0},64` });
+        $("h-bms").textContent = (performance.now() - t0).toFixed(2) + " ms" + (j.cached ? " (cached)" : "");
+        $("h-match").textContent = fmt(j.count);
+        $("h-gran").textContent = `${fmt(j.granules_scanned)} / ${fmt(j.granules_total)}`;
+        drawHistogram(j.bins || [], j.count);
+        $("err").textContent = "";
+      } catch (e) {
+        $("err").textContent = e.message;
+      }
+    }
+
+    function setOffset(o) {
+      offset = Math.max(0, Math.min(Math.max(0, total - VISIBLE), Math.round(o)));
+      $("off").value = offset;
+      loadGrid();
+    }
+
+    $("gridCanvas").addEventListener("wheel", ev => {
+      ev.preventDefault();
+      const rows = ev.deltaMode === 1 ? ev.deltaY : ev.deltaY / 24;
+      setOffset(offset + (ev.shiftKey ? rows * 1000 : rows));
+    }, { passive: false });
+    $("off").onchange = () => setOffset(Number($("off").value) || 0);
+    $("sort").onchange = () => { $("follow").checked = false; setOffset(0); };
+    $("follow").onchange = () => { if ($("follow").checked) followTail(); };
+    $("vmin").onchange = doBrush;
+
+    // The newest rows: the end of file order, or the top of "ts, newest first".
+    function followTail() {
+      const s = $("sort").value;
+      if (s === "ts&desc=1") setOffset(0);
+      else if (s === "") setOffset(total - VISIBLE);
+      else { $("sort").value = "ts&desc=1"; setOffset(0); }
+    }
+
+    // Rows can arrive many times a second; redraw at most 4 times a second.
+    function scheduleRefresh() {
+      if (refreshTimer) return;
+      refreshTimer = setTimeout(() => {
+        refreshTimer = null;
+        doBrush();
+        if ($("follow").checked) followTail(); else loadGrid();
+      }, 250);
+    }
+
+    function onIngest(m) {
+      if (defaultTable && m.table !== defaultTable) return; // another table's rows
+      total = m.rows;
+      $("h-rows").textContent = fmt(total);
+      $("h-live").textContent = fmt(m.tail_rows);
+      const now = performance.now();
+      ingestLog.push([now, m.accepted]);
+      while (ingestLog.length && now - ingestLog[0][0] > 3000) ingestLog.shift();
+      const span = Math.max(1000, now - ingestLog[0][0]);
+      $("h-rate").textContent = fmt(Math.round(ingestLog.reduce((a, e) => a + e[1], 0) * 1000 / span)) + " rows/s";
+      scheduleRefresh();
+    }
+
+    // ---- Demo mode: a scripted tour for screen recording (the Play demo button). ----
+    const sleep = ms => new Promise(r => setTimeout(r, ms));
+    let demoRunning = false;
+    function caption(text) { const c = $("caption"); c.textContent = text; c.style.display = text ? "block" : "none"; }
+    async function glide(to, ms) {
+      const from = offset, t0 = performance.now();
+      while (performance.now() - t0 < ms) {
+        const k = (performance.now() - t0) / ms, e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+        setOffset(from + (to - from) * e);
+        await sleep(40);
+      }
+      setOffset(to);
+      await sleep(150);
+    }
+    async function playDemo() {
+      if (demoRunning) return;
+      demoRunning = true;
+      $("demoBtn").disabled = true;
+      document.body.classList.add("demo"); // room under the grid for the caption
+      try {
+        if (!$("tok").value.trim()) throw new Error("Paste the reader token first");
+        if (!total) await $("connect").onclick();
+        $("follow").checked = false; $("sort").value = ""; $("vmin").value = 0;
+        caption(`${fmt(total)} rows in SpeedyDB. The page holds only the rows on screen.`);
+        setOffset(0); await doBrush(); await sleep(3500);
+        caption("Scrolling: each frame asks the server for just 15 rows.");
+        await glide(3000, 4000);
+        caption("Jumping anywhere is the same cost: row 50,000,000…");
+        await glide(50_000_000, 2500); await sleep(1500);
+        caption("…and the last rows.");
+        await glide(total - VISIBLE, 1500); await sleep(1500);
+        caption("Sort all rows by value, largest first (one server-side sort, then cached).");
+        $("sort").value = "val&desc=1"; setOffset(0); await sleep(3500);
+        caption("Sorted pages stay instant deep into the table.");
+        await glide(40_000_000, 3000); await sleep(1500);
+        caption("Filtering: the histogram and match count recompute over all rows; zone maps skip blocks that cannot match.");
+        for (const v of [100, 500, 1000, 2000, 5000]) { $("vmin").value = v; await doBrush(); await sleep(900); }
+        $("vmin").value = 0; await doBrush();
+        caption("Live ingest: new rows stream in while the page is open.");
+        $("sort").value = ""; $("follow").checked = true; followTail(); await sleep(6000);
+        caption(`${$("h-rate").textContent} arriving; the grid follows the newest rows.`);
+        await sleep(5000);
+        $("follow").checked = false;
+        caption("SpeedyDB: 100M+ rows, a few MB in the browser, live.");
+        await sleep(4000);
+      } catch (e) {
+        $("err").textContent = e.message;
+      } finally {
+        caption("");
+        document.body.classList.remove("demo");
+        demoRunning = false;
+        $("demoBtn").disabled = false;
+      }
+    }
+    $("demoBtn").onclick = playDemo;
+
+    // ---- Debug panel: server-side timings per endpoint and the slowest recent requests. ----
+    let dbgTimer = null;
+    const esc = v => String(v).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+    async function loadDebug() {
+      try {
+        const m = await getJson("/metrics", { headers: auth() });
+        const mem = m.memory ? `${fmt(m.memory.rss_mb)} MB (peak ${fmt(m.memory.peak_rss_mb)} MB)` : "n/a";
+        const head = `Up ${fmt(Math.round(m.uptime_s))} s · ${fmt(m.rows)} rows · server memory ${mem} · ` +
+          `ingested ${fmt(m.ingest.rows)} rows in ${fmt(m.ingest.batches)} batches · ${fmt(m.ws_clients)} live pages`;
+        const rows = m.endpoints.map(e => `<tr><td>${esc(e.endpoint)}</td><td>${fmt(e.count)}</td><td>${fmt(e.errors)}</td>` +
+          ["mean_ms", "p50_ms", "p95_ms", "p99_ms", "max_ms"].map(k => `<td>${e[k].toFixed(2)}</td>`).join("") + "</tr>").join("");
+        const slow = m.slow_requests.slice(0, 8).map(r =>
+          `<div class="slow">at ${r.at_s.toFixed(1)} s · ${esc(r.endpoint)}?${esc(r.query)} · ${r.status} · ${r.ms.toFixed(1)} ms</div>`).join("");
+        $("debug").innerHTML = `<div>${esc(head)}</div><table><tr><th>endpoint</th><th>requests</th><th>errors</th><th>mean ms</th>` +
+          `<th>p50</th><th>p95</th><th>p99</th><th>max</th></tr>${rows}</table>` +
+          `<div style="margin-top:6px">Requests over ${m.slow_threshold_ms} ms (newest first): ${slow ? "" : "none"}</div>${slow}`;
+      } catch (e) {
+        $("debug").textContent = "metrics: " + e.message;
+      }
+    }
+    $("dbg").onchange = () => {
+      clearInterval(dbgTimer);
+      $("debug").style.display = $("dbg").checked ? "block" : "none";
+      if ($("dbg").checked) { loadDebug(); dbgTimer = setInterval(loadDebug, 2000); }
+    };
+
+    $("connect").onclick = async () => {
+      try {
+        const h = await getJson("/health");
+        defaultTable = h.default_table;
+        const info = defaultTable ? await getJson(`/t/${defaultTable}/info`, { headers: auth() }) : null;
+        total = info ? info.rows : (h.rows || 0);
+        $("h-rows").textContent = fmt(total);
+        $("h-live").textContent = fmt(info ? info.tail_rows : (h.tail_rows || 0));
+        setOffset(0);
+        await doBrush();
+        if (ws) ws.close();
+        ws = new WebSocket(base().replace(/^http/, "ws") + "/ws?token=" + encodeURIComponent($("tok").value.trim()));
+        ws.onmessage = ev => {
+          let m;
+          try { m = JSON.parse(ev.data); } catch (_) { return; }
+          if (m.type === "ingest") onIngest(m);
+        };
+      } catch (e) {
+        $("err").textContent = e.message;
+      }
+    };
+  </script>
+</body>
+</html>

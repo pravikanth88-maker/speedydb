@@ -1,0 +1,6 @@
+-- Q20: 22.3 ms
+SELECT "UserID" FROM hits WHERE "UserID" = 435090932899640449;
+
+CooperativeExec, metrics=[]
+  SpbScanExec: files=38, blocks=766, columns=[UserID], filters=1, metrics=[]
+

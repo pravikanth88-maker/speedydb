@@ -1,0 +1,10 @@
+iter 1/8: 0 rows recovered and checked (0 parts, 0 tail rows at start); 55 batches acknowledged so far
+iter 2/8: 148555 rows recovered and checked (0 parts, 148555 tail rows at start); 82 batches acknowledged so far
+iter 3/8: 337582 rows recovered and checked (1 parts, 127517 tail rows at start); 112 batches acknowledged so far
+iter 4/8: 639112 rows recovered and checked (3 parts, 0 tail rows at start); 126 batches acknowledged so far
+iter 5/8: 813426 rows recovered and checked (3 parts, 174314 tail rows at start); 136 batches acknowledged so far
+iter 6/8: 951936 rows recovered and checked (4 parts, 111608 tail rows at start); 146 batches acknowledged so far
+iter 7/8: 1102446 rows recovered and checked (5 parts, 61404 tail rows at start); 150 batches acknowledged so far
+iter 8/8: 1166250 rows recovered and checked (5 parts, 125208 tail rows at start); 158 batches acknowledged so far
+part files: ['.spb']
+PASS: 8 kills, 158 acknowledged batches, 1300258 rows in 6 parts + 51003 tail rows, all present and whole; 129 batches with lists, 870630 rows (seen during runs: 6 folds, 0 merges)

@@ -1,0 +1,25 @@
+Q5   spb   314.1 (228-331)  vortex   359.5 (224-385) spb/vortex 0.87, slower in 1 of 4  base   295.9 (243-331) spb/base 1.06, slower in 2 of 4
+Q6   spb   123.2 (105-143)  vortex   130.7 (116-145) spb/vortex 0.94, slower in 0 of 4  base   134.7 (127-140) spb/base 0.91, slower in 1 of 4
+Q9   spb   484.2 (437-504)  vortex   540.1 (471-564) spb/vortex 0.90, slower in 1 of 4  base   484.5 (429-546) spb/base 1.00, slower in 2 of 4
+Q10  spb   887.1 (853-1110)  vortex   968.2 (904-1202) spb/vortex 0.92, slower in 0 of 4  base  1010.3 (830-1200) spb/base 0.88, slower in 2 of 4
+Q11  spb    67.4 (63-82)  vortex   120.7 (104-133) spb/vortex 0.56, slower in 0 of 4  base    71.5 (65-80) spb/base 0.94, slower in 2 of 4
+Q12  spb    90.0 (84-101)  vortex   152.9 (143-175) spb/vortex 0.59, slower in 0 of 4  base    88.8 (75-95) spb/base 1.01, slower in 4 of 4
+Q13  spb   136.3 (118-172)  vortex   161.8 (153-185) spb/vortex 0.84, slower in 0 of 4  base   141.7 (134-175) spb/base 0.96, slower in 0 of 4
+Q14  spb   308.5 (270-402)  vortex   396.9 (308-429) spb/vortex 0.78, slower in 1 of 4  base   333.1 (294-393) spb/base 0.93, slower in 2 of 4
+Q15  spb   225.9 (193-251)  vortex   251.2 (231-298) spb/vortex 0.90, slower in 0 of 4  base   241.5 (211-295) spb/base 0.94, slower in 1 of 4
+Q16  spb   409.8 (365-485)  vortex   445.6 (411-544) spb/vortex 0.92, slower in 1 of 4  base   392.3 (375-422) spb/base 1.04, slower in 3 of 4
+Q17  spb   833.9 (728-1001)  vortex   965.6 (822-1114) spb/vortex 0.86, slower in 0 of 4  base   863.2 (762-1088) spb/base 0.97, slower in 2 of 4
+Q18  spb   375.5 (338-405)  vortex   390.3 (369-495) spb/vortex 0.96, slower in 1 of 4  base   355.6 (343-435) spb/base 1.06, slower in 1 of 4
+Q19  spb  1657.0 (1521-1911)  vortex  2129.1 (1881-2217) spb/vortex 0.78, slower in 0 of 4  base  1738.8 (1364-2337) spb/base 0.95, slower in 2 of 4
+Q22  spb   362.0 (318-552)  vortex   929.2 (724-1683) spb/vortex 0.39, slower in 0 of 4  base   403.0 (382-694) spb/base 0.90, slower in 0 of 4
+Q23  spb   830.9 (728-1207)  vortex  2075.6 (1563-2613) spb/vortex 0.40, slower in 0 of 4  base   943.1 (873-1563) spb/base 0.88, slower in 0 of 4
+Q28  spb   222.2 (188-305)  vortex  1399.4 (1312-1596) spb/vortex 0.16, slower in 0 of 4  base   248.6 (211-295) spb/base 0.89, slower in 1 of 4
+Q31  spb   426.7 (411-562)  vortex   520.1 (514-940) spb/vortex 0.82, slower in 0 of 4  base   492.4 (389-787) spb/base 0.87, slower in 1 of 4  ANSWERS DIFFER (ties?)
+Q32  spb   490.1 (416-515)  vortex  1506.4 (1318-1701) spb/vortex 0.33, slower in 0 of 4  base   479.8 (388-607) spb/base 1.02, slower in 2 of 4  ANSWERS DIFFER (ties?)
+Q33  spb  2042.0 (1861-2692)  vortex  3208.7 (3079-3222) spb/vortex 0.64, slower in 0 of 4  base  2258.3 (1948-2495) spb/base 0.90, slower in 2 of 4  ANSWERS DIFFER (ties?)
+Q34  spb   626.2 (596-644)  vortex   802.8 (713-890) spb/vortex 0.78, slower in 0 of 4  base   671.6 (665-807) spb/base 0.93, slower in 0 of 4
+Q35  spb   726.7 (602-913)  vortex   839.9 (718-1022) spb/vortex 0.87, slower in 2 of 4  base   685.2 (663-763) spb/base 1.06, slower in 2 of 4
+Q36  spb   297.3 (268-381)  vortex   330.8 (324-399) spb/vortex 0.90, slower in 0 of 4  base   327.9 (292-337) spb/base 0.91, slower in 2 of 4
+Q39  spb    12.4 (12-15)  vortex    20.0 (17-28) spb/vortex 0.62, slower in 0 of 4  base    12.4 (12-13) spb/base 1.01, slower in 4 of 4  ANSWERS DIFFER (ties?)
+Q40  spb    33.8 (31-53)  vortex    41.5 (38-58) spb/vortex 0.81, slower in 0 of 4  base    36.1 (30-44) spb/base 0.94, slower in 2 of 4  ANSWERS DIFFER (ties?)
+geomean spb/base 0.955

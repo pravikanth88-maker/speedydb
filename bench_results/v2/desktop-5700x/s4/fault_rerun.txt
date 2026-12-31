@@ -1,0 +1,15 @@
+== spb
+PASS wal_before_sync          67 acknowledged batches, 1830 rows recovered, 2424 after more writes (18.1 s)
+PASS wal_after_sync           99 acknowledged batches, 1770 rows recovered, 5193 after more writes (19.0 s)
+PASS fold_files_written       146 acknowledged batches, 5995 rows recovered, 11175 after more writes (12.3 s)
+PASS fold_dicts_written       400 acknowledged batches, 47166 rows recovered, 50442 after more writes (32.9 s)
+== vortex
+PASS wal_before_sync          100 acknowledged batches, 1830 rows recovered, 5295 after more writes (7.8 s)
+PASS wal_after_sync           97 acknowledged batches, 1830 rows recovered, 4989 after more writes (7.4 s)
+PASS fold_files_written       129 acknowledged batches, 4465 rows recovered, 8778 after more writes (22.5 s)
+PASS fold_dicts_written       561 acknowledged batches, 71485 rows recovered, 79900 after more writes (37.1 s)
+== spb
+PASS wal_before_sync          95 acknowledged batches, 1830 rows recovered, 4790 after more writes (7.3 s)
+PASS wal_after_sync           76 acknowledged batches, 1830 rows recovered, 3099 after more writes (6.0 s)
+PASS fold_files_written       129 acknowledged batches, 5886 rows recovered, 8778 after more writes (20.8 s)
+PASS fold_dicts_written       243 acknowledged batches, 21115 rows recovered, 29968 after more writes (35.7 s)

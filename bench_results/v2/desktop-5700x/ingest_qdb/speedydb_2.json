@@ -1,0 +1,105 @@
+{
+  "rows_target": 40000000,
+  "clients": 16,
+  "batch_rows": 10000,
+  "schema": "ts:ts_ns,sym:str,venue:str,price:f64,size:i64",
+  "runs": [
+    {
+      "mode": "speedydb_arrow",
+      "rows": 40000000,
+      "seconds": 284.5,
+      "rows_per_s": 140594,
+      "insert_p50_ms": 182.52,
+      "insert_p99_ms": 9092.95,
+      "rows_per_s_by_10s": [
+        160000,
+        97000,
+        287000,
+        450000,
+        337000,
+        143000,
+        33000,
+        80000,
+        47000,
+        17000,
+        32000,
+        48000,
+        49000,
+        17000,
+        81000,
+        144000,
+        274000,
+        241000,
+        81000,
+        32000,
+        32000,
+        17000,
+        143000,
+        49000,
+        49000,
+        657000,
+        205000,
+        17000,
+        181000
+      ],
+      "query_during_ingest": {
+        "n": 1117,
+        "p50_ms": 3.35,
+        "p99_ms": 19.29,
+        "max_ms": 43.91
+      },
+      "brush_during_ingest": {
+        "n": 1118,
+        "p50_ms": 1.02,
+        "p99_ms": 3.63,
+        "max_ms": 33.82,
+        "cached_share": 1.0,
+        "granules_scanned_p50": 2,
+        "server_p50_ms": 0.59,
+        "server_p99_ms": 2.69,
+        "stages_p50_ms": {
+          "snapshot": 0.01,
+          "range": 0.04,
+          "parts": 0.0,
+          "tail": 0.52
+        },
+        "stages_p99_ms": {
+          "snapshot": 0.07,
+          "range": 0.15,
+          "parts": 0.01,
+          "tail": 2.51
+        }
+      },
+      "rss_mb_max": 2458,
+      "rss_mb_by_10s": [
+        93,
+        1165,
+        1589,
+        1397,
+        1476,
+        1395,
+        1753,
+        1337
+      ],
+      "parts_max": 7,
+      "parts_by_10s": [
+        0,
+        2,
+        2,
+        5,
+        3,
+        6,
+        3,
+        4
+      ],
+      "answers": "equal",
+      "parts_at_end": 5,
+      "folds": 32,
+      "merges": 13,
+      "busy_rejections": 0,
+      "disk_bytes": 99336297,
+      "restart_s": 0.44,
+      "restart_recovered_all": true
+    }
+  ]
+}

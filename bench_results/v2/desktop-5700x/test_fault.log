@@ -1,0 +1,46 @@
+PASS wal_before_sync          73 acknowledged batches, 2016 rows recovered, 2862 after more writes (14.8 s)
+PASS wal_after_sync           74 acknowledged batches, 2016 rows recovered, 2939 after more writes (14.2 s)
+PASS fold_files_written       95 acknowledged batches, 4371 rows recovered, 4851 after more writes (15.2 s)
+PASS fold_dicts_written       89 acknowledged batches, 3570 rows recovered, 4193 after more writes (20.5 s)
+PASS fold_manifest_written    114 acknowledged batches, 5151 rows recovered, 6698 after more writes (20.4 s)
+PASS fold_wal_pruned          190 acknowledged batches, 17766 rows recovered, 18342 after more writes (36.5 s)
+FAIL merge_files_written      TimeoutError: timed out
+---- last server log ----
+Tokens created in /tmp/speedydb_fault_merge_files_written_izam43ns/tokens (send `Authorization: Bearer <token>`; pgwire password = token)
+SpeedyDB HTTP/WS server listening on http://127.0.0.1:38461
+
+FAIL merge_manifest_written   AssertionError: merge_manifest_written: not reached in 120 s (11 batches acknowledged)
+---- last server log ----
+Tokens created in /tmp/speedydb_fault_merge_manifest_written_5hh6jtbx/tokens (send `Authorization: Bearer <token>`; pgwire password = token)
+SpeedyDB HTTP/WS server listening on http://127.0.0.1:58511
+
+FAIL create_schema_written    AssertionError: create_schema_written: CREATE TABLE did not reach it
+---- last server log ----
+Tokens created in /tmp/speedydb_fault_create_schema_written_6acry26a/tokens (send `Authorization: Bearer <token>`; pgwire password = token)
+SpeedyDB HTTP/WS server listening on http://127.0.0.1:33021
+
+FAIL create_spec_written      AssertionError: create_spec_written: CREATE TABLE did not reach it
+---- last server log ----
+Tokens created in /tmp/speedydb_fault_create_spec_written_kzaa82k7/tokens (send `Authorization: Bearer <token>`; pgwire password = token)
+SpeedyDB HTTP/WS server listening on http://127.0.0.1:39819
+
+FAIL drop_renamed             AssertionError: /t/g/info rows 6 != SQL 1
+---- last server log ----
+Tokens created in /tmp/speedydb_fault_drop_renamed_vbvq3ze9/tokens (send `Authorization: Bearer <token>`; pgwire password = token)
+SpeedyDB HTTP/WS server listening on http://127.0.0.1:56691
+
+FAIL wal_sync                 AssertionError: wal_sync: writes went on being acknowledged after the WAL failed
+---- last server log ----
+Tokens created in /tmp/speedydb_fault_wal_sync_mmzitwcn/tokens (send `Authorization: Bearer <token>`; pgwire password = token)
+SpeedyDB HTTP/WS server listening on http://127.0.0.1:41087
+
+FAIL wal_write                AssertionError: wal_write: writes went on being acknowledged after the WAL failed
+---- last server log ----
+Tokens created in /tmp/speedydb_fault_wal_write_nxn1acih/tokens (send `Authorization: Bearer <token>`; pgwire password = token)
+SpeedyDB HTTP/WS server listening on http://127.0.0.1:51003
+
+PASS manifest_write           0 acknowledged, 0 refused while failing, 6 rows live, 6 after restart (75.0 s)
+PASS part_write               18 acknowledged, 0 refused while failing, 171 rows live, 171 after restart (13.6 s)
+PASS torn_tail                1 acknowledged batches, 6 rows after a zero + garbage tail (13.5 s)
+PASS disk_full                6060 acknowledged until full ('Bad Request: POST /sql: {"error":"Execution error: WAL write failed: No space le'), 904836 rows live, 904836 after restart (9.1 s)
+7 scenario(s) failed

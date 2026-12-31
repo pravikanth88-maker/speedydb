@@ -1,0 +1,43 @@
+Q 1  clickhouse       1.0 ms   speedydb       nan   duckdb      37.1   equal
+Q 2  clickhouse       6.5 ms   speedydb       nan   duckdb      47.9   equal
+Q 3  clickhouse      19.2 ms   speedydb       nan   duckdb      73.7   equal
+Q 4  clickhouse      27.7 ms   speedydb       nan   duckdb     145.2   different
+Q 5  clickhouse     483.4 ms   speedydb       nan   duckdb     433.1   equal
+Q 6  clickhouse     448.8 ms   speedydb       nan   duckdb     673.8   equal
+Q 7  clickhouse       9.6 ms   speedydb       nan   duckdb      52.6   equal
+Q 8  clickhouse      10.2 ms   speedydb       nan   duckdb      52.3   equal
+Q 9  clickhouse     654.0 ms   speedydb       nan   duckdb     518.4   equal
+Q10  clickhouse     724.8 ms   speedydb       nan   duckdb     636.7   equal
+Q11  clickhouse     128.3 ms   speedydb       nan   duckdb     193.9   equal
+Q12  clickhouse     156.5 ms   speedydb       nan   duckdb     219.6   equal
+Q13  clickhouse     875.0 ms   speedydb       nan   duckdb     726.7   equal
+Q14  clickhouse    1317.1 ms   speedydb       nan   duckdb    1236.6   equal
+Q15  clickhouse     888.4 ms   speedydb       nan   duckdb     757.4   equal
+Q16  clickhouse     638.6 ms   speedydb       nan   duckdb     519.8   equal
+Q17  clickhouse    2742.0 ms   speedydb       nan   duckdb    1395.2   equal
+Q18  clickhouse    1646.4 ms   speedydb       nan   duckdb     967.5   any rows valid (LIMIT without ORDER BY)
+Q19  clickhouse    9845.0 ms   speedydb       nan   duckdb    3371.1   equal
+Q20  clickhouse      17.6 ms   speedydb       nan   duckdb     161.3   equal
+Q21  clickhouse     852.1 ms   speedydb       nan   duckdb    1234.1   equal
+Q22  clickhouse    1163.7 ms   speedydb       nan   duckdb    1303.0   equal
+Q23  clickhouse    2068.9 ms   speedydb       nan   duckdb    2524.0   equal
+Q24  clickhouse    1042.5 ms   speedydb       nan   duckdb    1279.5   equal
+Q25  clickhouse     217.5 ms   speedydb       nan   duckdb     167.3   equal up to ties
+Q26  clickhouse     218.0 ms   speedydb       nan   duckdb     273.3   equal
+Q27  clickhouse     200.7 ms   speedydb       nan   duckdb     174.0   equal
+Q28  clickhouse    1179.9 ms   speedydb       nan   duckdb    1126.2   equal
+Q29  clickhouse    9481.8 ms   speedydb       nan   duckdb    9010.2   equal
+Q30  clickhouse      25.9 ms   speedydb       nan   duckdb      79.8   equal
+Q31  clickhouse     628.4 ms   speedydb       nan   duckdb     673.9   equal
+Q32  clickhouse    1149.3 ms   speedydb       nan   duckdb    1141.8   equal up to ties
+Q33  clickhouse   21965.9 ms   speedydb       nan   duckdb    3964.5   equal up to ties
+Q34  clickhouse    6604.6 ms   speedydb       nan   duckdb    4699.2   equal
+Q35  clickhouse    5769.4 ms   speedydb       nan   duckdb    4820.7   equal
+Q36  clickhouse     442.2 ms   speedydb       nan   duckdb     431.4   equal
+Q37  clickhouse      72.5 ms   speedydb       nan   duckdb     129.3   equal
+Q38  clickhouse      35.3 ms   speedydb       nan   duckdb     102.7   equal
+Q39  clickhouse      18.8 ms   speedydb       nan   duckdb      83.8   equal up to ties
+Q40  clickhouse     138.6 ms   speedydb       nan   duckdb     252.2   equal up to ties
+Q41  clickhouse      25.2 ms   speedydb       nan   duckdb      60.9   equal up to ties
+Q42  clickhouse       9.3 ms   speedydb       nan   duckdb      54.2   equal up to ties
+Q43  clickhouse       8.5 ms   speedydb       nan   duckdb      56.4   equal

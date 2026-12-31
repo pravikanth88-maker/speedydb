@@ -1,0 +1,43 @@
+Q 1  speedydb       0.6 ms   duckdb       nan ms   
+Q 2  speedydb      14.8 ms   duckdb       nan ms   
+Q 3  speedydb      62.6 ms   duckdb       nan ms   
+Q 4  speedydb     115.8 ms   duckdb       nan ms   
+Q 5  speedydb     263.1 ms   duckdb       nan ms   
+Q 6  speedydb      86.8 ms   duckdb       nan ms   
+Q 7  speedydb       0.5 ms   duckdb       nan ms   
+Q 8  speedydb      17.4 ms   duckdb       nan ms   
+Q 9  speedydb     868.7 ms   duckdb       nan ms   
+Q10  speedydb    1066.4 ms   duckdb       nan ms   
+Q11  speedydb     171.2 ms   duckdb       nan ms   
+Q12  speedydb     173.4 ms   duckdb       nan ms   
+Q13  speedydb     112.1 ms   duckdb       nan ms   
+Q14  speedydb     279.2 ms   duckdb       nan ms   
+Q15  speedydb     202.9 ms   duckdb       nan ms   
+Q16  speedydb     251.5 ms   duckdb       nan ms   
+Q17  speedydb     458.6 ms   duckdb       nan ms   
+Q18  speedydb     233.2 ms   duckdb       nan ms   
+Q19  speedydb     978.6 ms   duckdb       nan ms   
+Q20  speedydb      37.3 ms   duckdb       nan ms   
+Q21  speedydb     559.3 ms   duckdb       nan ms   
+Q22  speedydb    1119.7 ms   duckdb       nan ms   
+Q23  speedydb    1887.8 ms   duckdb       nan ms   
+Q24  speedydb     226.4 ms   duckdb       nan ms   
+Q25  speedydb      39.7 ms   duckdb       nan ms   
+Q26  speedydb     185.2 ms   duckdb       nan ms   
+Q27  speedydb      61.4 ms   duckdb       nan ms   
+Q28  speedydb    1554.7 ms   duckdb       nan ms   
+Q29  speedydb    4868.5 ms   duckdb       nan ms   
+Q30  speedydb      55.9 ms   duckdb       nan ms   
+Q31  speedydb     381.1 ms   duckdb       nan ms   
+Q32  speedydb     719.0 ms   duckdb       nan ms   
+Q33  speedydb    5407.4 ms   duckdb       nan ms   
+Q34  speedydb     695.2 ms   duckdb       nan ms   
+Q35  speedydb     643.7 ms   duckdb       nan ms   
+Q36  speedydb     237.9 ms   duckdb       nan ms   
+Q37  speedydb      17.4 ms   duckdb       nan ms   
+Q38  speedydb      16.4 ms   duckdb       nan ms   
+Q39  speedydb      60.6 ms   duckdb       nan ms   
+Q40  speedydb      42.9 ms   duckdb       nan ms   
+Q41  speedydb      12.2 ms   duckdb       nan ms   
+Q42  speedydb      15.5 ms   duckdb       nan ms   
+Q43  speedydb      10.5 ms   duckdb       nan ms   

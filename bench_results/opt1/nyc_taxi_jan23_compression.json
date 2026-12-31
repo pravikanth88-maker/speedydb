@@ -1,0 +1,30 @@
+{
+  "phase": "opt1-spdbv2-compression",
+  "machine": "laptop-ultra7-docker-lavapipe",
+  "dataset": "nyc_taxi_jan23",
+  "rows": 3066766,
+  "results": [
+    {
+      "format": "SPDB0001_uncompressed_4cols",
+      "size_mb": 46.8,
+      "lossless": true,
+      "bit_exact": true
+    },
+    {
+      "format": "SPDB0002_delta_for_alp_4cols",
+      "size_mb": 9.7,
+      "ratio_vs_v1": 4.81,
+      "encode_ms": 65.0,
+      "decode_crc_ms": 48.9,
+      "decode_raw_equiv_mbps": 957.0,
+      "lossless": true,
+      "bit_exact": true
+    },
+    {
+      "format": "parquet_snappy_3cols_ref",
+      "size_mb": 7.0,
+      "lossless": true,
+      "note": "3 columns only (ts, region_id, val); omits series_id"
+    }
+  ]
+}

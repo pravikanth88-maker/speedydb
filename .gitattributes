@@ -1,0 +1,3 @@
+*.sh text eol=lf
+# written by an earlier build: kept byte for byte
+tests/data/** -text

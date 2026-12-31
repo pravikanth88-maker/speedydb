@@ -1,0 +1,4 @@
+-- Q5: 686.1 ms
+SELECT COUNT(DISTINCT "UserID") FROM hits;
+
+

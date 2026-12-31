@@ -1,0 +1,19 @@
+Q3   before    16.1 (14-21) now    16.6 (14-21)  now/before 1.03, slower in 5 of 8
+Q12  before   100.0 (95-117) now   107.4 (80-123)  now/before 1.07, slower in 6 of 8
+Q13  before   150.8 (135-164) now   150.4 (126-186)  now/before 1.00, slower in 4 of 8
+Q19  before  1519.3 (1446-1923) now  1511.3 (1401-1884)  now/before 0.99, slower in 1 of 5
+Q23  before   739.2 (699-894) now   795.8 (698-874)  now/before 1.08, slower in 5 of 8
+Q28  before   203.0 (185-219) now   219.6 (203-299)  now/before 1.08, slower in 8 of 8
+Q36  before   254.0 (241-283) now   267.0 (246-303)  now/before 1.05, slower in 8 of 8
+Q37  before    12.2 (11-14) now    12.1 (11-15)  now/before 0.99, slower in 3 of 8
+Q38  before     9.0 (8-11) now     9.0 (7-11)  now/before 0.99, slower in 4 of 8
+Q43  before     6.8 (6-8) now     6.2 (5-7)  now/before 0.92, slower in 1 of 8
+Q4: distinct answers in 6 runs: before 3, now 3; columns equal between builds [] of 1 ([[2.528953029789716e+18]], [[2.5289530297897155e+18]]) SELECT AVG("UserID") FROM hits;
+Q25: distinct answers in 6 runs: before 1, now 2; columns equal between builds [0] of 1  SELECT "SearchPhrase" FROM hits WHERE "SearchPhrase" <> '' ORDER BY "EventTime" LIMIT 10;
+Q31: distinct answers in 4 runs: before 2, now 2; columns equal between builds [0, 1, 2, 3, 4] of 5  onWidth") FROM hits WHERE "SearchPhrase" <> '' GROUP BY "SearchEngineID", "ClientIP" ORDER BY c DESC LIMIT 10;
+Q32: distinct answers in 6 runs: before 6, now 6; columns equal between builds [2] of 5  esolutionWidth") FROM hits WHERE "SearchPhrase" <> '' GROUP BY "WatchID", "ClientIP" ORDER BY c DESC LIMIT 10;
+Q33: distinct answers in 4 runs: before 4, now 4; columns equal between builds [2, 3] of 5  c, SUM("IsRefresh"), AVG("ResolutionWidth") FROM hits GROUP BY "WatchID", "ClientIP" ORDER BY c DESC LIMIT 10;
+Q39: distinct answers in 4 runs: before 4, now 4; columns equal between builds [1] of 2  fresh" = 0 AND "IsLink" <> 0 AND "IsDownload" = 0 GROUP BY "URL" ORDER BY PageViews DESC LIMIT 10 OFFSET 1000;
+Q40: distinct answers in 4 runs: before 4, now 4; columns equal between builds [1, 2, 5] of 6  P BY "TraficSourceID", "SearchEngineID", "AdvEngineID", Src, Dst ORDER BY PageViews DESC LIMIT 10 OFFSET 1000;
+Q41: distinct answers in 4 runs: before 2, now 2; columns equal between builds [0, 1, 2] of 3  efererHash" = 3594120000172545465 GROUP BY "URLHash", "EventDate" ORDER BY PageViews DESC LIMIT 10 OFFSET 100;
+Q42: distinct answers in 4 runs: before 4, now 4; columns equal between builds [2] of 3  270353813622 GROUP BY "WindowClientWidth", "WindowClientHeight" ORDER BY PageViews DESC LIMIT 10 OFFSET 10000;

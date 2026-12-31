@@ -1,0 +1,14 @@
+Q8   r4a:     1019 ms      76 MB  r2:      918 ms      78 MB  r4b:      814 ms      76 MB  r2w256:      914 ms      76 MB
+Q13  r4a:     1291 ms     171 MB  r2:     1815 ms     180 MB  r4b:     1376 ms     169 MB  r2w256:     1409 ms     167 MB
+Q14  r4a:     5128 ms     420 MB  r2:     5054 ms     416 MB  r4b:     5080 ms     420 MB  r2w256:     5121 ms     419 MB
+Q15  r4a:     2193 ms     202 MB  r2:     2326 ms     202 MB  r4b:     2240 ms     201 MB  r2w256:     2437 ms     204 MB
+Q30  r4a:      939 ms     125 MB  r2:      997 ms     123 MB  r4b:      955 ms     123 MB  r2w256:     1014 ms     124 MB
+Q31  r4a:     6365 ms     425 MB  r2:     6607 ms     424 MB  r4b:     6058 ms     421 MB  r2w256:     6746 ms     425 MB
+Q36  r4a:     2019 ms     243 MB  r2:     2464 ms     244 MB  r4b:     2064 ms     243 MB  r2w256:     2108 ms     244 MB
+Q19  r4a:     7163 ms     642 MB  r2:     7631 ms     645 MB  r4b:     7230 ms     642 MB  r2w256:     7552 ms     644 MB
+r4a geomean of best cold run 2445.2 ms
+r2 geomean of best cold run 2649.6 ms
+r4b geomean of best cold run 2399.9 ms
+r2w256 geomean of best cold run 2543.3 ms
+r4a faster on 6 of 8
+r4a more than 20% slower on []

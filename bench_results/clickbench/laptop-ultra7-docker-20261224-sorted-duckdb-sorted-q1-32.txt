@@ -1,0 +1,32 @@
+Q 1  speedydb       2.5 ms   duckdb       0.8 ms   equal
+Q 2  speedydb      21.4 ms   duckdb      10.7 ms   equal
+Q 3  speedydb      77.5 ms   duckdb      61.7 ms   equal
+Q 4  speedydb     125.7 ms   duckdb      97.4 ms   equal
+Q 5  speedydb    1025.9 ms   duckdb     700.0 ms   equal
+Q 6  speedydb    1050.2 ms   duckdb     746.4 ms   equal
+Q 7  speedydb       4.5 ms   duckdb       8.2 ms   equal
+Q 8  speedydb      39.0 ms   duckdb      16.1 ms   equal
+Q 9  speedydb    1200.3 ms   duckdb     932.5 ms   equal
+Q10  speedydb    1572.4 ms   duckdb    1225.4 ms   equal
+Q11  speedydb     139.8 ms   duckdb     148.4 ms   equal
+Q12  speedydb     174.0 ms   duckdb     171.6 ms   equal
+Q13  speedydb     814.1 ms   duckdb     727.2 ms   equal
+Q14  speedydb    1377.8 ms   duckdb    1469.3 ms   equal
+Q15  speedydb    1037.0 ms   duckdb    1019.8 ms   equal
+Q16  speedydb    1176.8 ms   duckdb     765.1 ms   equal
+Q17  speedydb    2946.3 ms   duckdb    1897.7 ms   equal
+Q18  speedydb    2820.3 ms   duckdb    1453.6 ms   any rows valid (LIMIT without ORDER BY)
+Q19  speedydb    5799.7 ms   duckdb    4343.2 ms   equal
+Q20  speedydb      75.7 ms   duckdb       8.0 ms   equal
+Q21  speedydb     387.6 ms   duckdb    1118.4 ms   equal
+Q22  speedydb    1041.5 ms   duckdb    1141.9 ms   equal
+Q23  speedydb    1292.9 ms   duckdb    1174.2 ms   equal
+Q24  speedydb     287.2 ms   duckdb      67.2 ms   equal
+Q25  speedydb      91.8 ms   duckdb      22.3 ms   equal up to ties
+Q26  speedydb     194.5 ms   duckdb     186.5 ms   equal
+Q27  speedydb      90.8 ms   duckdb      28.8 ms   equal
+Q28  speedydb    1147.7 ms   duckdb     849.1 ms   equal
+Q29  speedydb    8231.7 ms   duckdb   12971.7 ms   equal
+Q30  speedydb      79.0 ms   duckdb      54.9 ms   equal
+Q31  speedydb     790.0 ms   duckdb     703.3 ms   equal up to ties
+Q32  speedydb     833.3 ms   duckdb     877.9 ms   equal up to ties

@@ -1,0 +1,38 @@
+Q22  speedydb     230.9 ms   duckdb    1198.9 ms   equal
+Q23  speedydb     721.9 ms   duckdb    1241.0 ms   equal
+Q24  speedydb      45.7 ms   duckdb      67.2 ms   equal
+Q25  speedydb      12.9 ms   duckdb      23.9 ms   equal up to ties
+Q26  speedydb      50.7 ms   duckdb     169.0 ms   equal
+Q27  speedydb      12.4 ms   duckdb      24.9 ms   equal
+Q28  speedydb     176.5 ms   duckdb     816.7 ms   equal
+Q29  speedydb    7303.7 ms   duckdb   13069.4 ms   equal
+Q30  speedydb      20.2 ms   duckdb      46.3 ms   equal
+Q31  speedydb     314.8 ms   duckdb     714.0 ms   equal
+Q32  speedydb     404.8 ms   duckdb     863.3 ms   equal up to ties
+Q33  speedydb    1961.7 ms   duckdb    5635.1 ms   equal up to ties
+Q34  speedydb     635.1 ms   duckdb    5565.0 ms   equal
+Q35  speedydb     704.4 ms   duckdb    6276.4 ms   equal
+Q36  speedydb     290.5 ms   duckdb     807.4 ms   equal
+Q37  speedydb      17.6 ms   duckdb      43.3 ms   equal
+Q38  speedydb      11.4 ms   duckdb      11.8 ms   equal
+Q39  speedydb      12.3 ms   duckdb      20.4 ms   equal up to ties
+Q40  speedydb      37.0 ms   duckdb      84.7 ms   equal up to ties
+Q41  speedydb       7.5 ms   duckdb       9.4 ms   equal up to ties
+Q42  speedydb      13.5 ms   duckdb      10.1 ms   equal up to ties
+Q43  speedydb      11.2 ms   duckdb      10.5 ms   equal
+{
+ "queries_both_ran": 22,
+ "speedydb_errors": 0,
+ "duckdb_errors": 0,
+ "answers": {
+  "equal": 15,
+  "equal up to ties": 7,
+  "any rows valid": 0,
+  "different": 0
+ },
+ "speedydb_hot_geomean_ms": 87.56,
+ "duckdb_hot_geomean_ms": 200.26,
+ "speedydb_hot_total_ms": 12996.6,
+ "duckdb_hot_total_ms": 36708.7,
+ "speedydb_faster_on": 20
+}

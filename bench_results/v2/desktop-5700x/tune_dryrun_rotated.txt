@@ -1,0 +1,24 @@
+
+Trying settings on 17M generated rows...
+  local_groups  speed against the current choice: 4096: +12%, 8192: +6%, 32768: +7%, 65536: +21%, 131072: +12%
+                (the winner did not win again: +16% on average, worst query -5%; kept)
+  partitions    speed against the current choice: 64: -20%, 128: -8%, 256: -0%, 1024: -2%, 2048: -9%
+  threads       speed against the current choice: 12: -5%, 8: -7%
+
+The defaults are right for this machine: nothing was at least 10% faster without making a query more than 5% slower.
+
+local_groups = 16384
+partitions = 512
+Not saved (38 s).
+
+Trying settings on 17M generated rows...
+  local_groups  speed against the current choice: 4096: +1%, 8192: +6%, 32768: +5%, 65536: +19%, 131072: +17%
+                (the fastest on average made one query 8% slower: more than 5% is not taken)
+  partitions    speed against the current choice: 64: -18%, 128: -8%, 256: -2%, 1024: -5%, 2048: -6%
+  threads       speed against the current choice: 12: -2%, 8: +0%
+
+The defaults are right for this machine: nothing was at least 10% faster without making a query more than 5% slower.
+
+local_groups = 16384
+partitions = 512
+Not saved (34 s).

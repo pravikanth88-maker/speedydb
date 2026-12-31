@@ -1,0 +1,25 @@
+# SpeedyDB test image: Rust + Mesa lavapipe (software Vulkan) + Python/DuckDB oracle.
+# Lets the full suite — including the real WGSL shaders via wgpu — run on any machine,
+# no GPU required. Build artifacts live in a Docker volume, not on the host filesystem.
+# clang/libclang: needed on Linux by a Vortex dependency (custom-labels, built with bindgen).
+#
+#   docker build -f docker/Dockerfile.test -t speedydb-test .
+#   docker run --rm -v "${PWD}:/src" -v speedydb-target:/target speedydb-test
+FROM rust:1-bookworm
+
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends \
+      mesa-vulkan-drivers libvulkan1 vulkan-tools \
+      clang libclang-dev \
+      python3 python3-pip python3-venv \
+ && rm -rf /var/lib/apt/lists/*
+
+RUN python3 -m venv /opt/venv \
+ && /opt/venv/bin/pip install --no-cache-dir numpy pyarrow duckdb pandas pytest
+
+ENV PATH="/opt/venv/bin:${PATH}" \
+    CARGO_TARGET_DIR=/target \
+    WGPU_BACKEND=vulkan
+
+WORKDIR /src
+CMD ["bash", "scripts/test_all.sh"]

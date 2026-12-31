@@ -1,0 +1,8 @@
+Q3   old     11.6  new     11.4   1.02x
+Q14  old    241.1  new    212.9   1.13x
+Q23  old    601.3  new    589.1   1.02x
+Q24  old     33.8  new     33.5   1.01x
+Q26  old     41.6  new     43.2   0.96x
+Q29  old   4994.2  new   5419.6   0.92x
+Q9   old    213.6  new    215.8   0.99x
+Q32  old    223.0  new    222.7   1.00x

@@ -1,0 +1,57 @@
+reading rows
+ingest 1 before      575k rows/s  p99    243 ms  disk    384 MB  160 failed merges
+ingest 1 off         388k rows/s  p99    346 ms  disk    351 MB  3 failed merges
+ingest 1 on          280k rows/s  p99    471 ms  disk    365 MB  3 failed merges
+ingest 2 off         362k rows/s  p99    281 ms  disk    339 MB  3 failed merges
+ingest 2 on          354k rows/s  p99    360 ms  disk    353 MB  3 failed merges
+ingest 2 before      457k rows/s  p99    297 ms  disk    382 MB  155 failed merges
+ingest 3 on          446k rows/s  p99    295 ms  disk    376 MB  2 failed merges
+ingest 3 before      244k rows/s  p99    415 ms  disk    362 MB  98 failed merges
+ingest 3 off         223k rows/s  p99    420 ms  disk    324 MB  3 failed merges
+ingest medians: before 457k/s p99 297 ms  off 362k/s p99 346 ms  on 354k/s p99 360 ms
+on/off: rows/s 0.98x, p99 1.04x, disk 1.16x
+at rest, ms             before       off        on    duckdb   off/on  first run off/on
+phrases                   80.8      81.9      32.6      46.7   2.51x   133 / 406
+urls                     463.7     458.4     483.9     352.7   0.95x   395 / 692
+titles                   509.7     469.3     571.2     220.5   0.82x   489 / 718
+distinct_urls            446.2     477.5     487.9     279.2   0.98x   425 / 488
+phrases_by_region        122.5     105.4      65.4      62.9   1.61x   204 / 119
+users_by_phone            35.8      31.2      33.5      18.4   0.93x   35 / 46
+engine_phrases           102.9      85.5      40.6      63.9   2.10x   128 / 37
+WRONG ANSWER before: one_counter
+one_counter               28.8      51.6      44.2      40.8   1.17x   123 / 56
+language                  71.0      52.5      36.6      25.5   1.43x   59 / 51
+WRONG ANSWER before: one_hour
+one_hour                   8.0      20.8      23.4      14.6   0.89x   40 / 27
+geometric mean, text queries: off/on 1.25x
+count_regions             28.5      25.1      25.1      20.7   1.00x   29 / 24
+like                     137.7     103.3     122.8     107.9   0.84x   139 / 146
+one_phrase                40.5      35.3      43.3      12.9   0.82x   40 / 81
+latest                    12.8      11.3      10.5      10.5   1.08x   12 / 10
+users                     59.3      51.7      50.8      39.7   1.02x   64 / 39
+by_counter                 5.5       5.5       5.7      19.2   0.96x   8 / 13
+phrase_like_group         58.0      46.6      57.4      99.2   0.81x   39 / 44
+geometric mean, other queries: off/on 0.93x
+rows arriving, ms       before       off        on    duckdb   off/on  first run off/on
+phrases                   81.2      81.0      44.4       0.0   1.82x   91 / 337
+urls                     718.0     723.4     899.0       0.0   0.80x   619 / 726
+titles                   849.0     957.6     940.2       0.0   1.02x   966 / 830
+distinct_urls            618.4     597.8     625.3       0.0   0.96x   686 / 684
+phrases_by_region        268.2     295.7     359.1       0.0   0.82x   226 / 261
+users_by_phone            75.0     107.4      99.2       0.0   1.08x   71 / 39
+engine_phrases           198.2     268.0     172.7       0.0   1.55x   274 / 366
+one_counter              107.5     176.7     133.9       0.0   1.32x   139 / 121
+language                 113.1     115.7      86.8       0.0   1.33x   136 / 658
+one_hour                  20.9      51.7      54.8       0.0   0.94x   114 / 66
+geometric mean, text queries: off/on 1.13x
+count_regions             71.2      70.8      84.9       0.0   0.83x   43 / 50
+like                     230.0     221.4     194.8       0.0   1.14x   232 / 269
+one_phrase                86.2      65.5      48.1       0.0   1.36x   126 / 145
+latest                   120.2      86.5      97.7       0.0   0.88x   49 / 92
+users                    142.2     131.2     122.9       0.0   1.07x   141 / 161
+by_counter                21.4      19.5      10.1       0.0   1.92x   11 / 15
+phrase_like_group        147.3     107.9     117.1       0.0   0.92x   102 / 179
+geometric mean, other queries: off/on 1.12x
+rows, different URLs now: [[5370000, 1533145]]
+rows, different URLs now: [[5350000, 1533145]]
+rows, different URLs now: [[5390000, 1533145]]

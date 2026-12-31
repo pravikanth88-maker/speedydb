@@ -1,0 +1,2592 @@
+
+== 1/6 test image (23:00:49)
+#0 building with "desktop-linux" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile.test
+#1 transferring dockerfile:
+#1 transferring dockerfile: 1.07kB 0.0s done
+#1 DONE 3.5s
+
+#2 [internal] load metadata for docker.io/library/rust:1-bookworm
+#2 DONE 35.7s
+
+#3 [internal] load .dockerignore
+#3 transferring context:
+#3 transferring context: 89B done
+#3 DONE 7.1s
+
+#4 [1/4] FROM docker.io/library/rust:1-bookworm@sha256:ee8a3230f0354f37138a93947f3e75893448215e160623e125340aa2da114b1d
+#4 resolve docker.io/library/rust:1-bookworm@sha256:ee8a3230f0354f37138a93947f3e75893448215e160623e125340aa2da114b1d
+#4 resolve docker.io/library/rust:1-bookworm@sha256:ee8a3230f0354f37138a93947f3e75893448215e160623e125340aa2da114b1d 3.0s done
+#4 DONE 17.4s
+
+#4 [1/4] FROM docker.io/library/rust:1-bookworm@sha256:ee8a3230f0354f37138a93947f3e75893448215e160623e125340aa2da114b1d
+#4 sha256:947a1ddac05962828b377dd99187238e77dba9c240bdc36c788f0b9d61ad614d 0B / 23.87MB 0.2s
+#4 sha256:5c1b0dcd7bec1065c015c6b58846bb126a52bb3f413047c236b935c0b86ae23d 0B / 224.09MB 0.2s
+#4 sha256:947a1ddac05962828b377dd99187238e77dba9c240bdc36c788f0b9d61ad614d 2.10MB / 23.87MB 1.1s
+#4 sha256:947a1ddac05962828b377dd99187238e77dba9c240bdc36c788f0b9d61ad614d 4.19MB / 23.87MB 1.4s
+#4 sha256:947a1ddac05962828b377dd99187238e77dba9c240bdc36c788f0b9d61ad614d 6.29MB / 23.87MB 1.8s
+#4 sha256:947a1ddac05962828b377dd99187238e77dba9c240bdc36c788f0b9d61ad614d 8.39MB / 23.87MB
+#4 sha256:947a1ddac05962828b377dd99187238e77dba9c240bdc36c788f0b9d61ad614d 8.39MB / 23.87MB 5.3s
+#4 sha256:d55abb2a91a4b88cbfd3695edc4d0eb74534aa13938e03eff8cc3386bbdeac96 0B / 212.05MB 0.2s
+#4 sha256:5c1b0dcd7bec1065c015c6b58846bb126a52bb3f413047c236b935c0b86ae23d 7.34MB / 224.09MB 5.3s
+#4 sha256:947a1ddac05962828b377dd99187238e77dba9c240bdc36c788f0b9d61ad614d 10.49MB / 23.87MB 5.6s
+#4 sha256:947a1ddac05962828b377dd99187238e77dba9c240bdc36c788f0b9d61ad614d 12.58MB / 23.87MB 6.2s
+#4 sha256:947a1ddac05962828b377dd99187238e77dba9c240bdc36c788f0b9d61ad614d 15.73MB / 23.87MB 7.7s
+#4 sha256:947a1ddac05962828b377dd99187238e77dba9c240bdc36c788f0b9d61ad614d 17.83MB / 23.87MB 8.3s
+#4 sha256:947a1ddac05962828b377dd99187238e77dba9c240bdc36c788f0b9d61ad614d 19.92MB / 23.87MB 9.2s
+#4 sha256:5c1b0dcd7bec1065c015c6b58846bb126a52bb3f413047c236b935c0b86ae23d 18.87MB / 224.09MB 9.2s
+#4 sha256:ed3691e25b330046d75e04544f29e59b59c6b0fd531b884644deae890d083a56 0B / 64.43MB 0.2s
+#4 sha256:947a1ddac05962828b377dd99187238e77dba9c240bdc36c788f0b9d61ad614d 22.02MB / 23.87MB 9.6s
+#4 sha256:d55abb2a91a4b88cbfd3695edc4d0eb74534aa13938e03eff8cc3386bbdeac96 11.53MB / 212.05MB 4.5s
+#4 sha256:947a1ddac05962828b377dd99187238e77dba9c240bdc36c788f0b9d61ad614d 23.87MB / 23.87MB 10.2s
+#4 sha256:ed3691e25b330046d75e04544f29e59b59c6b0fd531b884644deae890d083a56 4.19MB / 64.43MB 2.3s
+#4 sha256:d55abb2a91a4b88cbfd3695edc4d0eb74534aa13938e03eff8cc3386bbdeac96 23.07MB / 212.05MB 6.9s
+#4 sha256:ed3691e25b330046d75e04544f29e59b59c6b0fd531b884644deae890d083a56 8.39MB / 64.43MB 3.8s
+#4 sha256:5c1b0dcd7bec1065c015c6b58846bb126a52bb3f413047c236b935c0b86ae23d 30.41MB / 224.09MB 13.8s
+#4 sha256:ed3691e25b330046d75e04544f29e59b59c6b0fd531b884644deae890d083a56 12.58MB / 64.43MB 5.0s
+#4 sha256:d55abb2a91a4b88cbfd3695edc4d0eb74534aa13938e03eff8cc3386bbdeac96 34.60MB / 212.05MB 9.2s
+#4 sha256:ed3691e25b330046d75e04544f29e59b59c6b0fd531b884644deae890d083a56 16.78MB / 64.43MB 6.0s
+#4 sha256:ed3691e25b330046d75e04544f29e59b59c6b0fd531b884644deae890d083a56 20.97MB / 64.43MB 7.1s
+#4 sha256:d55abb2a91a4b88cbfd3695edc4d0eb74534aa13938e03eff8cc3386bbdeac96 47.19MB / 212.05MB 11.6s
+#4 sha256:ed3691e25b330046d75e04544f29e59b59c6b0fd531b884644deae890d083a56 25.17MB / 64.43MB 8.0s
+#4 sha256:947a1ddac05962828b377dd99187238e77dba9c240bdc36c788f0b9d61ad614d 23.87MB / 23.87MB 14.7s done
+#4 sha256:ed3691e25b330046d75e04544f29e59b59c6b0fd531b884644deae890d083a56 29.36MB / 64.43MB 8.9s
+#4 sha256:7a0f09ed50fc45b7720dfd8e71b473402e44de0efabdc9f035e153a488a19033 0B / 48.53MB 0.2s
+#4 sha256:ed3691e25b330046d75e04544f29e59b59c6b0fd531b884644deae890d083a56 33.55MB / 64.43MB 9.6s
+#4 sha256:5c1b0dcd7bec1065c015c6b58846bb126a52bb3f413047c236b935c0b86ae23d 39.85MB / 224.09MB 18.9s
+#4 sha256:7a0f09ed50fc45b7720dfd8e71b473402e44de0efabdc9f035e153a488a19033 3.15MB / 48.53MB 1.8s
+#4 sha256:d55abb2a91a4b88cbfd3695edc4d0eb74534aa13938e03eff8cc3386bbdeac96 59.77MB / 212.05MB 15.2s
+#4 sha256:ed3691e25b330046d75e04544f29e59b59c6b0fd531b884644deae890d083a56 38.80MB / 64.43MB 11.1s
+#4 sha256:7a0f09ed50fc45b7720dfd8e71b473402e44de0efabdc9f035e153a488a19033 6.29MB / 48.53MB 3.3s
+#4 sha256:ed3691e25b330046d75e04544f29e59b59c6b0fd531b884644deae890d083a56 42.99MB / 64.43MB 12.9s
+#4 sha256:7a0f09ed50fc45b7720dfd8e71b473402e44de0efabdc9f035e153a488a19033 9.44MB / 48.53MB 5.0s
+#4 sha256:ed3691e25b330046d75e04544f29e59b59c6b0fd531b884644deae890d083a56 47.19MB / 64.43MB 14.4s
+#4 sha256:5c1b0dcd7bec1065c015c6b58846bb126a52bb3f413047c236b935c0b86ae23d 50.33MB / 224.09MB 24.0s
+#4 sha256:7a0f09ed50fc45b7720dfd8e71b473402e44de0efabdc9f035e153a488a19033 12.58MB / 48.53MB 6.3s
+#4 sha256:ed3691e25b330046d75e04544f29e59b59c6b0fd531b884644deae890d083a56 51.38MB / 64.43MB 15.5s
+#4 sha256:d55abb2a91a4b88cbfd3695edc4d0eb74534aa13938e03eff8cc3386bbdeac96 71.30MB / 212.05MB 20.1s
+#4 sha256:7a0f09ed50fc45b7720dfd8e71b473402e44de0efabdc9f035e153a488a19033 15.73MB / 48.53MB 7.7s
+#4 sha256:ed3691e25b330046d75e04544f29e59b59c6b0fd531b884644deae890d083a56 55.57MB / 64.43MB 17.0s
+#4 sha256:7a0f09ed50fc45b7720dfd8e71b473402e44de0efabdc9f035e153a488a19033 18.87MB / 48.53MB 9.3s
+#4 sha256:ed3691e25b330046d75e04544f29e59b59c6b0fd531b884644deae890d083a56 59.77MB / 64.43MB 18.9s
+#4 sha256:5c1b0dcd7bec1065c015c6b58846bb126a52bb3f413047c236b935c0b86ae23d 58.72MB / 224.09MB 29.1s
+#4 sha256:ed3691e25b330046d75e04544f29e59b59c6b0fd531b884644deae890d083a56 63.96MB / 64.43MB 20.3s
+#4 sha256:7a0f09ed50fc45b7720dfd8e71b473402e44de0efabdc9f035e153a488a19033 22.02MB / 48.53MB 11.9s
+#4 sha256:d55abb2a91a4b88cbfd3695edc4d0eb74534aa13938e03eff8cc3386bbdeac96 79.69MB / 212.05MB 25.2s
+#4 sha256:7a0f09ed50fc45b7720dfd8e71b473402e44de0efabdc9f035e153a488a19033 25.17MB / 48.53MB 13.4s
+#4 sha256:7a0f09ed50fc45b7720dfd8e71b473402e44de0efabdc9f035e153a488a19033 28.31MB / 48.53MB 15.0s
+#4 sha256:7a0f09ed50fc45b7720dfd8e71b473402e44de0efabdc9f035e153a488a19033 31.46MB / 48.53MB 16.4s
+#4 sha256:5c1b0dcd7bec1065c015c6b58846bb126a52bb3f413047c236b935c0b86ae23d 67.11MB / 224.09MB 34.2s
+#4 sha256:ed3691e25b330046d75e04544f29e59b59c6b0fd531b884644deae890d083a56 64.43MB / 64.43MB 25.2s done
+#4 sha256:d55abb2a91a4b88cbfd3695edc4d0eb74534aa13938e03eff8cc3386bbdeac96 91.23MB / 212.05MB 32.8s
+#4 sha256:7a0f09ed50fc45b7720dfd8e71b473402e44de0efabdc9f035e153a488a19033 34.60MB / 48.53MB 20.5s
+#4 sha256:5c1b0dcd7bec1065c015c6b58846bb126a52bb3f413047c236b935c0b86ae23d 72.35MB / 224.09MB 39.4s
+#4 sha256:7a0f09ed50fc45b7720dfd8e71b473402e44de0efabdc9f035e153a488a19033 37.75MB / 48.53MB 21.7s
+#4 sha256:7a0f09ed50fc45b7720dfd8e71b473402e44de0efabdc9f035e153a488a19033 40.89MB / 48.53MB 22.3s
+#4 sha256:d55abb2a91a4b88cbfd3695edc4d0eb74534aa13938e03eff8cc3386bbdeac96 102.76MB / 212.05MB 35.6s
+#4 sha256:7a0f09ed50fc45b7720dfd8e71b473402e44de0efabdc9f035e153a488a19033 44.04MB / 48.53MB 23.0s
+#4 sha256:7a0f09ed50fc45b7720dfd8e71b473402e44de0efabdc9f035e153a488a19033 47.19MB / 48.53MB 24.2s
+#4 sha256:5c1b0dcd7bec1065c015c6b58846bb126a52bb3f413047c236b935c0b86ae23d 83.89MB / 224.09MB 42.6s
+#4 sha256:5c1b0dcd7bec1065c015c6b58846bb126a52bb3f413047c236b935c0b86ae23d 95.42MB / 224.09MB 44.8s
+#4 sha256:d55abb2a91a4b88cbfd3695edc4d0eb74534aa13938e03eff8cc3386bbdeac96 114.29MB / 212.05MB 40.0s
+#4 sha256:d55abb2a91a4b88cbfd3695edc4d0eb74534aa13938e03eff8cc3386bbdeac96 125.83MB / 212.05MB 41.8s
+#4 sha256:5c1b0dcd7bec1065c015c6b58846bb126a52bb3f413047c236b935c0b86ae23d 108.00MB / 224.09MB 47.4s
+#4 sha256:7a0f09ed50fc45b7720dfd8e71b473402e44de0efabdc9f035e153a488a19033 48.53MB / 48.53MB 29.6s
+#4 sha256:d55abb2a91a4b88cbfd3695edc4d0eb74534aa13938e03eff8cc3386bbdeac96 128.97MB / 212.05MB 46.9s
+#4 sha256:5c1b0dcd7bec1065c015c6b58846bb126a52bb3f413047c236b935c0b86ae23d 108.00MB / 224.09MB 52.5s
+#4 sha256:7a0f09ed50fc45b7720dfd8e71b473402e44de0efabdc9f035e153a488a19033 48.53MB / 48.53MB 34.7s
+#4 sha256:d55abb2a91a4b88cbfd3695edc4d0eb74534aa13938e03eff8cc3386bbdeac96 128.97MB / 212.05MB 52.0s
+#4 sha256:5c1b0dcd7bec1065c015c6b58846bb126a52bb3f413047c236b935c0b86ae23d 108.00MB / 224.09MB 57.6s
+#4 sha256:7a0f09ed50fc45b7720dfd8e71b473402e44de0efabdc9f035e153a488a19033 48.53MB / 48.53MB 39.8s
+#4 sha256:d55abb2a91a4b88cbfd3695edc4d0eb74534aa13938e03eff8cc3386bbdeac96 128.97MB / 212.05MB 57.1s
+#4 sha256:5c1b0dcd7bec1065c015c6b58846bb126a52bb3f413047c236b935c0b86ae23d 108.00MB / 224.09MB 62.7s
+#4 sha256:7a0f09ed50fc45b7720dfd8e71b473402e44de0efabdc9f035e153a488a19033 48.53MB / 48.53MB 44.9s
+#4 sha256:d55abb2a91a4b88cbfd3695edc4d0eb74534aa13938e03eff8cc3386bbdeac96 128.97MB / 212.05MB 62.2s
+#4 sha256:5c1b0dcd7bec1065c015c6b58846bb126a52bb3f413047c236b935c0b86ae23d 108.00MB / 224.09MB 70.3s
+#4 sha256:7a0f09ed50fc45b7720dfd8e71b473402e44de0efabdc9f035e153a488a19033 48.53MB / 48.53MB 52.6s
+#4 sha256:d55abb2a91a4b88cbfd3695edc4d0eb74534aa13938e03eff8cc3386bbdeac96 128.97MB / 212.05MB 67.3s
+#4 sha256:5c1b0dcd7bec1065c015c6b58846bb126a52bb3f413047c236b935c0b86ae23d 108.00MB / 224.09MB 77.6s
+#4 sha256:d55abb2a91a4b88cbfd3695edc4d0eb74534aa13938e03eff8cc3386bbdeac96 128.97MB / 212.05MB 72.5s
+#4 sha256:7a0f09ed50fc45b7720dfd8e71b473402e44de0efabdc9f035e153a488a19033 48.53MB / 48.53MB 59.9s
+#4 sha256:5c1b0dcd7bec1065c015c6b58846bb126a52bb3f413047c236b935c0b86ae23d 108.00MB / 224.09MB 82.7s
+#4 sha256:d55abb2a91a4b88cbfd3695edc4d0eb74534aa13938e03eff8cc3386bbdeac96 128.97MB / 212.05MB 77.6s
+#4 sha256:7a0f09ed50fc45b7720dfd8e71b473402e44de0efabdc9f035e153a488a19033 48.53MB / 48.53MB 65.0s
+#4 sha256:5c1b0dcd7bec1065c015c6b58846bb126a52bb3f413047c236b935c0b86ae23d 108.00MB / 224.09MB 87.8s
+#4 sha256:d55abb2a91a4b88cbfd3695edc4d0eb74534aa13938e03eff8cc3386bbdeac96 128.97MB / 212.05MB 82.7s
+#4 sha256:7a0f09ed50fc45b7720dfd8e71b473402e44de0efabdc9f035e153a488a19033 48.53MB / 48.53MB 70.1s
+#4 sha256:5c1b0dcd7bec1065c015c6b58846bb126a52bb3f413047c236b935c0b86ae23d 108.00MB / 224.09MB 92.9s
+#4 sha256:d55abb2a91a4b88cbfd3695edc4d0eb74534aa13938e03eff8cc3386bbdeac96 128.97MB / 212.05MB 87.8s
+#4 sha256:7a0f09ed50fc45b7720dfd8e71b473402e44de0efabdc9f035e153a488a19033 48.53MB / 48.53MB 75.2s
+#4 sha256:5c1b0dcd7bec1065c015c6b58846bb126a52bb3f413047c236b935c0b86ae23d 122.68MB / 224.09MB 93.4s
+#4 sha256:d55abb2a91a4b88cbfd3695edc4d0eb74534aa13938e03eff8cc3386bbdeac96 140.51MB / 212.05MB 88.3s
+#4 sha256:d55abb2a91a4b88cbfd3695edc4d0eb74534aa13938e03eff8cc3386bbdeac96 152.04MB / 212.05MB 90.2s
+#4 sha256:5c1b0dcd7bec1065c015c6b58846bb126a52bb3f413047c236b935c0b86ae23d 134.22MB / 224.09MB 95.8s
+#4 sha256:5c1b0dcd7bec1065c015c6b58846bb126a52bb3f413047c236b935c0b86ae23d 145.75MB / 224.09MB 97.9s
+#4 sha256:d55abb2a91a4b88cbfd3695edc4d0eb74534aa13938e03eff8cc3386bbdeac96 163.58MB / 212.05MB 92.8s
+#4 sha256:7a0f09ed50fc45b7720dfd8e71b473402e44de0efabdc9f035e153a488a19033 48.53MB / 48.53MB 80.3s
+#4 sha256:5c1b0dcd7bec1065c015c6b58846bb126a52bb3f413047c236b935c0b86ae23d 154.14MB / 224.09MB 103.1s
+#4 sha256:d55abb2a91a4b88cbfd3695edc4d0eb74534aa13938e03eff8cc3386bbdeac96 170.92MB / 212.05MB 98.0s
+#4 sha256:7a0f09ed50fc45b7720dfd8e71b473402e44de0efabdc9f035e153a488a19033 48.53MB / 48.53MB 85.4s
+#4 sha256:5c1b0dcd7bec1065c015c6b58846bb126a52bb3f413047c236b935c0b86ae23d 165.68MB / 224.09MB 104.3s
+#4 sha256:d55abb2a91a4b88cbfd3695edc4d0eb74534aa13938e03eff8cc3386bbdeac96 182.45MB / 212.05MB 99.5s
+#4 sha256:7a0f09ed50fc45b7720dfd8e71b473402e44de0efabdc9f035e153a488a19033 48.53MB / 48.53MB 86.7s done
+#4 sha256:5c1b0dcd7bec1065c015c6b58846bb126a52bb3f413047c236b935c0b86ae23d 177.21MB / 224.09MB 106.4s
+#4 sha256:d55abb2a91a4b88cbfd3695edc4d0eb74534aa13938e03eff8cc3386bbdeac96 193.99MB / 212.05MB 102.1s
+#4 sha256:5c1b0dcd7bec1065c015c6b58846bb126a52bb3f413047c236b935c0b86ae23d 188.74MB / 224.09MB 108.1s
+#4 extracting sha256:7a0f09ed50fc45b7720dfd8e71b473402e44de0efabdc9f035e153a488a19033
+#4 sha256:5c1b0dcd7bec1065c015c6b58846bb126a52bb3f413047c236b935c0b86ae23d 201.33MB / 224.09MB 109.7s
+#4 sha256:d55abb2a91a4b88cbfd3695edc4d0eb74534aa13938e03eff8cc3386bbdeac96 205.52MB / 212.05MB 104.6s
+#4 sha256:5c1b0dcd7bec1065c015c6b58846bb126a52bb3f413047c236b935c0b86ae23d 212.86MB / 224.09MB 111.2s
+#4 sha256:5c1b0dcd7bec1065c015c6b58846bb126a52bb3f413047c236b935c0b86ae23d 224.09MB / 224.09MB 112.3s
+#4 sha256:d55abb2a91a4b88cbfd3695edc4d0eb74534aa13938e03eff8cc3386bbdeac96 212.05MB / 212.05MB 109.7s
+#4 sha256:5c1b0dcd7bec1065c015c6b58846bb126a52bb3f413047c236b935c0b86ae23d 224.09MB / 224.09MB 117.4s
+#4 sha256:d55abb2a91a4b88cbfd3695edc4d0eb74534aa13938e03eff8cc3386bbdeac96 212.05MB / 212.05MB 114.8s
+#4 sha256:5c1b0dcd7bec1065c015c6b58846bb126a52bb3f413047c236b935c0b86ae23d 224.09MB / 224.09MB 122.5s
+#4 sha256:d55abb2a91a4b88cbfd3695edc4d0eb74534aa13938e03eff8cc3386bbdeac96 212.05MB / 212.05MB 119.9s
+#4 sha256:5c1b0dcd7bec1065c015c6b58846bb126a52bb3f413047c236b935c0b86ae23d 224.09MB / 224.09MB 126.6s done
+#4 sha256:d55abb2a91a4b88cbfd3695edc4d0eb74534aa13938e03eff8cc3386bbdeac96 212.05MB / 212.05MB 121.9s done
+#4 extracting sha256:7a0f09ed50fc45b7720dfd8e71b473402e44de0efabdc9f035e153a488a19033 20.3s done
+#4 DONE 147.5s
+
+#4 [1/4] FROM docker.io/library/rust:1-bookworm@sha256:ee8a3230f0354f37138a93947f3e75893448215e160623e125340aa2da114b1d
+#4 extracting sha256:947a1ddac05962828b377dd99187238e77dba9c240bdc36c788f0b9d61ad614d
+#4 extracting sha256:947a1ddac05962828b377dd99187238e77dba9c240bdc36c788f0b9d61ad614d 1.1s done
+#4 DONE 148.6s
+
+#4 [1/4] FROM docker.io/library/rust:1-bookworm@sha256:ee8a3230f0354f37138a93947f3e75893448215e160623e125340aa2da114b1d
+#4 extracting sha256:ed3691e25b330046d75e04544f29e59b59c6b0fd531b884644deae890d083a56
+#4 extracting sha256:ed3691e25b330046d75e04544f29e59b59c6b0fd531b884644deae890d083a56 5.5s done
+#4 DONE 154.1s
+
+#4 [1/4] FROM docker.io/library/rust:1-bookworm@sha256:ee8a3230f0354f37138a93947f3e75893448215e160623e125340aa2da114b1d
+#4 extracting sha256:d55abb2a91a4b88cbfd3695edc4d0eb74534aa13938e03eff8cc3386bbdeac96
+#4 extracting sha256:d55abb2a91a4b88cbfd3695edc4d0eb74534aa13938e03eff8cc3386bbdeac96 19.3s done
+#4 DONE 173.4s
+
+#4 [1/4] FROM docker.io/library/rust:1-bookworm@sha256:ee8a3230f0354f37138a93947f3e75893448215e160623e125340aa2da114b1d
+#4 extracting sha256:5c1b0dcd7bec1065c015c6b58846bb126a52bb3f413047c236b935c0b86ae23d
+#4 extracting sha256:5c1b0dcd7bec1065c015c6b58846bb126a52bb3f413047c236b935c0b86ae23d 171.4s done
+#4 DONE 344.8s
+
+#5 [2/4] RUN apt-get update  && apt-get install -y --no-install-recommends       mesa-vulkan-drivers libvulkan1 vulkan-tools       clang libclang-dev       python3 python3-pip python3-venv  && rm -rf /var/lib/apt/lists/*
+#5 8.390 Get:1 http://deb.debian.org/debian bookworm InRelease [151 kB]
+#5 8.416 Get:2 http://deb.debian.org/debian bookworm-updates InRelease [55.4 kB]
+#5 8.428 Get:3 http://deb.debian.org/debian-security bookworm-security InRelease [34.8 kB]
+#5 8.490 Get:4 http://deb.debian.org/debian bookworm/main amd64 Packages [8790 kB]
+#5 14.48 Get:5 http://deb.debian.org/debian bookworm-updates/main amd64 Packages [6924 B]
+#5 14.48 Get:6 http://deb.debian.org/debian-security bookworm-security/main amd64 Packages [388 kB]
+#5 15.06 Fetched 9427 kB in 7s (1408 kB/s)
+#5 15.06 Reading package lists...
+#5 15.45 Reading package lists...
+#5 15.81 Building dependency tree...
+#5 15.92 Reading state information...
+#5 16.00 python3 is already the newest version (3.11.2-1+b1).
+#5 16.00 python3 set to manually installed.
+#5 16.00 The following additional packages will be installed:
+#5 16.00   clang-14 libclang-14-dev libclang-common-14-dev libclang-cpp14 libclang1-14
+#5 16.00   libdrm-amdgpu1 libdrm-common libdrm2 libgc1 libllvm14 libllvm15
+#5 16.00   libobjc-12-dev libobjc4 libwayland-client0 libx11-xcb1 libxcb-dri3-0
+#5 16.00   libxcb-present0 libxcb-randr0 libxcb-sync1 libxcb-xfixes0 libxshmfence1
+#5 16.00   libz3-4 llvm-14-linker-tools python3-pip-whl python3-pkg-resources
+#5 16.00   python3-setuptools python3-setuptools-whl python3-wheel python3.11-venv
+#5 16.00 Suggested packages:
+#5 16.00   clang-14-doc wasi-libc python-setuptools-doc
+#5 16.00 Recommended packages:
+#5 16.00   llvm-14-dev libclang-rt-14-dev build-essential python3-dev
+#5 16.24 The following NEW packages will be installed:
+#5 16.24   clang clang-14 libclang-14-dev libclang-common-14-dev libclang-cpp14
+#5 16.24   libclang-dev libclang1-14 libdrm-amdgpu1 libdrm-common libdrm2 libgc1
+#5 16.24   libllvm14 libllvm15 libobjc-12-dev libobjc4 libvulkan1 libwayland-client0
+#5 16.24   libx11-xcb1 libxcb-dri3-0 libxcb-present0 libxcb-randr0 libxcb-sync1
+#5 16.24   libxcb-xfixes0 libxshmfence1 libz3-4 llvm-14-linker-tools
+#5 16.24   mesa-vulkan-drivers python3-pip python3-pip-whl python3-pkg-resources
+#5 16.24   python3-setuptools python3-setuptools-whl python3-venv python3-wheel
+#5 16.24   python3.11-venv vulkan-tools
+#5 16.27 0 upgraded, 36 newly installed, 0 to remove and 2 not upgraded.
+#5 16.27 Need to get 109 MB of archives.
+#5 16.27 After this operation, 667 MB of additional disk space will be used.
+#5 16.27 Get:1 http://deb.debian.org/debian bookworm/main amd64 libz3-4 amd64 4.8.12-3.1 [7216 kB]
+#5 19.75 Get:2 http://deb.debian.org/debian bookworm/main amd64 libllvm14 amd64 1:14.0.6-12 [21.8 MB]
+#5 22.08 Get:3 http://deb.debian.org/debian bookworm/main amd64 libclang-cpp14 amd64 1:14.0.6-12 [11.1 MB]
+#5 23.29 Get:4 http://deb.debian.org/debian bookworm/main amd64 libgc1 amd64 1:8.2.2-3 [245 kB]
+#5 23.31 Get:5 http://deb.debian.org/debian bookworm/main amd64 libobjc4 amd64 12.2.0-14+deb12u1 [43.2 kB]
+#5 23.31 Get:6 http://deb.debian.org/debian bookworm/main amd64 libobjc-12-dev amd64 12.2.0-14+deb12u1 [170 kB]
+#5 23.36 Get:7 http://deb.debian.org/debian bookworm/main amd64 libclang-common-14-dev all 1:14.0.6-12 [890 kB]
+#5 27.40 Get:8 http://deb.debian.org/debian bookworm/main amd64 llvm-14-linker-tools amd64 1:14.0.6-12 [1288 kB]
+#5 27.40 Get:9 http://deb.debian.org/debian bookworm/main amd64 libclang1-14 amd64 1:14.0.6-12 [6157 kB]
+#5 30.63 Get:10 http://deb.debian.org/debian bookworm/main amd64 clang-14 amd64 1:14.0.6-12 [102 kB]
+#5 30.64 Get:11 http://deb.debian.org/debian bookworm/main amd64 clang amd64 1:14.0-55.7~deb12u1 [5144 B]
+#5 30.65 Get:12 http://deb.debian.org/debian bookworm/main amd64 libclang-14-dev amd64 1:14.0.6-12 [23.1 MB]
+#5 34.89 Get:13 http://deb.debian.org/debian bookworm/main amd64 libclang-dev amd64 1:14.0-55.7~deb12u1 [4728 B]
+#5 34.89 Get:14 http://deb.debian.org/debian bookworm/main amd64 libdrm-common all 2.4.114-1 [7112 B]
+#5 34.89 Get:15 http://deb.debian.org/debian bookworm/main amd64 libdrm2 amd64 2.4.114-1+b1 [37.5 kB]
+#5 34.89 Get:16 http://deb.debian.org/debian bookworm/main amd64 libdrm-amdgpu1 amd64 2.4.114-1+b1 [20.9 kB]
+#5 34.89 Get:17 http://deb.debian.org/debian bookworm/main amd64 libllvm15 amd64 1:15.0.6-4+b1 [23.1 MB]
+#5 39.46 Get:18 http://deb.debian.org/debian bookworm/main amd64 libvulkan1 amd64 1.3.239.0-1 [116 kB]
+#5 39.46 Get:19 http://deb.debian.org/debian bookworm/main amd64 libwayland-client0 amd64 1.21.0-1 [28.3 kB]
+#5 39.46 Get:20 http://deb.debian.org/debian bookworm/main amd64 libx11-xcb1 amd64 2:1.8.4-2+deb12u2 [192 kB]
+#5 39.48 Get:21 http://deb.debian.org/debian bookworm/main amd64 libxcb-dri3-0 amd64 1.15-1 [107 kB]
+#5 39.49 Get:22 http://deb.debian.org/debian bookworm/main amd64 libxcb-present0 amd64 1.15-1 [105 kB]
+#5 39.50 Get:23 http://deb.debian.org/debian bookworm/main amd64 libxcb-randr0 amd64 1.15-1 [117 kB]
+#5 39.50 Get:24 http://deb.debian.org/debian bookworm/main amd64 libxcb-sync1 amd64 1.15-1 [109 kB]
+#5 39.51 Get:25 http://deb.debian.org/debian bookworm/main amd64 libxcb-xfixes0 amd64 1.15-1 [109 kB]
+#5 39.52 Get:26 http://deb.debian.org/debian bookworm/main amd64 libxshmfence1 amd64 1.3-1 [8820 B]
+#5 39.52 Get:27 http://deb.debian.org/debian bookworm/main amd64 mesa-vulkan-drivers amd64 22.3.6-1+deb12u2 [8001 kB]
+#5 40.28 Get:28 http://deb.debian.org/debian bookworm/main amd64 python3-pkg-resources all 66.1.1-1+deb12u2 [297 kB]
+#5 40.45 Get:29 http://deb.debian.org/debian bookworm/main amd64 python3-setuptools all 66.1.1-1+deb12u2 [522 kB]
+#5 40.55 Get:30 http://deb.debian.org/debian bookworm/main amd64 python3-wheel all 0.38.4-2 [30.8 kB]
+#5 40.60 Get:31 http://deb.debian.org/debian bookworm/main amd64 python3-pip all 23.0.1+dfsg-1 [1325 kB]
+#5 40.74 Get:32 http://deb.debian.org/debian bookworm/main amd64 python3-pip-whl all 23.0.1+dfsg-1 [1717 kB]
+#5 40.92 Get:33 http://deb.debian.org/debian bookworm/main amd64 python3-setuptools-whl all 66.1.1-1+deb12u2 [1112 kB]
+#5 41.04 Get:34 http://deb.debian.org/debian-security bookworm-security/main amd64 python3.11-venv amd64 3.11.2-6+deb12u9 [5896 B]
+#5 41.08 Get:35 http://deb.debian.org/debian bookworm/main amd64 python3-venv amd64 3.11.2-1+b1 [1200 B]
+#5 41.09 Get:36 http://deb.debian.org/debian bookworm/main amd64 vulkan-tools amd64 1.3.239.0+dfsg1-1 [242 kB]
+#5 41.70 debconf: delaying package configuration, since apt-utils is not installed
+#5 46.14 Fetched 109 MB in 22s (4941 kB/s)
+#5 46.57 Selecting previously unselected package libz3-4:amd64.
+#5 46.57 (Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 23261 files and directories currently installed.)
+#5 46.59 Preparing to unpack .../00-libz3-4_4.8.12-3.1_amd64.deb ...
+#5 46.85 Unpacking libz3-4:amd64 (4.8.12-3.1) ...
+#5 55.71 Selecting previously unselected package libllvm14:amd64.
+#5 55.71 Preparing to unpack .../01-libllvm14_1%3a14.0.6-12_amd64.deb ...
+#5 64.35 Unpacking libllvm14:amd64 (1:14.0.6-12) ...
+#5 77.76 Selecting previously unselected package libclang-cpp14.
+#5 77.76 Preparing to unpack .../02-libclang-cpp14_1%3a14.0.6-12_amd64.deb ...
+#5 82.24 Unpacking libclang-cpp14 (1:14.0.6-12) ...
+#5 113.3 Selecting previously unselected package libgc1:amd64.
+#5 113.3 Preparing to unpack .../03-libgc1_1%3a8.2.2-3_amd64.deb ...
+#5 114.3 Unpacking libgc1:amd64 (1:8.2.2-3) ...
+#5 117.4 Selecting previously unselected package libobjc4:amd64.
+#5 117.4 Preparing to unpack .../04-libobjc4_12.2.0-14+deb12u1_amd64.deb ...
+#5 117.5 Unpacking libobjc4:amd64 (12.2.0-14+deb12u1) ...
+#5 121.4 Selecting previously unselected package libobjc-12-dev:amd64.
+#5 121.4 Preparing to unpack .../05-libobjc-12-dev_12.2.0-14+deb12u1_amd64.deb ...
+#5 121.6 Unpacking libobjc-12-dev:amd64 (12.2.0-14+deb12u1) ...
+#5 139.9 Selecting previously unselected package libclang-common-14-dev.
+#5 139.9 Preparing to unpack .../06-libclang-common-14-dev_1%3a14.0.6-12_all.deb ...
+#5 144.3 Unpacking libclang-common-14-dev (1:14.0.6-12) ...
+#5 160.6 Selecting previously unselected package llvm-14-linker-tools.
+#5 160.6 Preparing to unpack .../07-llvm-14-linker-tools_1%3a14.0.6-12_amd64.deb ...
+#5 163.1 Unpacking llvm-14-linker-tools (1:14.0.6-12) ...
+#5 178.6 Selecting previously unselected package libclang1-14.
+#5 178.6 Preparing to unpack .../08-libclang1-14_1%3a14.0.6-12_amd64.deb ...
+#5 179.9 Unpacking libclang1-14 (1:14.0.6-12) ...
+#5 192.0 Selecting previously unselected package clang-14.
+#5 192.0 Preparing to unpack .../09-clang-14_1%3a14.0.6-12_amd64.deb ...
+#5 202.0 Unpacking clang-14 (1:14.0.6-12) ...
+#5 206.1 Selecting previously unselected package clang.
+#5 206.1 Preparing to unpack .../10-clang_1%3a14.0-55.7~deb12u1_amd64.deb ...
+#5 207.2 Unpacking clang (1:14.0-55.7~deb12u1) ...
+#5 212.9 Selecting previously unselected package libclang-14-dev.
+#5 212.9 Preparing to unpack .../11-libclang-14-dev_1%3a14.0.6-12_amd64.deb ...
+#5 213.1 Unpacking libclang-14-dev (1:14.0.6-12) ...
+#5 257.2 Selecting previously unselected package libclang-dev.
+#5 257.2 Preparing to unpack .../12-libclang-dev_1%3a14.0-55.7~deb12u1_amd64.deb ...
+#5 257.5 Unpacking libclang-dev (1:14.0-55.7~deb12u1) ...
+#5 261.0 Selecting previously unselected package libdrm-common.
+#5 261.0 Preparing to unpack .../13-libdrm-common_2.4.114-1_all.deb ...
+#5 261.2 Unpacking libdrm-common (2.4.114-1) ...
+#5 288.5 Selecting previously unselected package libdrm2:amd64.
+#5 288.5 Preparing to unpack .../14-libdrm2_2.4.114-1+b1_amd64.deb ...
+#5 290.2 Unpacking libdrm2:amd64 (2.4.114-1+b1) ...
+#5 291.5 Selecting previously unselected package libdrm-amdgpu1:amd64.
+#5 291.5 Preparing to unpack .../15-libdrm-amdgpu1_2.4.114-1+b1_amd64.deb ...
+#5 291.7 Unpacking libdrm-amdgpu1:amd64 (2.4.114-1+b1) ...
+#5 294.7 Selecting previously unselected package libllvm15:amd64.
+#5 294.7 Preparing to unpack .../16-libllvm15_1%3a15.0.6-4+b1_amd64.deb ...
+#5 300.4 Unpacking libllvm15:amd64 (1:15.0.6-4+b1) ...
+#5 305.3 Selecting previously unselected package libvulkan1:amd64.
+#5 305.3 Preparing to unpack .../17-libvulkan1_1.3.239.0-1_amd64.deb ...
+#5 308.7 Unpacking libvulkan1:amd64 (1.3.239.0-1) ...
+#5 327.0 Selecting previously unselected package libwayland-client0:amd64.
+#5 327.0 Preparing to unpack .../18-libwayland-client0_1.21.0-1_amd64.deb ...
+#5 327.1 Unpacking libwayland-client0:amd64 (1.21.0-1) ...
+#5 329.7 Selecting previously unselected package libx11-xcb1:amd64.
+#5 329.7 Preparing to unpack .../19-libx11-xcb1_2%3a1.8.4-2+deb12u2_amd64.deb ...
+#5 334.7 Unpacking libx11-xcb1:amd64 (2:1.8.4-2+deb12u2) ...
+#5 348.6 Selecting previously unselected package libxcb-dri3-0:amd64.
+#5 348.6 Preparing to unpack .../20-libxcb-dri3-0_1.15-1_amd64.deb ...
+#5 354.0 Unpacking libxcb-dri3-0:amd64 (1.15-1) ...
+#5 368.1 Selecting previously unselected package libxcb-present0:amd64.
+#5 368.1 Preparing to unpack .../21-libxcb-present0_1.15-1_amd64.deb ...
+#5 368.7 Unpacking libxcb-present0:amd64 (1.15-1) ...
+#5 378.7 Selecting previously unselected package libxcb-randr0:amd64.
+#5 378.7 Preparing to unpack .../22-libxcb-randr0_1.15-1_amd64.deb ...
+#5 384.6 Unpacking libxcb-randr0:amd64 (1.15-1) ...
+#5 394.5 Selecting previously unselected package libxcb-sync1:amd64.
+#5 394.5 Preparing to unpack .../23-libxcb-sync1_1.15-1_amd64.deb ...
+#5 400.3 Unpacking libxcb-sync1:amd64 (1.15-1) ...
+#5 405.0 Selecting previously unselected package libxcb-xfixes0:amd64.
+#5 405.0 Preparing to unpack .../24-libxcb-xfixes0_1.15-1_amd64.deb ...
+#5 408.3 Unpacking libxcb-xfixes0:amd64 (1.15-1) ...
+#5 416.5 Selecting previously unselected package libxshmfence1:amd64.
+#5 416.5 Preparing to unpack .../25-libxshmfence1_1.3-1_amd64.deb ...
+#5 416.7 Unpacking libxshmfence1:amd64 (1.3-1) ...
+#5 422.4 Selecting previously unselected package mesa-vulkan-drivers:amd64.
+#5 422.4 Preparing to unpack .../26-mesa-vulkan-drivers_22.3.6-1+deb12u2_amd64.deb ...
+#5 422.7 Unpacking mesa-vulkan-drivers:amd64 (22.3.6-1+deb12u2) ...
+#5 438.5 Selecting previously unselected package python3-pkg-resources.
+#5 438.5 Preparing to unpack .../27-python3-pkg-resources_66.1.1-1+deb12u2_all.deb ...
+#5 443.7 Unpacking python3-pkg-resources (66.1.1-1+deb12u2) ...
+#5 451.6 Selecting previously unselected package python3-setuptools.
+#5 451.6 Preparing to unpack .../28-python3-setuptools_66.1.1-1+deb12u2_all.deb ...
+#5 451.8 Unpacking python3-setuptools (66.1.1-1+deb12u2) ...
+#5 462.8 Selecting previously unselected package python3-wheel.
+#5 462.8 Preparing to unpack .../29-python3-wheel_0.38.4-2_all.deb ...
+#5 463.7 Unpacking python3-wheel (0.38.4-2) ...
+#5 478.7 Selecting previously unselected package python3-pip.
+#5 478.7 Preparing to unpack .../30-python3-pip_23.0.1+dfsg-1_all.deb ...
+#5 478.9 Unpacking python3-pip (23.0.1+dfsg-1) ...
+#5 490.9 Selecting previously unselected package python3-pip-whl.
+#5 490.9 Preparing to unpack .../31-python3-pip-whl_23.0.1+dfsg-1_all.deb ...
+#5 496.4 Unpacking python3-pip-whl (23.0.1+dfsg-1) ...
+#5 497.6 Selecting previously unselected package python3-setuptools-whl.
+#5 497.6 Preparing to unpack .../32-python3-setuptools-whl_66.1.1-1+deb12u2_all.deb ...
+#5 500.4 Unpacking python3-setuptools-whl (66.1.1-1+deb12u2) ...
+#5 505.8 Selecting previously unselected package python3.11-venv.
+#5 505.8 Preparing to unpack .../33-python3.11-venv_3.11.2-6+deb12u9_amd64.deb ...
+#5 506.4 Unpacking python3.11-venv (3.11.2-6+deb12u9) ...
+#5 510.3 Selecting previously unselected package python3-venv.
+#5 510.3 Preparing to unpack .../34-python3-venv_3.11.2-1+b1_amd64.deb ...
+#5 510.5 Unpacking python3-venv (3.11.2-1+b1) ...
+#5 515.3 Selecting previously unselected package vulkan-tools.
+#5 515.3 Preparing to unpack .../35-vulkan-tools_1.3.239.0+dfsg1-1_amd64.deb ...
+#5 515.4 Unpacking vulkan-tools (1.3.239.0+dfsg1-1) ...
+#5 529.9 Setting up python3-pkg-resources (66.1.1-1+deb12u2) ...
+#5 550.3 Setting up libxcb-dri3-0:amd64 (1.15-1) ...
+#5 552.9 Setting up libx11-xcb1:amd64 (2:1.8.4-2+deb12u2) ...
+#5 562.8 Setting up python3-setuptools-whl (66.1.1-1+deb12u2) ...
+#5 568.5 Setting up libxcb-xfixes0:amd64 (1.15-1) ...
+#5 574.5 Setting up python3-setuptools (66.1.1-1+deb12u2) ...
+#5 579.8 Setting up python3-pip-whl (23.0.1+dfsg-1) ...
+#5 582.8 Setting up python3-wheel (0.38.4-2) ...
+#5 590.9 Setting up libxcb-present0:amd64 (1.15-1) ...
+#5 591.4 Setting up libz3-4:amd64 (4.8.12-3.1) ...
+#5 593.2 Setting up python3.11-venv (3.11.2-6+deb12u9) ...
+#5 595.9 Setting up libxcb-sync1:amd64 (1.15-1) ...
+#5 596.3 Setting up python3-pip (23.0.1+dfsg-1) ...
+#5 605.3 Setting up libgc1:amd64 (1:8.2.2-3) ...
+#5 609.0 Setting up libvulkan1:amd64 (1.3.239.0-1) ...
+#5 615.9 Setting up libllvm14:amd64 (1:14.0.6-12) ...
+#5 616.3 Setting up libxshmfence1:amd64 (1.3-1) ...
+#5 619.8 Setting up libxcb-randr0:amd64 (1.15-1) ...
+#5 625.6 Setting up libllvm15:amd64 (1:15.0.6-4+b1) ...
+#5 632.2 Setting up llvm-14-linker-tools (1:14.0.6-12) ...
+#5 648.3 Setting up libdrm-common (2.4.114-1) ...
+#5 648.7 Setting up libwayland-client0:amd64 (1.21.0-1) ...
+#5 649.1 Setting up libclang1-14 (1:14.0.6-12) ...
+#5 651.4 Setting up libobjc4:amd64 (12.2.0-14+deb12u1) ...
+#5 653.1 Setting up vulkan-tools (1.3.239.0+dfsg1-1) ...
+#5 657.7 Setting up python3-venv (3.11.2-1+b1) ...
+#5 664.2 Setting up libclang-common-14-dev (1:14.0.6-12) ...
+#5 664.8 Setting up libclang-cpp14 (1:14.0.6-12) ...
+#5 666.7 Setting up libobjc-12-dev:amd64 (12.2.0-14+deb12u1) ...
+#5 667.1 Setting up libdrm2:amd64 (2.4.114-1+b1) ...
+#5 667.4 Setting up libclang-14-dev (1:14.0.6-12) ...
+#5 667.9 Setting up libdrm-amdgpu1:amd64 (2.4.114-1+b1) ...
+#5 669.6 Setting up mesa-vulkan-drivers:amd64 (22.3.6-1+deb12u2) ...
+#5 675.8 Setting up clang-14 (1:14.0.6-12) ...
+#5 681.4 Setting up libclang-dev (1:14.0-55.7~deb12u1) ...
+#5 692.2 Setting up clang (1:14.0-55.7~deb12u1) ...
+#5 695.1 Processing triggers for libc-bin (2.36-9+deb12u15) ...
+#5 DONE 705.9s
+
+#6 [3/4] RUN python3 -m venv /opt/venv  && /opt/venv/bin/pip install --no-cache-dir numpy pyarrow duckdb pandas pytest
+#6 15.82 Collecting numpy
+#6 15.87   Downloading numpy-2.4.6-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (16.9 MB)
+#6 17.68      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 16.9/16.9 MB 10.9 MB/s eta 0:00:00
+#6 17.84 Collecting pyarrow
+#6 17.85   Downloading pyarrow-27.0.0-cp311-cp311-manylinux_2_28_x86_64.whl (62.7 MB)
+#6 25.49      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 62.7/62.7 MB 12.6 MB/s eta 0:00:00
+#6 25.99 Collecting duckdb
+#6 26.00   Downloading duckdb-2.0.1-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (24.9 MB)
+#6 27.99      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 24.9/24.9 MB 12.2 MB/s eta 0:00:00
+#6 28.33 Collecting pandas
+#6 28.34   Downloading pandas-3.1.2-cp311-cp311-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl (12.4 MB)
+#6 29.35      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 12.4/12.4 MB 12.3 MB/s eta 0:00:00
+#6 29.47 Collecting pytest
+#6 29.48   Downloading pytest-9.2.0-py3-none-any.whl (411 kB)
+#6 29.55      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 411.8/411.8 kB 5.7 MB/s eta 0:00:00
+#6 29.63 Collecting python-dateutil>=2.9.0
+#6 29.64   Downloading python_dateutil-4.0.0-py3-none-any.whl (92 kB)
+#6 29.68      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 92.9/92.9 kB 2.4 MB/s eta 0:00:00
+#6 29.78 Collecting iniconfig>=2
+#6 29.82   Downloading iniconfig-2.3.1-py3-none-any.whl (7.6 kB)
+#6 29.88 Collecting packaging>=24
+#6 29.89   Downloading packaging-26.4-py3-none-any.whl (140 kB)
+#6 29.90      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 140.0/140.0 kB 15.1 MB/s eta 0:00:00
+#6 29.96 Collecting pluggy<2,>=1.6
+#6 30.00   Downloading pluggy-1.7.0-py3-none-any.whl (27 kB)
+#6 30.03 Collecting pygments>=2.15
+#6 30.04   Downloading pygments-2.21.1-py3-none-any.whl (1.3 MB)
+#6 30.18      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.3/1.3 MB 9.6 MB/s eta 0:00:00
+#6 30.25 Collecting tzdata
+#6 30.26   Downloading tzdata-2026.6-py2.py3-none-any.whl (348 kB)
+#6 30.28      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 348.2/348.2 kB 13.6 MB/s eta 0:00:00
+#6 30.41 Installing collected packages: tzdata, pygments, pyarrow, pluggy, packaging, numpy, iniconfig, duckdb, python-dateutil, pytest, pandas
+#6 67.32 Successfully installed duckdb-2.0.1 iniconfig-2.3.1 numpy-2.4.6 packaging-26.4 pandas-3.1.2 pluggy-1.7.0 pyarrow-27.0.0 pygments-2.21.1 pytest-9.2.0 python-dateutil-4.0.0 tzdata-2026.6
+#6 DONE 75.2s
+
+#7 [4/4] WORKDIR /src
+#7 DONE 1.4s
+
+#8 exporting to image
+#8 exporting layers
+#8 exporting layers 112.1s done
+#8 exporting manifest sha256:8fc9ff5c2166b0bd6647e2c8c95313656d73ecc8226d7a41f246dedf76e11273
+#8 exporting manifest sha256:8fc9ff5c2166b0bd6647e2c8c95313656d73ecc8226d7a41f246dedf76e11273 4.0s done
+#8 exporting config sha256:24f650096628f2d2d8df2327c367b51ea238477768dec840dbeedc64944f4c7a
+#8 exporting config sha256:24f650096628f2d2d8df2327c367b51ea238477768dec840dbeedc64944f4c7a 5.4s done
+#8 exporting attestation manifest sha256:2239e35f1c77de7f374046527d52bf0e4e459adae84814b43e2391653caba223
+#8 exporting attestation manifest sha256:2239e35f1c77de7f374046527d52bf0e4e459adae84814b43e2391653caba223 8.7s done
+#8 exporting manifest list sha256:544ec88bca3ec21508fd0b1ae0c1125fc1b3ebe8805d1a3eaa572883511e9258
+#8 exporting manifest list sha256:544ec88bca3ec21508fd0b1ae0c1125fc1b3ebe8805d1a3eaa572883511e9258 8.4s done
+#8 naming to docker.io/library/speedydb-test:vortex
+#8 naming to docker.io/library/speedydb-test:vortex 0.2s done
+#8 unpacking to docker.io/library/speedydb-test:vortex
+#8 unpacking to docker.io/library/speedydb-test:vortex 324.7s done
+#8 DONE 529.7s
+#0 building with "desktop-linux" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile:
+#1 transferring dockerfile: 171B 0.0s done
+#1 DONE 1.1s
+
+#2 [internal] load metadata for docker.io/library/speedydb-test:vortex
+#2 DONE 0.7s
+
+#3 [internal] load .dockerignore
+#3 transferring context:
+#3 transferring context: 2B done
+#3 DONE 8.6s
+
+#4 [1/2] FROM docker.io/library/speedydb-test:vortex@sha256:544ec88bca3ec21508fd0b1ae0c1125fc1b3ebe8805d1a3eaa572883511e9258
+#4 resolve docker.io/library/speedydb-test:vortex@sha256:544ec88bca3ec21508fd0b1ae0c1125fc1b3ebe8805d1a3eaa572883511e9258
+#4 resolve docker.io/library/speedydb-test:vortex@sha256:544ec88bca3ec21508fd0b1ae0c1125fc1b3ebe8805d1a3eaa572883511e9258 0.4s done
+#4 DONE 0.5s
+
+#4 [1/2] FROM docker.io/library/speedydb-test:vortex@sha256:544ec88bca3ec21508fd0b1ae0c1125fc1b3ebe8805d1a3eaa572883511e9258
+#4 DONE 10.2s
+
+#5 [2/2] RUN apt-get update -q && apt-get install -y -q --no-install-recommends gdb && rm -rf /var/lib/apt/lists/*
+#5 7.562 Get:1 http://deb.debian.org/debian bookworm InRelease [151 kB]
+#5 7.646 Get:2 http://deb.debian.org/debian bookworm-updates InRelease [55.4 kB]
+#5 7.646 Get:3 http://deb.debian.org/debian-security bookworm-security InRelease [34.8 kB]
+#5 8.308 Get:4 http://deb.debian.org/debian bookworm/main amd64 Packages [8790 kB]
+#5 10.06 Get:5 http://deb.debian.org/debian bookworm-updates/main amd64 Packages [6924 B]
+#5 10.06 Get:6 http://deb.debian.org/debian-security bookworm-security/main amd64 Packages [388 kB]
+#5 10.60 Fetched 9427 kB in 3s (3086 kB/s)
+#5 10.60 Reading package lists...
+#5 10.98 Reading package lists...
+#5 11.36 Building dependency tree...
+#5 11.53 Reading state information...
+#5 11.67 The following additional packages will be installed:
+#5 11.67   libbabeltrace1 libboost-regex1.74.0 libdebuginfod-common libdebuginfod1
+#5 11.67   libdw1 libipt2 libpython3.11 libsource-highlight-common
+#5 11.67   libsource-highlight4v5
+#5 11.67 Suggested packages:
+#5 11.67   gdb-doc gdbserver
+#5 11.67 Recommended packages:
+#5 11.67   libc-dbg
+#5 11.72 The following NEW packages will be installed:
+#5 11.72   gdb libbabeltrace1 libboost-regex1.74.0 libdebuginfod-common libdebuginfod1
+#5 11.72   libdw1 libipt2 libpython3.11 libsource-highlight-common
+#5 11.72   libsource-highlight4v5
+#5 11.76 0 upgraded, 10 newly installed, 0 to remove and 2 not upgraded.
+#5 11.76 Need to get 7272 kB of archives.
+#5 11.76 After this operation, 25.6 MB of additional disk space will be used.
+#5 11.76 Get:1 http://deb.debian.org/debian bookworm/main amd64 libdebuginfod-common all 0.188-2.1 [21.5 kB]
+#5 11.77 Get:2 http://deb.debian.org/debian bookworm/main amd64 libdw1 amd64 0.188-2.1 [235 kB]
+#5 11.87 Get:3 http://deb.debian.org/debian bookworm/main amd64 libbabeltrace1 amd64 1.5.11-1+b2 [172 kB]
+#5 11.95 Get:4 http://deb.debian.org/debian bookworm/main amd64 libdebuginfod1 amd64 0.188-2.1 [27.3 kB]
+#5 11.95 Get:5 http://deb.debian.org/debian bookworm/main amd64 libipt2 amd64 2.0.5-1 [43.9 kB]
+#5 11.98 Get:6 http://deb.debian.org/debian-security bookworm-security/main amd64 libpython3.11 amd64 3.11.2-6+deb12u9 [1989 kB]
+#5 12.69 Get:7 http://deb.debian.org/debian bookworm/main amd64 libsource-highlight-common all 3.1.9-4.2 [77.4 kB]
+#5 12.73 Get:8 http://deb.debian.org/debian bookworm/main amd64 libboost-regex1.74.0 amd64 1.74.0+ds1-21 [487 kB]
+#5 13.02 Get:9 http://deb.debian.org/debian bookworm/main amd64 libsource-highlight4v5 amd64 3.1.9-4.2+b3 [257 kB]
+#5 13.28 Get:10 http://deb.debian.org/debian bookworm/main amd64 gdb amd64 13.1-3 [3962 kB]
+#5 17.52 debconf: delaying package configuration, since apt-utils is not installed
+#5 17.86 Fetched 7272 kB in 4s (1999 kB/s)
+#5 18.98 Selecting previously unselected package libdebuginfod-common.
+#5 18.98 (Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 25868 files and directories currently installed.)
+#5 21.69 Preparing to unpack .../0-libdebuginfod-common_0.188-2.1_all.deb ...
+#5 22.04 Unpacking libdebuginfod-common (0.188-2.1) ...
+#5 28.24 Selecting previously unselected package libdw1:amd64.
+#5 28.24 Preparing to unpack .../1-libdw1_0.188-2.1_amd64.deb ...
+#5 28.65 Unpacking libdw1:amd64 (0.188-2.1) ...
+#5 31.83 Selecting previously unselected package libbabeltrace1:amd64.
+#5 31.83 Preparing to unpack .../2-libbabeltrace1_1.5.11-1+b2_amd64.deb ...
+#5 31.99 Unpacking libbabeltrace1:amd64 (1.5.11-1+b2) ...
+#5 34.00 Selecting previously unselected package libdebuginfod1:amd64.
+#5 34.01 Preparing to unpack .../3-libdebuginfod1_0.188-2.1_amd64.deb ...
+#5 34.78 Unpacking libdebuginfod1:amd64 (0.188-2.1) ...
+#5 49.60 Selecting previously unselected package libipt2.
+#5 49.61 Preparing to unpack .../4-libipt2_2.0.5-1_amd64.deb ...
+#5 49.86 Unpacking libipt2 (2.0.5-1) ...
+#5 76.10 Selecting previously unselected package libpython3.11:amd64.
+#5 76.11 Preparing to unpack .../5-libpython3.11_3.11.2-6+deb12u9_amd64.deb ...
+#5 76.42 Unpacking libpython3.11:amd64 (3.11.2-6+deb12u9) ...
+#5 79.39 Selecting previously unselected package libsource-highlight-common.
+#5 79.40 Preparing to unpack .../6-libsource-highlight-common_3.1.9-4.2_all.deb ...
+#5 79.75 Unpacking libsource-highlight-common (3.1.9-4.2) ...
+#5 86.82 Selecting previously unselected package libboost-regex1.74.0:amd64.
+#5 86.82 Preparing to unpack .../7-libboost-regex1.74.0_1.74.0+ds1-21_amd64.deb ...
+#5 86.97 Unpacking libboost-regex1.74.0:amd64 (1.74.0+ds1-21) ...
+#5 88.24 Selecting previously unselected package libsource-highlight4v5:amd64.
+#5 88.24 Preparing to unpack .../8-libsource-highlight4v5_3.1.9-4.2+b3_amd64.deb ...
+#5 88.46 Unpacking libsource-highlight4v5:amd64 (3.1.9-4.2+b3) ...
+#5 94.14 Selecting previously unselected package gdb.
+#5 94.14 Preparing to unpack .../9-gdb_13.1-3_amd64.deb ...
+#5 96.59 Unpacking gdb (13.1-3) ...
+#5 97.91 Setting up libdw1:amd64 (0.188-2.1) ...
+#5 98.43 Setting up libpython3.11:amd64 (3.11.2-6+deb12u9) ...
+#5 99.04 Setting up libdebuginfod-common (0.188-2.1) ...
+#5 101.6 debconf: unable to initialize frontend: Dialog
+#5 101.6 debconf: (TERM is not set, so the dialog frontend is not usable.)
+#5 101.6 debconf: falling back to frontend: Readline
+#5 101.6 debconf: unable to initialize frontend: Readline
+#5 101.6 debconf: (This frontend requires a controlling tty.)
+#5 101.6 debconf: falling back to frontend: Teletype
+#5 106.8 Setting up libdebuginfod1:amd64 (0.188-2.1) ...
+#5 107.5 Setting up libsource-highlight-common (3.1.9-4.2) ...
+#5 107.9 Setting up libboost-regex1.74.0:amd64 (1.74.0+ds1-21) ...
+#5 110.6 Setting up libipt2 (2.0.5-1) ...
+#5 111.1 Setting up libbabeltrace1:amd64 (1.5.11-1+b2) ...
+#5 113.3 Setting up libsource-highlight4v5:amd64 (3.1.9-4.2+b3) ...
+#5 113.8 Setting up gdb (13.1-3) ...
+#5 119.8 Processing triggers for libc-bin (2.36-9+deb12u15) ...
+#5 DONE 132.1s
+
+#6 exporting to image
+#6 exporting layers
+#6 exporting layers 19.1s done
+#6 exporting manifest sha256:eb25a5581523577fc8884071405f101dc36552888af40ca017a9fb87ea40024a
+#6 exporting manifest sha256:eb25a5581523577fc8884071405f101dc36552888af40ca017a9fb87ea40024a 1.0s done
+#6 exporting config sha256:5d8a15d5664d900a2abdc7f54849edc7df49de00e4792804fa8b19393947fd37
+#6 exporting config sha256:5d8a15d5664d900a2abdc7f54849edc7df49de00e4792804fa8b19393947fd37 9.7s done
+#6 exporting attestation manifest sha256:3ade0ab5a1fd79ef128bb4c29c6e535f8b35d67e92fe625d40c97e13a0339840
+#6 exporting attestation manifest sha256:3ade0ab5a1fd79ef128bb4c29c6e535f8b35d67e92fe625d40c97e13a0339840 5.5s done
+#6 exporting manifest list sha256:ec31177d38150fe2c5fbcd78adb3f864a2fe001a054584fd8a83b0eb7ec5a59f
+#6 exporting manifest list sha256:ec31177d38150fe2c5fbcd78adb3f864a2fe001a054584fd8a83b0eb7ec5a59f 19.9s done
+#6 naming to docker.io/library/speedydb-test:dbg
+#6 naming to docker.io/library/speedydb-test:dbg 1.8s done
+#6 unpacking to docker.io/library/speedydb-test:dbg
+#6 unpacking to docker.io/library/speedydb-test:dbg 4.5s done
+#6 DONE 75.1s
+
+== 2/6 V2 build (23:34:55)
+    Updating crates.io index
+ Downloading crates ...
+  Downloaded bzip2 v0.6.1
+  Downloaded const-random v0.1.20
+  Downloaded cfg-if v1.0.5
+  Downloaded adler2 v2.0.1
+  Downloaded const-random-macro v0.1.18
+  Downloaded bytes v1.12.2
+  Downloaded renderdoc-sys v1.1.0
+  Downloaded dtype_dispatch v0.2.1
+  Downloaded compression-core v0.4.34
+  Downloaded rustc-hash v2.1.5
+  Downloaded cexpr v0.6.0
+  Downloaded rustc-hash v1.1.0
+  Downloaded cfg_aliases v0.2.2
+  Downloaded datafusion-common-runtime v56.0.0
+  Downloaded const_for v0.1.6
+  Downloaded crunchy v0.2.4
+  Downloaded concurrent-queue v2.5.0
+  Downloaded dashmap v6.2.1
+  Downloaded chacha20 v0.10.2
+  Downloaded recursive v0.1.1
+  Downloaded codespan-reporting v0.11.1
+  Downloaded document-features v0.2.12
+  Downloaded futures-task v0.3.34
+  Downloaded siphasher v1.0.5
+  Downloaded event-listener-strategy v0.5.4
+  Downloaded futures-core v0.3.34
+  Downloaded datafusion-doc v56.0.0
+  Downloaded gpu-descriptor-types v0.2.0
+  Downloaded gpu-descriptor v0.3.2
+  Downloaded gpu-alloc-types v0.3.1
+  Downloaded futures-io v0.3.34
+  Downloaded futures-sink v0.3.34
+  Downloaded fearless_simd_macros v0.1.0
+  Downloaded form_urlencoded v1.2.3
+  Downloaded futures-macro v0.3.34
+  Downloaded recursive-proc-macro-impl v0.1.1
+  Downloaded equivalent v1.0.3
+  Downloaded errno v0.3.15
+  Downloaded datafusion-macros v56.0.0
+  Downloaded enum-iterator-derive v1.5.0
+  Downloaded crossbeam-deque v0.8.8
+  Downloaded custom-labels v0.4.6
+  Downloaded compression-codecs v0.4.49
+  Downloaded stable_deref_trait v1.2.1
+  Downloaded enum-iterator v2.3.0
+  Downloaded sqlparser_derive v0.6.0
+  Downloaded termtree v1.0.0
+  Downloaded scopeguard v1.2.0
+  Downloaded cpufeatures v0.3.2
+  Downloaded hexf-parse v0.2.1
+  Downloaded idna_adapter v1.2.2
+  Downloaded rustc_version v0.4.1
+  Downloaded strum v0.26.3
+  Downloaded futures-executor v0.3.34
+  Downloaded same-file v1.0.6
+  Downloaded either v1.19.0
+  Downloaded foldhash v0.1.5
+  Downloaded displaydoc v0.2.7
+  Downloaded fastrand v2.5.0
+  Downloaded fixedbitset v0.5.9
+  Downloaded foldhash v0.2.0
+  Downloaded csv-core v0.1.13
+  Downloaded datafusion-functions-table v56.0.0
+  Downloaded glob v0.3.4
+  Downloaded gpu-alloc v0.6.2
+  Downloaded version_check v0.9.5
+  Downloaded datafusion-functions-window-common v56.0.0
+  Downloaded datafusion-datasource-json v56.0.0
+  Downloaded tokio-macros v2.7.2
+  Downloaded clang-sys v1.9.1
+  Downloaded tagptr v0.2.0
+  Downloaded flatbuffers v25.12.19
+  Downloaded utf8_iter v1.1.0
+  Downloaded unicode-xid v0.2.6
+  Downloaded zerofrom v0.1.8
+  Downloaded datafusion-datasource-csv v56.0.0
+  Downloaded futures-lite v2.7.0
+  Downloaded datafusion-datasource-arrow v56.0.0
+  Downloaded rand_xoshiro v0.6.0
+  Downloaded futures-channel v0.3.34
+  Downloaded event-listener v5.4.2
+  Downloaded find-msvc-tools v0.1.18
+  Downloaded rand_chacha v0.9.0
+  Downloaded rand_core v0.10.1
+  Downloaded simd-adler32 v0.3.10
+  Downloaded crossbeam-epoch v0.9.21
+  Downloaded shlex v1.3.0
+  Downloaded sketches-ddsketch v0.4.2
+  Downloaded static_assertions v1.1.0
+  Downloaded crc32fast v1.5.6
+  Downloaded tiny-keccak v2.0.2
+  Downloaded ordered-float v4.6.0
+  Downloaded seq-macro v0.3.6
+  Downloaded thiserror-impl v2.0.21
+  Downloaded better_io v0.2.0
+  Downloaded rand_core v0.6.4
+  Downloaded raw-window-handle v0.6.2
+  Downloaded termcolor v1.4.1
+  Downloaded slab v0.4.12
+  Downloaded stacker v0.1.25
+  Downloaded datafusion-functions-window v56.0.0
+  Downloaded parking v2.2.1
+  Downloaded signal-hook-registry v1.4.9
+  Downloaded shlex v2.0.1
+  Downloaded strum_macros v0.26.4
+  Downloaded toml_datetime v1.1.3+spec-1.1.0
+  Downloaded pkg-config v0.3.34
+  Downloaded thiserror v2.0.21
+  Downloaded inventory v0.3.27
+  Downloaded itoa v1.0.19
+  Downloaded mimalloc v0.1.52
+  Downloaded datafusion-session v56.0.0
+  Downloaded piper v0.2.5
+  Downloaded comfy-table v8.0.1
+  Downloaded zmij v1.0.23
+  Downloaded rand_core v0.9.5
+  Downloaded synstructure v0.14.0
+  Downloaded simdutf8 v0.1.5
+  Downloaded rustversion v1.0.23
+  Downloaded crossbeam-utils v0.8.23
+  Downloaded datafusion-catalog-listing v56.0.0
+  Downloaded datafusion-physical-expr-adapter v56.0.0
+  Downloaded percent-encoding v2.3.2
+  Downloaded utf_types v1.0.0
+  Downloaded getrandom v0.3.4
+  Downloaded getrandom v0.4.4
+  Downloaded spirv v0.3.0+sdk-1.3.268.0
+  Downloaded async-stream v0.3.6
+  Downloaded atoi v3.1.1
+  Downloaded futures v0.3.34
+  Downloaded yoke-derive v0.8.4
+  Downloaded prost-types v0.14.6
+  Downloaded bytemuck_derive v1.12.1
+  Downloaded litrs v1.1.0
+  Downloaded tinystr v0.8.5
+  Downloaded datafusion-catalog v56.0.0
+  Downloaded profiling v1.0.18
+  Downloaded semver v1.0.28
+  Downloaded tokio-stream v0.1.19
+  Downloaded rand v0.10.5
+  Downloaded lz4_flex v0.14.2
+  Downloaded alloc-stdlib v0.3.0
+  Downloaded alloc-no-stdlib v3.0.0
+  Downloaded zerofrom-derive v0.1.8
+  Downloaded phf v0.12.1
+  Downloaded psm v0.1.32
+  Downloaded arrow-cmp v60.2.0
+  Downloaded bit-vec v0.8.0
+  Downloaded proc-macro2 v1.0.107
+  Downloaded iana-time-zone v0.1.65
+  Downloaded async-process v2.6.0
+  Downloaded jiff-static v1.1.1
+  Downloaded heck v0.5.0
+  Downloaded allocator-api2 v0.2.22
+  Downloaded liblzma v0.4.9
+  Downloaded hex v0.4.3
+  Downloaded twox-hash v2.1.5
+  Downloaded num-complex v0.4.6
+  Downloaded ppv-lite86 v0.2.21
+  Downloaded crossbeam-channel v0.5.17
+  Downloaded snap v1.1.2
+  Downloaded tempfile v3.27.0
+  Downloaded miniz_oxide v0.9.1
+  Downloaded proc-macro-crate v3.5.0
+  Downloaded tracing-attributes v0.1.32
+  Downloaded async-trait v0.1.92
+  Downloaded flate2 v1.1.11
+  Downloaded bytemuck v1.25.2
+  Downloaded toml_parser v1.1.7+spec-1.1.0
+  Downloaded jobserver v0.1.36
+  Downloaded serde_core v1.0.230
+  Downloaded ahash v0.8.17
+  Downloaded arrow-arith v60.2.0
+  Downloaded parking_lot v0.13.0
+  Downloaded pin-project-internal v1.2.0
+  Downloaded datafusion-execution v56.0.0
+  Downloaded datafusion-functions-aggregate-common v56.0.0
+  Downloaded datafusion-pruning v56.0.0
+  Downloaded vortex-array-macros v0.97.0
+  Downloaded pastey v0.2.3
+  Downloaded anyhow v1.0.105
+  Downloaded pollster v0.4.0
+  Downloaded icu_normalizer_data v2.4.0
+  Downloaded bitflags v2.13.2
+  Downloaded async-channel v2.5.0
+  Downloaded async-lock v3.5.0
+  Downloaded blocking v1.7.0
+  Downloaded libloading v0.8.9
+  Downloaded phf_shared v0.12.1
+  Downloaded quote v1.0.47
+  Downloaded serde_derive v1.0.230
+  Downloaded smallvec v1.16.7
+  Downloaded pin-project-lite v0.2.19
+  Downloaded vortex-session v0.97.0
+  Downloaded async-net v2.0.0
+  Downloaded async-stream-impl v0.3.6
+  Downloaded zstd v0.14.5
+  Downloaded ryu v1.0.23
+  Downloaded icu_locale_core v2.4.0
+  Downloaded vortex-metrics v0.97.0
+  Downloaded atomic-waker v1.1.2
+  Downloaded cc v1.15.0
+  Downloaded arc-swap v1.9.5
+  Downloaded http v1.6.0
+  Downloaded arcref v0.2.0
+  Downloaded lexical-util v1.0.7
+  Downloaded log v0.4.35
+  Downloaded once_cell v1.21.4
+  Downloaded vortex-error v0.97.0
+  Downloaded vortex-mask v0.97.0
+  Downloaded nom v7.1.3
+  Downloaded arrow-json v60.2.0
+  Downloaded num-bigint v0.4.8
+  Downloaded fsst-rs v0.7.0
+  Downloaded vortex-sequence v0.97.0
+  Downloaded toml_edit v0.25.22+spec-1.1.0
+  Downloaded datafusion-physical-expr-common v56.0.0
+  Downloaded zerotrie v0.2.5
+  Downloaded arrow-data v60.2.0
+  Downloaded vortex-enum v0.97.0
+  Downloaded fastlanes v0.8.3
+  Downloaded lexical-parse-integer v1.0.6
+  Downloaded num_enum v0.7.6
+  Downloaded paste v1.0.15
+  Downloaded zigzag v0.1.0
+  Downloaded vortex-edition v0.97.0
+  Downloaded vortex-compute v0.97.0
+  Downloaded zerovec-derive v0.11.7
+  Downloaded jiff-core v1.1.1
+  Downloaded async-signal v0.2.15
+  Downloaded prost v0.14.6
+  Downloaded vortex-uuid v0.97.0
+  Downloaded vortex-zigzag v0.97.0
+  Downloaded arrow-string v60.2.0
+  Downloaded autocfg v1.5.2
+  Downloaded vortex-pco v0.97.0
+  Downloaded bit-vec v0.10.2
+  Downloaded datafusion-expr-common v56.0.0
+  Downloaded num-integer v0.1.47
+  Downloaded parking_lot_core v0.10.0
+  Downloaded async-io v2.7.0
+  Downloaded num_enum_derive v0.7.6
+  Downloaded ar_archive_writer v0.5.5
+  Downloaded datafusion-physical-optimizer v56.0.0
+  Downloaded lexical-write-float v1.0.6
+  Downloaded hashbrown v0.15.5
+  Downloaded humansize v2.1.3
+  Downloaded icu_properties v2.4.0
+  Downloaded num-bigint v0.5.1
+  Downloaded lock_api v0.5.0
+  Downloaded memchr v2.8.4
+  Downloaded parquet-variant-json v60.2.0
+  Downloaded icu_provider v2.4.0
+  Downloaded byteorder v1.5.1
+  Downloaded glow v0.16.0
+  Downloaded pco v1.1.0
+  Downloaded unicode-ident v1.0.27
+  Downloaded pin-project v1.2.0
+  Downloaded async-fs v2.3.0
+  Downloaded lock_api v0.4.14
+  Downloaded vortex-ipc v0.97.0
+  Downloaded tracing-core v0.1.37
+  Downloaded libm v0.2.16
+  Downloaded minimal-lexical v0.2.1
+  Downloaded vortex-expr v0.97.0
+  Downloaded lexical-core v1.0.6
+  Downloaded libbz2-rs-sys v0.2.8
+  Downloaded parking_lot v0.12.5
+  Downloaded vortex-sparse v0.97.0
+  Downloaded async-task v4.8.0
+  Downloaded zerocopy-derive v0.8.66
+  Downloaded lasso v0.7.3
+  Downloaded futures-util v0.3.34
+  Downloaded datafusion-datasource v56.0.0
+  Downloaded vortex-zstd v0.97.0
+  Downloaded parking_lot_core v0.9.12
+  Downloaded vortex-json v0.97.0
+  Downloaded potential_utf v0.1.6
+  Downloaded base64 v0.23.1
+  Downloaded serde v1.0.230
+  Downloaded rayon-core v1.13.0
+  Downloaded polling v3.12.0
+  Downloaded vortex-parquet-variant v0.97.0
+  Downloaded writeable v0.6.4
+  Downloaded vortex-utils v0.97.0
+  Downloaded vortex-io v0.97.0
+  Downloaded lexical-write-integer v1.0.6
+  Downloaded zerovec v0.11.9
+  Downloaded chrono v0.4.46
+  Downloaded datafusion-functions-nested v56.0.0
+  Downloaded vortex-temporal v0.97.0
+  Downloaded vortex-bytebool v0.97.0
+  Downloaded parquet-variant-compute v60.2.0
+  Downloaded yoke v0.8.4
+  Downloaded bit-set v0.8.0
+  Downloaded prost-derive v0.14.6
+  Downloaded winnow v1.0.5
+  Downloaded vortex-file v0.97.0
+  Downloaded datafusion-functions-aggregate v56.0.0
+  Downloaded borsh-derive v1.9.0
+  Downloaded num-traits v0.2.19
+  Downloaded portable-atomic v1.15.0
+  Downloaded vortex-fsst v0.97.0
+  Downloaded litemap v0.8.3
+  Downloaded walkdir v2.5.1
+  Downloaded khronos-egl v6.0.0
+  Downloaded uuid v1.29.3
+  Downloaded wgpu v24.0.5
+  Downloaded url v2.5.9
+  Downloaded aho-corasick v1.1.5
+  Downloaded tracing v0.1.45
+  Downloaded datafusion-datasource-parquet v56.0.0
+  Downloaded onpair v0.4.1
+  Downloaded vortex-functions v0.97.0
+  Downloaded datafusion-sql v56.0.0
+  Downloaded vortex-onpair v0.97.0
+  Downloaded wgpu-core v24.0.5
+  Downloaded async-executor v1.14.1
+  Downloaded moka v0.12.16
+  Downloaded icu_properties_data v2.4.0
+  Downloaded bindgen v0.72.1
+  Downloaded vortex v0.97.0
+  Downloaded vortex-scan v0.97.0
+  Downloaded vortex-decimal-byte-parts v0.97.0
+  Downloaded vortex-elias-fano v0.97.0
+  Downloaded datafusion-expr v56.0.0
+  Downloaded arrow-row v60.2.0
+  Downloaded wgpu-types v24.0.0
+  Downloaded arrow-ord v60.2.0
+  Downloaded zlib-rs v0.6.10
+  Downloaded datafusion v56.0.0
+  Downloaded object v0.39.1
+  Downloaded vortex-fastlanes v0.97.0
+  Downloaded datafusion-common v56.0.0
+  Downloaded indexmap v2.15.0
+  Downloaded datafusion-optimizer v56.0.0
+  Downloaded datafusion-functions v56.0.0
+  Downloaded brotli-decompressor v6.4.2
+  Downloaded alp v0.0.6
+  Downloaded nix v0.32.0
+  Downloaded arrayvec v0.7.9
+  Downloaded vortex-alp v0.97.0
+  Downloaded vortex-datetime-parts v0.97.0
+  Downloaded datafusion-physical-expr v56.0.0
+  Downloaded vortex-layout v0.97.0
+  Downloaded fearless_simd v1.4.0
+  Downloaded ash v0.38.0+1.3.281
+  Downloaded zstd-safe v8.4.0
+  Downloaded half v2.7.1
+  Downloaded arrow-csv v60.2.0
+  Downloaded roaring v0.11.5
+  Downloaded rand v0.9.5
+  Downloaded vortex-btrblocks v0.97.0
+  Downloaded chrono-tz v0.10.4
+  Downloaded jiff v1.1.1
+  Downloaded arrow-schema v60.2.0
+  Downloaded brotli v9.1.6
+  Downloaded icu_collections v2.4.0
+  Downloaded unicode-segmentation v1.14.0
+  Downloaded serde_json v1.0.157
+  Downloaded async-compression v0.4.54
+  Downloaded tokio-util v0.7.20
+  Downloaded regex v1.13.2
+  Downloaded parquet-variant v60.2.0
+  Downloaded arrow-cast v60.2.0
+  Downloaded borsh v1.9.0
+  Downloaded vortex-compressor v0.97.0
+  Downloaded hashbrown v0.17.2
+  Downloaded bigdecimal v0.4.11
+  Downloaded itertools v0.13.0
+  Downloaded idna v1.1.0
+  Downloaded arrow v60.2.0
+  Downloaded rayon v1.12.0
+  Downloaded vortex-arrow v0.97.0
+  Downloaded vortex-buffer v0.97.0
+  Downloaded arrow-ipc v60.2.0
+  Downloaded itertools v0.14.0
+  Downloaded hashbrown v0.14.5
+  Downloaded arrow-select v60.2.0
+  Downloaded vortex-aggregates v0.97.0
+  Downloaded itertools v0.15.0
+  Downloaded arrow-buffer v60.2.0
+  Downloaded unicode-width v0.2.3
+  Downloaded lexical-parse-float v1.0.6
+  Downloaded vortex-datafusion v0.97.0
+  Downloaded unicode-width v0.1.14
+  Downloaded smol v2.0.2
+  Downloaded syn v2.0.119
+  Downloaded csv v1.4.0
+  Downloaded syn v3.0.10
+  Downloaded zstd-sys v2.2.0+zstd.1.6.0
+  Downloaded petgraph v0.8.3
+  Downloaded wgpu-hal v24.0.4
+  Downloaded regex-syntax v0.8.12
+  Downloaded arrow-array v60.2.0
+  Downloaded zerocopy v0.8.66
+  Downloaded datafusion-physical-plan v56.0.0
+  Downloaded rustix v1.1.6
+  Downloaded object_store v0.14.3
+  Downloaded sqlparser v0.63.0
+  Downloaded linux-raw-sys v0.12.1
+  Downloaded libmimalloc-sys v0.1.49
+  Downloaded icu_normalizer v2.4.0
+  Downloaded regex-automata v0.4.19
+  Downloaded naga v24.0.0
+  Downloaded libc v0.2.192
+  Downloaded tokio v1.54.2
+  Downloaded parquet v60.2.0
+  Downloaded vortex-array v0.97.0
+  Downloaded liblzma-sys v0.4.11
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.27
+   Compiling cfg-if v1.0.5
+   Compiling libc v0.2.192
+   Compiling autocfg v1.5.2
+   Compiling serde_core v1.0.230
+   Compiling libm v0.2.16
+   Compiling smallvec v1.16.7
+   Compiling memchr v2.8.4
+   Compiling zerocopy v0.8.66
+   Compiling allocator-api2 v0.2.22
+   Compiling pin-project-lite v0.2.19
+   Compiling rand_core v0.10.1
+   Compiling getrandom v0.4.4
+   Compiling bytes v1.12.2
+   Compiling parking_lot_core v0.9.12
+   Compiling equivalent v1.0.3
+   Compiling itoa v1.0.19
+   Compiling zmij v1.0.23
+   Compiling foldhash v0.2.0
+   Compiling futures-core v0.3.34
+   Compiling serde_json v1.0.157
+   Compiling iana-time-zone v0.1.65
+   Compiling futures-io v0.3.34
+   Compiling cfg_aliases v0.2.2
+   Compiling num-traits v0.2.19
+   Compiling version_check v0.9.5
+   Compiling stable_deref_trait v1.2.1
+   Compiling scopeguard v1.2.0
+   Compiling hashbrown v0.17.2
+   Compiling slab v0.4.12
+   Compiling futures-sink v0.3.34
+   Compiling writeable v0.6.4
+   Compiling syn v3.0.10
+   Compiling syn v2.0.119
+   Compiling utf_types v1.0.0
+   Compiling litemap v0.8.3
+   Compiling icu_normalizer_data v2.4.0
+   Compiling semver v1.0.28
+   Compiling icu_properties_data v2.4.0
+   Compiling thiserror v2.0.21
+   Compiling crossbeam-utils v0.8.23
+   Compiling futures-task v0.3.34
+   Compiling either v1.19.0
+   Compiling find-msvc-tools v0.1.18
+   Compiling futures-channel v0.3.34
+   Compiling shlex v2.0.1
+   Compiling bitflags v2.13.2
+   Compiling utf8_iter v1.1.0
+   Compiling ahash v0.8.17
+   Compiling rustc_version v0.4.1
+   Compiling cpufeatures v0.3.2
+   Compiling once_cell v1.21.4
+   Compiling chrono v0.4.46
+   Compiling synstructure v0.14.0
+   Compiling num-integer v0.1.47
+   Compiling zerocopy-derive v0.8.66
+   Compiling zerovec-derive v0.11.7
+   Compiling displaydoc v0.2.7
+   Compiling futures-macro v0.3.34
+   Compiling tokio-macros v2.7.2
+   Compiling thiserror-impl v2.0.21
+   Compiling flatbuffers v25.12.19
+   Compiling jobserver v0.1.36
+   Compiling nix v0.32.0
+   Compiling percent-encoding v2.3.2
+   Compiling tracing-attributes v0.1.32
+   Compiling itertools v0.15.0
+   Compiling arrow-schema v60.2.0
+   Compiling cc v1.15.0
+   Compiling num-bigint v0.5.1
+   Compiling form_urlencoded v1.2.3
+   Compiling parking_lot_core v0.10.0
+   Compiling zerofrom-derive v0.1.8
+   Compiling yoke-derive v0.8.4
+   Compiling tokio v1.54.2
+   Compiling lock_api v0.5.0
+   Compiling tracing-core v0.1.37
+   Compiling same-file v1.0.6
+   Compiling futures-util v0.3.34
+   Compiling simdutf8 v0.1.5
+   Compiling walkdir v2.5.1
+   Compiling chacha20 v0.10.2
+   Compiling tracing v0.1.45
+   Compiling parking_lot v0.13.0
+   Compiling async-trait v0.1.92
+   Compiling http v1.6.0
+   Compiling lock_api v0.4.14
+   Compiling zerofrom v0.1.8
+   Compiling aho-corasick v1.1.5
+   Compiling regex-syntax v0.8.12
+   Compiling siphasher v1.0.5
+   Compiling regex-automata v0.4.19
+   Compiling futures-executor v0.3.34
+   Compiling chrono-tz v0.10.4
+   Compiling half v2.7.1
+   Compiling futures v0.3.34
+   Compiling regex v1.13.2
+   Compiling pkg-config v0.3.34
+   Compiling phf_shared v0.12.1
+   Compiling num-complex v0.4.6
+   Compiling lexical-util v1.0.7
+   Compiling rustversion v1.0.23
+   Compiling yoke v0.8.4
+   Compiling phf v0.12.1
+   Compiling zstd-safe v8.4.0
+   Compiling base64 v0.23.1
+   Compiling ryu v1.0.23
+   Compiling anyhow v1.0.105
+   Compiling hashbrown v0.14.5
+   Compiling rand v0.10.5
+   Compiling unicode-width v0.2.3
+   Compiling unicode-segmentation v1.14.0
+   Compiling dashmap v6.2.1
+   Compiling comfy-table v8.0.1
+   Compiling zstd-sys v2.2.0+zstd.1.6.0
+   Compiling atoi v3.1.1
+   Compiling zerovec v0.11.9
+   Compiling zerotrie v0.2.5
+   Compiling indexmap v2.15.0
+   Compiling arrow-buffer v60.2.0
+   Compiling fastrand v2.5.0
+   Compiling arrow-data v60.2.0
+   Compiling parking_lot v0.12.5
+   Compiling prost-derive v0.14.6
+   Compiling jiff-core v1.1.1
+   Compiling uuid v1.29.3
+   Compiling object v0.39.1
+   Compiling rustix v1.1.6
+   Compiling linux-raw-sys v0.12.1
+   Compiling seq-macro v0.3.6
+   Compiling fearless_simd v1.4.0
+   Compiling log v0.4.35
+   Compiling fearless_simd_macros v0.1.0
+   Compiling itertools v0.14.0
+   Compiling prost v0.14.6
+   Compiling csv-core v0.1.13
+   Compiling crc32fast v1.5.6
+   Compiling vortex-utils v0.97.0
+   Compiling lasso v0.7.3
+   Compiling csv v1.4.0
+   Compiling arc-swap v1.9.5
+   Compiling lexical-write-integer v1.0.6
+   Compiling lexical-parse-integer v1.0.6
+   Compiling adler2 v2.0.1
+   Compiling paste v1.0.15
+   Compiling ar_archive_writer v0.5.5
+   Compiling simd-adler32 v0.3.10
+   Compiling stacker v0.1.25
+   Compiling enum-iterator-derive v1.5.0
+   Compiling num_enum_derive v0.7.6
+   Compiling lexical-parse-float v1.0.6
+   Compiling zlib-rs v0.6.10
+   Compiling static_assertions v1.1.0
+   Compiling rustc-hash v2.1.5
+   Compiling alloc-no-stdlib v3.0.0
+   Compiling prost-types v0.14.6
+   Compiling tinystr v0.8.5
+   Compiling potential_utf v0.1.6
+   Compiling jiff v1.1.1
+   Compiling enum-iterator v2.3.0
+   Compiling twox-hash v2.1.5
+   Compiling icu_collections v2.4.0
+   Compiling miniz_oxide v0.9.1
+   Compiling alloc-stdlib v0.3.0
+   Compiling vortex-array-macros v0.97.0
+   Compiling icu_locale_core v2.4.0
+   Compiling lexical-write-float v1.0.6
+   Compiling humansize v2.1.3
+   Compiling snap v1.1.2
+   Compiling num_enum v0.7.6
+   Compiling inventory v0.3.27
+   Compiling arcref v0.2.0
+   Compiling psm v0.1.32
+   Compiling brotli-decompressor v6.4.2
+   Compiling recursive-proc-macro-impl v0.1.1
+   Compiling arrow-array v60.2.0
+   Compiling sqlparser_derive v0.6.0
+   Compiling serde v1.0.230
+   Compiling lz4_flex v0.14.2
+   Compiling serde_derive v1.0.230
+   Compiling brotli v9.1.6
+   Compiling pin-project-internal v1.2.0
+   Compiling foldhash v0.1.5
+   Compiling getrandom v0.3.4
+   Compiling arrow-cmp v60.2.0
+   Compiling arrow-arith v60.2.0
+   Compiling arrow-row v60.2.0
+   Compiling hashbrown v0.15.5
+   Compiling datafusion-doc v56.0.0
+   Compiling flate2 v1.1.11
+   Compiling arrow-select v60.2.0
+   Compiling parking v2.2.1
+   Compiling lexical-core v1.0.6
+   Compiling ppv-lite86 v0.2.21
+   Compiling fixedbitset v0.5.9
+   Compiling tokio-util v0.7.20
+   Compiling pin-project v1.2.0
+   Compiling rand_core v0.9.5
+   Compiling glob v0.3.4
+   Compiling datafusion-macros v56.0.0
+   Compiling recursive v0.1.1
+   Compiling tempfile v3.27.0
+   Compiling sqlparser v0.63.0
+   Compiling event-listener v5.4.2
+   Compiling concurrent-queue v2.5.0
+   Compiling futures-lite v2.7.0
+   Compiling hex v0.4.3
+   Compiling rand_chacha v0.9.0
+   Compiling petgraph v0.8.3
+   Compiling liblzma-sys v0.4.11
+   Compiling event-listener-strategy v0.5.4
+   Compiling async-io v2.7.0
+   Compiling clang-sys v1.9.1
+   Compiling minimal-lexical v0.2.1
+   Compiling async-task v4.8.0
+   Compiling rand v0.9.5
+   Compiling icu_provider v2.4.0
+   Compiling async-channel v2.5.0
+   Compiling polling v3.12.0
+   Compiling libloading v0.8.9
+   Compiling atomic-waker v1.1.2
+   Compiling libbz2-rs-sys v0.2.8
+   Compiling arrow-ord v60.2.0
+   Compiling arrow-string v60.2.0
+   Compiling bindgen v0.72.1
+   Compiling piper v0.2.5
+   Compiling async-lock v3.5.0
+   Compiling datafusion-common-runtime v56.0.0
+   Compiling itertools v0.13.0
+   Compiling bytemuck_derive v1.12.1
+   Compiling errno v0.3.15
+   Compiling compression-core v0.4.34
+   Compiling nom v7.1.3
+   Compiling bzip2 v0.6.1
+   Compiling shlex v1.3.0
+   Compiling arrow-cast v60.2.0
+   Compiling signal-hook-registry v1.4.9
+   Compiling bytemuck v1.25.2
+   Compiling blocking v1.7.0
+   Compiling async-executor v1.14.1
+   Compiling crossbeam-channel v0.5.17
+   Compiling async-stream-impl v0.3.6
+   Compiling sketches-ddsketch v0.4.2
+   Compiling async-fs v2.3.0
+   Compiling async-net v2.0.0
+   Compiling async-stream v0.3.6
+   Compiling crossbeam-epoch v0.9.21
+   Compiling async-signal v0.2.15
+   Compiling byteorder v1.5.1
+   Compiling icu_normalizer v2.4.0
+   Compiling icu_properties v2.4.0
+   Compiling async-process v2.6.0
+   Compiling bit-vec v0.10.2
+   Compiling vortex-metrics v0.97.0
+   Compiling pastey v0.2.3
+   Compiling smol v2.0.2
+   Compiling rand_core v0.6.4
+   Compiling pco v1.1.0
+   Compiling roaring v0.11.5
+   Compiling const_for v0.1.6
+   Compiling rand_xoshiro v0.6.0
+   Compiling portable-atomic v1.15.0
+   Compiling better_io v0.2.0
+   Compiling fastlanes v0.8.3
+   Compiling dtype_dispatch v0.2.1
+   Compiling onpair v0.4.1
+   Compiling fsst-rs v0.7.0
+   Compiling alp v0.0.6
+   Compiling zigzag v0.1.0
+   Compiling heck v0.5.0
+   Compiling parquet-variant v60.2.0
+   Compiling naga v24.0.0
+   Compiling cexpr v0.6.0
+   Compiling termcolor v1.4.1
+   Compiling unicode-width v0.1.14
+   Compiling strum_macros v0.26.4
+   Compiling khronos-egl v6.0.0
+   Compiling tagptr v0.2.0
+   Compiling ash v0.38.0+1.3.281
+   Compiling bit-vec v0.8.0
+   Compiling codespan-reporting v0.11.1
+   Compiling parquet-variant-json v60.2.0
+   Compiling gpu-descriptor-types v0.2.0
+   Compiling bit-set v0.8.0
+   Compiling moka v0.12.16
+   Compiling spirv v0.3.0+sdk-1.3.268.0
+   Compiling gpu-alloc-types v0.3.1
+   Compiling idna_adapter v1.2.2
+   Compiling wgpu-hal v24.0.4
+   Compiling bigdecimal v0.4.11
+   Compiling arrayvec v0.7.9
+   Compiling rustc-hash v1.1.0
+   Compiling unicode-xid v0.2.6
+   Compiling idna v1.1.0
+   Compiling arrow-csv v60.2.0
+   Compiling arrow-json v60.2.0
+   Compiling crossbeam-deque v0.8.8
+   Compiling hexf-parse v0.2.1
+   Compiling termtree v1.0.0
+   Compiling gpu-alloc v0.6.2
+   Compiling gpu-descriptor v0.3.2
+   Compiling strum v0.26.3
+   Compiling tokio-stream v0.1.19
+   Compiling wgpu-types v24.0.0
+   Compiling libmimalloc-sys v0.1.49
+   Compiling num-bigint v0.4.8
+   Compiling url v2.5.9
+   Compiling ordered-float v4.6.0
+   Compiling object_store v0.14.3
+   Compiling wgpu-core v24.0.5
+   Compiling profiling v1.0.18
+   Compiling raw-window-handle v0.6.2
+   Compiling renderdoc-sys v1.1.0
+   Compiling rayon-core v1.13.0
+   Compiling litrs v1.1.0
+   Compiling glow v0.16.0
+   Compiling wgpu v24.0.5
+   Compiling pollster v0.4.0
+   Compiling custom-labels v0.4.6
+   Compiling vortex-error v0.97.0
+   Compiling vortex-buffer v0.97.0
+   Compiling vortex-session v0.97.0
+   Compiling vortex-edition v0.97.0
+   Compiling document-features v0.2.12
+   Compiling rayon v1.12.0
+   Compiling zstd v0.14.5
+   Compiling arrow-ipc v60.2.0
+   Compiling vortex-mask v0.97.0
+   Compiling vortex-compute v0.97.0
+   Compiling vortex-array v0.97.0
+   Compiling arrow v60.2.0
+   Compiling parquet v60.2.0
+   Compiling liblzma v0.4.9
+   Compiling parquet-variant-compute v60.2.0
+   Compiling compression-codecs v0.4.49
+   Compiling mimalloc v0.1.52
+   Compiling async-compression v0.4.54
+   Compiling datafusion-common v56.0.0
+   Compiling datafusion-expr-common v56.0.0
+   Compiling vortex-aggregates v0.97.0
+   Compiling vortex-io v0.97.0
+   Compiling vortex-zstd v0.97.0
+   Compiling vortex-pco v0.97.0
+   Compiling vortex-zigzag v0.97.0
+   Compiling vortex-bytebool v0.97.0
+   Compiling vortex-ipc v0.97.0
+   Compiling datafusion-physical-expr-common v56.0.0
+   Compiling vortex-expr v0.97.0
+   Compiling vortex-elias-fano v0.97.0
+   Compiling vortex-compressor v0.97.0
+   Compiling vortex-functions v0.97.0
+   Compiling vortex-temporal v0.97.0
+   Compiling vortex-enum v0.97.0
+   Compiling datafusion-functions-aggregate-common v56.0.0
+   Compiling datafusion-functions-window-common v56.0.0
+   Compiling datafusion-expr v56.0.0
+   Compiling vortex-scan v0.97.0
+   Compiling vortex-fastlanes v0.97.0
+   Compiling vortex-datetime-parts v0.97.0
+   Compiling vortex-fsst v0.97.0
+   Compiling vortex-onpair v0.97.0
+   Compiling vortex-sequence v0.97.0
+   Compiling vortex-sparse v0.97.0
+   Compiling vortex-decimal-byte-parts v0.97.0
+   Compiling vortex-arrow v0.97.0
+   Compiling vortex-alp v0.97.0
+   Compiling vortex-btrblocks v0.97.0
+   Compiling datafusion-physical-expr v56.0.0
+   Compiling datafusion-execution v56.0.0
+   Compiling vortex-json v0.97.0
+   Compiling vortex-layout v0.97.0
+   Compiling vortex-uuid v0.97.0
+   Compiling vortex-parquet-variant v0.97.0
+   Compiling datafusion-functions v56.0.0
+   Compiling vortex-file v0.97.0
+   Compiling datafusion-functions-aggregate v56.0.0
+   Compiling datafusion-functions-window v56.0.0
+   Compiling datafusion-optimizer v56.0.0
+   Compiling datafusion-physical-plan v56.0.0
+   Compiling datafusion-physical-expr-adapter v56.0.0
+   Compiling vortex v0.97.0
+   Compiling datafusion-functions-nested v56.0.0
+   Compiling datafusion-sql v56.0.0
+   Compiling datafusion-session v56.0.0
+   Compiling datafusion-datasource v56.0.0
+   Compiling datafusion-catalog v56.0.0
+   Compiling datafusion-pruning v56.0.0
+   Compiling datafusion-datasource-arrow v56.0.0
+   Compiling datafusion-datasource-csv v56.0.0
+   Compiling datafusion-datasource-json v56.0.0
+   Compiling datafusion-physical-optimizer v56.0.0
+   Compiling datafusion-datasource-parquet v56.0.0
+   Compiling datafusion-functions-table v56.0.0
+   Compiling datafusion-catalog-listing v56.0.0
+   Compiling vortex-datafusion v0.97.0
+   Compiling datafusion v56.0.0
+   Compiling speedydb v2.0.0-dev (/src)
+warning: unused import: `datafusion::execution::runtime_env::RuntimeEnv`
+  --> src/gtable/mod.rs:41:5
+   |
+41 | use datafusion::execution::runtime_env::RuntimeEnv;
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused import: `File`
+ --> src/storage/manifest.rs:5:21
+  |
+5 | use std::fs::{self, File};
+  |                     ^^^^
+
+warning: unused import: `std::io::Write`
+ --> src/storage/manifest.rs:6:5
+  |
+6 | use std::io::Write;
+  |     ^^^^^^^^^^^^^^
+
+warning: variable does not need to be mutable
+   --> src/gtable/matview.rs:458:9
+    |
+458 |     let mut flush = |bs: &mut Vec<RecordBatch>| -> Result<(), String> {
+    |         ----^^^^^
+    |         |
+    |         help: remove this `mut`
+    |
+    = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: use of deprecated method `datafusion::physical_plan::ExecutionPlan::with_new_children`: Use `ExecutionPlan::replace_children` with `ReplaceChildrenOptions`
+  --> src/sql/spread.rs:93:7
+   |
+93 |     p.with_new_children(vec![child])
+   |       ^^^^^^^^^^^^^^^^^
+   |
+   = note: `#[warn(deprecated)]` on by default
+
+warning: use of deprecated method `datafusion::physical_plan::ExecutionPlan::with_new_children`: Use `ExecutionPlan::replace_children` with `ReplaceChildrenOptions`
+   --> src/sql/spread.rs:113:20
+    |
+113 |     if changed { p.with_new_children(new_kids) } else { Ok(p) }
+    |                    ^^^^^^^^^^^^^^^^^
+
+warning: variable does not need to be mutable
+    --> src/gtable/index.rs:3319:5
+     |
+3319 |     mut tot: usize,
+     |     ----^^^
+     |     |
+     |     help: remove this `mut`
+
+warning: variable does not need to be mutable
+   --> src/gtable/skip.rs:145:9
+    |
+145 |     let mut flush = |run: &mut Vec<u8>, out: &mut Vec<u64>| {
+    |         ----^^^^^
+    |         |
+    |         help: remove this `mut`
+
+warning: variable does not need to be mutable
+   --> src/gtable/sql.rs:213:13
+    |
+213 |         let mut keys_of = |j: usize, lits: &[&ScalarValue], p: &mut Pruning| {
+    |             ----^^^^^^^
+    |             |
+    |             help: remove this `mut`
+
+warning: variable does not need to be mutable
+    --> src/gtable/mod.rs:1471:21
+     |
+1471 |                 let mut p = self.pending.lock().unwrap();
+     |                     ----^
+     |                     |
+     |                     help: remove this `mut`
+
+warning: function `rechunk` is never used
+   --> src/gtable/mod.rs:738:4
+    |
+738 | fn rechunk(cols: IndexCols, nv: usize, ng: usize) -> Vec<Arc<IndexCols>> {
+    |    ^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: method `sort_fresh` is never used
+    --> src/gtable/mod.rs:2291:12
+     |
+1032 | impl GTable {
+     | ----------- method in this implementation
+...
+2291 |     pub fn sort_fresh(&self) -> Result<usize, String> {
+     |            ^^^^^^^^^^
+
+warning: function `merge_sorted` is never used
+    --> src/gtable/index.rs:1614:8
+     |
+1614 | pub fn merge_sorted(inputs: &[&DashPart], rank: &[u32], by_group: bool, out: &mut DashWriter) -> Result<(), String> {
+     |        ^^^^^^^^^^^^
+
+warning: methods `disable_time_projection` and `codec_summary` are never used
+    --> src/gtable/index.rs:2092:12
+     |
+1963 | impl DashPart {
+     | ------------- methods in this implementation
+...
+2092 |     pub fn disable_time_projection(&self) {
+     |            ^^^^^^^^^^^^^^^^^^^^^^^
+...
+2574 |     pub fn codec_summary(&self) -> String {
+     |            ^^^^^^^^^^^^^
+
+warning: method `rows` is never used
+    --> src/gtable/index.rs:2794:12
+     |
+2779 | impl<'a> View<'a> {
+     | ----------------- method in this implementation
+...
+2794 |     pub fn rows(&self) -> u64 {
+     |            ^^^^
+
+warning: fields `part` and `row` are never read
+    --> src/gtable/index.rs:3567:9
+     |
+3566 | pub struct Hit {
+     |            --- fields in this struct
+3567 |     pub part: usize,
+     |         ^^^^
+3568 |     pub row: u64,
+     |         ^^^
+     |
+     = note: `Hit` has derived impls for the traits `Debug` and `Clone`, but these are intentionally ignored during dead code analysis
+
+warning: type alias `SharedDash` is never used
+    --> src/gtable/index.rs:3891:10
+     |
+3891 | pub type SharedDash = Arc<DashPart>;
+     |          ^^^^^^^^^^
+
+warning: function `rewrite_plan` is never used
+    --> src/gtable/sql.rs:1307:8
+     |
+1307 | pub fn rewrite_plan(plan: LogicalPlan) -> DFResult<(LogicalPlan, usize)> {
+     |        ^^^^^^^^^^^^
+
+warning: function `import` is never used
+   --> src/sql/files.rs:243:14
+    |
+243 | pub async fn import(input: &Path, out_dir: &Path, select: Option<&str>, part_mb: usize) -> Result<ImportReport, String> {
+    |              ^^^^^^
+
+warning: field `ordered` is never read
+  --> src/sql/sample_by.rs:54:9
+   |
+38 | pub struct Sample {
+   |            ------ field in this struct
+...
+54 |     pub ordered: bool,
+   |         ^^^^^^^
+   |
+   = note: `Sample` has a derived impl for the trait `Debug`, but this is intentionally ignored during dead code analysis
+
+warning: function `sorted_dirs` is never used
+  --> src/sql/spread.rs:39:8
+   |
+39 | pub fn sorted_dirs() -> Vec<(String, String)> {
+   |        ^^^^^^^^^^^
+
+warning: calls to `std::mem::drop` with a value that implements `Copy` does nothing
+    --> src/gtable/mod.rs:1481:17
+     |
+1481 |                 drop(p.len());
+     |                 ^^^^^-------^
+     |                      |
+     |                      argument has type `usize`
+     |
+     = note: `#[warn(dropping_copy_types)]` on by default
+help: use `let _ = ...` to ignore the expression or result
+     |
+1481 -                 drop(p.len());
+1481 +                 let _ = p.len();
+     |
+
+warning: `speedydb` (bin "speedydb") generated 22 warnings (run `cargo fix --bin "speedydb" -p speedydb` to apply 8 suggestions)
+    Finished `release` profile [optimized] target(s) in 30m 37s
+
+
+===== restart after reboot 2026-12-26 00:52:13 =====
+
+== 1/6 test image (00:52:13)
+
+== 2/6 V2 build (00:52:13)
+   Compiling vortex-uuid v0.97.0
+   Compiling vortex v0.97.0
+   Compiling vortex-datafusion v0.97.0
+   Compiling speedydb v2.0.0-dev (/src)
+warning: unused import: `datafusion::execution::runtime_env::RuntimeEnv`
+  --> src/gtable/mod.rs:41:5
+   |
+41 | use datafusion::execution::runtime_env::RuntimeEnv;
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused import: `File`
+ --> src/storage/manifest.rs:5:21
+  |
+5 | use std::fs::{self, File};
+  |                     ^^^^
+
+warning: unused import: `std::io::Write`
+ --> src/storage/manifest.rs:6:5
+  |
+6 | use std::io::Write;
+  |     ^^^^^^^^^^^^^^
+
+warning: variable does not need to be mutable
+   --> src/gtable/matview.rs:458:9
+    |
+458 |     let mut flush = |bs: &mut Vec<RecordBatch>| -> Result<(), String> {
+    |         ----^^^^^
+    |         |
+    |         help: remove this `mut`
+    |
+    = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: use of deprecated method `datafusion::physical_plan::ExecutionPlan::with_new_children`: Use `ExecutionPlan::replace_children` with `ReplaceChildrenOptions`
+  --> src/sql/spread.rs:93:7
+   |
+93 |     p.with_new_children(vec![child])
+   |       ^^^^^^^^^^^^^^^^^
+   |
+   = note: `#[warn(deprecated)]` on by default
+
+warning: use of deprecated method `datafusion::physical_plan::ExecutionPlan::with_new_children`: Use `ExecutionPlan::replace_children` with `ReplaceChildrenOptions`
+   --> src/sql/spread.rs:113:20
+    |
+113 |     if changed { p.with_new_children(new_kids) } else { Ok(p) }
+    |                    ^^^^^^^^^^^^^^^^^
+
+warning: variable does not need to be mutable
+    --> src/gtable/index.rs:3319:5
+     |
+3319 |     mut tot: usize,
+     |     ----^^^
+     |     |
+     |     help: remove this `mut`
+
+warning: variable does not need to be mutable
+   --> src/gtable/skip.rs:145:9
+    |
+145 |     let mut flush = |run: &mut Vec<u8>, out: &mut Vec<u64>| {
+    |         ----^^^^^
+    |         |
+    |         help: remove this `mut`
+
+warning: variable does not need to be mutable
+   --> src/gtable/sql.rs:213:13
+    |
+213 |         let mut keys_of = |j: usize, lits: &[&ScalarValue], p: &mut Pruning| {
+    |             ----^^^^^^^
+    |             |
+    |             help: remove this `mut`
+
+warning: variable does not need to be mutable
+    --> src/gtable/mod.rs:1471:21
+     |
+1471 |                 let mut p = self.pending.lock().unwrap();
+     |                     ----^
+     |                     |
+     |                     help: remove this `mut`
+
+warning: function `rechunk` is never used
+   --> src/gtable/mod.rs:738:4
+    |
+738 | fn rechunk(cols: IndexCols, nv: usize, ng: usize) -> Vec<Arc<IndexCols>> {
+    |    ^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: method `sort_fresh` is never used
+    --> src/gtable/mod.rs:2291:12
+     |
+1032 | impl GTable {
+     | ----------- method in this implementation
+...
+2291 |     pub fn sort_fresh(&self) -> Result<usize, String> {
+     |            ^^^^^^^^^^
+
+warning: function `merge_sorted` is never used
+    --> src/gtable/index.rs:1614:8
+     |
+1614 | pub fn merge_sorted(inputs: &[&DashPart], rank: &[u32], by_group: bool, out: &mut DashWriter) -> Result<(), String> {
+     |        ^^^^^^^^^^^^
+
+warning: methods `disable_time_projection` and `codec_summary` are never used
+    --> src/gtable/index.rs:2092:12
+     |
+1963 | impl DashPart {
+     | ------------- methods in this implementation
+...
+2092 |     pub fn disable_time_projection(&self) {
+     |            ^^^^^^^^^^^^^^^^^^^^^^^
+...
+2574 |     pub fn codec_summary(&self) -> String {
+     |            ^^^^^^^^^^^^^
+
+warning: method `rows` is never used
+    --> src/gtable/index.rs:2794:12
+     |
+2779 | impl<'a> View<'a> {
+     | ----------------- method in this implementation
+...
+2794 |     pub fn rows(&self) -> u64 {
+     |            ^^^^
+
+warning: fields `part` and `row` are never read
+    --> src/gtable/index.rs:3567:9
+     |
+3566 | pub struct Hit {
+     |            --- fields in this struct
+3567 |     pub part: usize,
+     |         ^^^^
+3568 |     pub row: u64,
+     |         ^^^
+     |
+     = note: `Hit` has derived impls for the traits `Debug` and `Clone`, but these are intentionally ignored during dead code analysis
+
+warning: type alias `SharedDash` is never used
+    --> src/gtable/index.rs:3891:10
+     |
+3891 | pub type SharedDash = Arc<DashPart>;
+     |          ^^^^^^^^^^
+
+warning: function `rewrite_plan` is never used
+    --> src/gtable/sql.rs:1307:8
+     |
+1307 | pub fn rewrite_plan(plan: LogicalPlan) -> DFResult<(LogicalPlan, usize)> {
+     |        ^^^^^^^^^^^^
+
+warning: function `import` is never used
+   --> src/sql/files.rs:243:14
+    |
+243 | pub async fn import(input: &Path, out_dir: &Path, select: Option<&str>, part_mb: usize) -> Result<ImportReport, String> {
+    |              ^^^^^^
+
+warning: field `ordered` is never read
+  --> src/sql/sample_by.rs:54:9
+   |
+38 | pub struct Sample {
+   |            ------ field in this struct
+...
+54 |     pub ordered: bool,
+   |         ^^^^^^^
+   |
+   = note: `Sample` has a derived impl for the trait `Debug`, but this is intentionally ignored during dead code analysis
+
+warning: function `sorted_dirs` is never used
+  --> src/sql/spread.rs:39:8
+   |
+39 | pub fn sorted_dirs() -> Vec<(String, String)> {
+   |        ^^^^^^^^^^^
+
+warning: calls to `std::mem::drop` with a value that implements `Copy` does nothing
+    --> src/gtable/mod.rs:1481:17
+     |
+1481 |                 drop(p.len());
+     |                 ^^^^^-------^
+     |                      |
+     |                      argument has type `usize`
+     |
+     = note: `#[warn(dropping_copy_types)]` on by default
+help: use `let _ = ...` to ignore the expression or result
+     |
+1481 -                 drop(p.len());
+1481 +                 let _ = p.len();
+     |
+
+warning: `speedydb` (bin "speedydb") generated 22 warnings (run `cargo fix --bin "speedydb" -p speedydb` to apply 8 suggestions)
+    Finished `release` profile [optimized] target(s) in 5m 32s
+
+== 3/6 V1 build (tag v1.0.0), to compare with (00:57:56)
+   Compiling proc-macro2 v1.0.107
+   Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
+   Compiling cfg-if v1.0.5
+   Compiling libc v0.2.192
+   Compiling autocfg v1.5.2
+   Compiling serde_core v1.0.230
+   Compiling libm v0.2.16
+   Compiling smallvec v1.16.7
+   Compiling memchr v2.8.4
+   Compiling zerocopy v0.8.66
+   Compiling allocator-api2 v0.2.22
+   Compiling pin-project-lite v0.2.19
+   Compiling getrandom v0.4.4
+   Compiling rand_core v0.10.1
+   Compiling parking_lot_core v0.9.12
+   Compiling bytes v1.12.2
+   Compiling itoa v1.0.19
+   Compiling equivalent v1.0.3
+   Compiling futures-core v0.3.34
+   Compiling zmij v1.0.23
+   Compiling foldhash v0.2.0
+   Compiling serde_json v1.0.157
+   Compiling iana-time-zone v0.1.65
+   Compiling version_check v0.9.5
+   Compiling cfg_aliases v0.2.2
+   Compiling futures-io v0.3.34
+   Compiling stable_deref_trait v1.2.1
+   Compiling scopeguard v1.2.0
+   Compiling slab v0.4.12
+   Compiling num-traits v0.2.19
+   Compiling futures-sink v0.3.34
+   Compiling writeable v0.6.4
+   Compiling utf_types v1.0.0
+   Compiling litemap v0.8.3
+   Compiling icu_normalizer_data v2.4.0
+   Compiling ahash v0.8.17
+   Compiling icu_properties_data v2.4.0
+   Compiling thiserror v2.0.21
+   Compiling hashbrown v0.17.2
+   Compiling crossbeam-utils v0.8.23
+   Compiling semver v1.0.28
+   Compiling utf8_iter v1.1.0
+   Compiling futures-channel v0.3.34
+   Compiling futures-task v0.3.34
+   Compiling cpufeatures v0.3.2
+   Compiling find-msvc-tools v0.1.18
+   Compiling shlex v2.0.1
+   Compiling either v1.19.0
+   Compiling nix v0.32.0
+   Compiling percent-encoding v2.3.2
+   Compiling lock_api v0.5.0
+   Compiling itertools v0.15.0
+   Compiling tracing-core v0.1.37
+   Compiling same-file v1.0.6
+   Compiling syn v3.0.10
+   Compiling syn v2.0.119
+   Compiling rustc_version v0.4.1
+   Compiling form_urlencoded v1.2.3
+   Compiling simdutf8 v0.1.5
+   Compiling walkdir v2.5.1
+   Compiling flatbuffers v25.12.19
+   Compiling chacha20 v0.10.2
+   Compiling http v1.6.0
+   Compiling lock_api v0.4.14
+   Compiling aho-corasick v1.1.5
+   Compiling siphasher v1.0.5
+   Compiling regex-syntax v0.8.12
+   Compiling bitflags v2.13.2
+   Compiling chrono-tz v0.10.4
+   Compiling phf_shared v0.12.1
+   Compiling pkg-config v0.3.34
+   Compiling phf v0.12.1
+   Compiling jobserver v0.1.36
+   Compiling lexical-util v1.0.7
+   Compiling zstd-safe v8.4.0
+   Compiling chrono v0.4.46
+   Compiling num-integer v0.1.47
+   Compiling num-complex v0.4.6
+   Compiling rustversion v1.0.23
+   Compiling cc v1.15.0
+   Compiling anyhow v1.0.105
+   Compiling num-bigint v0.5.1
+   Compiling base64 v0.23.1
+   Compiling lexical-parse-integer v1.0.6
+   Compiling lexical-write-integer v1.0.6
+   Compiling ryu v1.0.23
+   Compiling arrow-schema v60.2.0
+   Compiling parking_lot_core v0.10.0
+   Compiling rand v0.10.5
+   Compiling once_cell v1.21.4
+   Compiling lexical-write-float v1.0.6
+   Compiling lexical-parse-float v1.0.6
+   Compiling parking_lot v0.13.0
+   Compiling unicode-segmentation v1.14.0
+   Compiling unicode-width v0.2.3
+   Compiling atoi v3.1.1
+   Compiling lexical-core v1.0.6
+   Compiling comfy-table v8.0.1
+   Compiling indexmap v2.15.0
+   Compiling fastrand v2.5.0
+   Compiling parking_lot v0.12.5
+   Compiling jiff-core v1.1.1
+   Compiling twox-hash v2.1.5
+   Compiling regex-automata v0.4.19
+   Compiling uuid v1.29.3
+   Compiling zstd-sys v2.2.0+zstd.1.6.0
+   Compiling object v0.39.1
+   Compiling rustix v1.1.6
+   Compiling linux-raw-sys v0.12.1
+   Compiling seq-macro v0.3.6
+   Compiling fearless_simd v1.4.0
+   Compiling log v0.4.35
+   Compiling lz4_flex v0.14.2
+   Compiling jiff v1.1.1
+   Compiling itertools v0.14.0
+   Compiling csv-core v0.1.13
+   Compiling crc32fast v1.5.6
+   Compiling synstructure v0.14.0
+   Compiling csv v1.4.0
+   Compiling arc-swap v1.9.5
+   Compiling paste v1.0.15
+   Compiling adler2 v2.0.1
+   Compiling simd-adler32 v0.3.10
+   Compiling zerocopy-derive v0.8.66
+   Compiling prost-derive v0.14.6
+   Compiling miniz_oxide v0.9.1
+   Compiling num_enum_derive v0.7.6
+   Compiling enum-iterator-derive v1.5.0
+   Compiling stacker v0.1.25
+   Compiling zlib-rs v0.6.10
+   Compiling zerofrom-derive v0.1.8
+   Compiling yoke-derive v0.8.4
+   Compiling zerovec-derive v0.11.7
+   Compiling displaydoc v0.2.7
+   Compiling futures-macro v0.3.34
+   Compiling tokio-macros v2.7.2
+   Compiling thiserror-impl v2.0.21
+   Compiling tracing-attributes v0.1.32
+   Compiling zerofrom v0.1.8
+   Compiling async-trait v0.1.92
+   Compiling tokio v1.54.2
+   Compiling futures-util v0.3.34
+   Compiling regex v1.13.2
+   Compiling yoke v0.8.4
+   Compiling zerovec v0.11.9
+   Compiling zerotrie v0.2.5
+   Compiling prost v0.14.6
+   Compiling tracing v0.1.45
+   Compiling ar_archive_writer v0.5.5
+   Compiling fearless_simd_macros v0.1.0
+   Compiling static_assertions v1.1.0
+   Compiling rustc-hash v2.1.5
+   Compiling alloc-no-stdlib v3.0.0
+   Compiling prost-types v0.14.6
+   Compiling flate2 v1.1.11
+   Compiling alloc-stdlib v0.3.0
+   Compiling num_enum v0.7.6
+   Compiling tinystr v0.8.5
+   Compiling potential_utf v0.1.6
+   Compiling enum-iterator v2.3.0
+   Compiling icu_collections v2.4.0
+   Compiling icu_locale_core v2.4.0
+   Compiling vortex-array-macros v0.97.0
+   Compiling psm v0.1.32
+   Compiling humansize v2.1.3
+   Compiling inventory v0.3.27
+   Compiling snap v1.1.2
+   Compiling arcref v0.2.0
+   Compiling brotli-decompressor v6.4.2
+   Compiling recursive-proc-macro-impl v0.1.1
+   Compiling icu_provider v2.4.0
+   Compiling sqlparser_derive v0.6.0
+   Compiling serde v1.0.230
+   Compiling serde_derive v1.0.230
+   Compiling pin-project-internal v1.2.0
+   Compiling foldhash v0.1.5
+   Compiling getrandom v0.3.4
+   Compiling hashbrown v0.15.5
+   Compiling icu_normalizer v2.4.0
+   Compiling icu_properties v2.4.0
+   Compiling parking v2.2.1
+   Compiling datafusion-doc v56.0.0
+   Compiling futures-executor v0.3.34
+   Compiling pin-project v1.2.0
+   Compiling fixedbitset v0.5.9
+   Compiling glob v0.3.4
+   Compiling futures v0.3.34
+   Compiling datafusion-macros v56.0.0
+   Compiling rand_core v0.9.5
+   Compiling tempfile v3.27.0
+   Compiling event-listener v5.4.2
+   Compiling concurrent-queue v2.5.0
+   Compiling brotli v9.1.6
+   Compiling futures-lite v2.7.0
+   Compiling event-listener-strategy v0.5.4
+   Compiling hex v0.4.3
+   Compiling liblzma-sys v0.4.11
+   Compiling petgraph v0.8.3
+   Compiling async-io v2.7.0
+   Compiling clang-sys v1.9.1
+   Compiling idna_adapter v1.2.2
+   Compiling half v2.7.1
+   Compiling ppv-lite86 v0.2.21
+   Compiling tokio-util v0.7.20
+   Compiling idna v1.1.0
+   Compiling minimal-lexical v0.2.1
+   Compiling async-task v4.8.0
+   Compiling hashbrown v0.14.5
+   Compiling rand_chacha v0.9.0
+   Compiling libloading v0.8.9
+   Compiling url v2.5.9
+   Compiling nom v7.1.3
+   Compiling arrow-buffer v60.2.0
+   Compiling recursive v0.1.1
+   Compiling rand v0.9.5
+   Compiling sqlparser v0.63.0
+   Compiling async-channel v2.5.0
+   Compiling polling v3.12.0
+   Compiling atomic-waker v1.1.2
+   Compiling libbz2-rs-sys v0.2.8
+   Compiling bindgen v0.72.1
+   Compiling piper v0.2.5
+   Compiling object_store v0.14.3
+   Compiling dashmap v6.2.1
+   Compiling datafusion-common-runtime v56.0.0
+   Compiling bzip2 v0.6.1
+   Compiling async-lock v3.5.0
+   Compiling vortex-utils v0.97.0
+   Compiling lasso v0.7.3
+   Compiling arrow-data v60.2.0
+   Compiling bytemuck_derive v1.12.1
+   Compiling cexpr v0.6.0
+   Compiling errno v0.3.15
+   Compiling itertools v0.13.0
+   Compiling compression-core v0.4.34
+   Compiling shlex v1.3.0
+   Compiling signal-hook-registry v1.4.9
+   Compiling blocking v1.7.0
+   Compiling async-executor v1.14.1
+   Compiling async-signal v0.2.15
+   Compiling bytemuck v1.25.2
+   Compiling async-net v2.0.0
+   Compiling async-fs v2.3.0
+   Compiling arrow-array v60.2.0
+   Compiling async-process v2.6.0
+   Compiling async-stream-impl v0.3.6
+   Compiling crossbeam-channel v0.5.17
+   Compiling sketches-ddsketch v0.4.2
+   Compiling byteorder v1.5.1
+   Compiling crossbeam-epoch v0.9.21
+   Compiling async-stream v0.3.6
+   Compiling vortex-metrics v0.97.0
+   Compiling smol v2.0.2
+   Compiling roaring v0.11.5
+   Compiling bit-vec v0.10.2
+   Compiling vortex-error v0.97.0
+   Compiling rand_core v0.6.4
+   Compiling vortex-buffer v0.97.0
+   Compiling vortex-session v0.97.0
+   Compiling pco v1.1.0
+   Compiling const_for v0.1.6
+   Compiling pastey v0.2.3
+   Compiling rand_xoshiro v0.6.0
+   Compiling portable-atomic v1.15.0
+   Compiling vortex-edition v0.97.0
+   Compiling better_io v0.2.0
+   Compiling fastlanes v0.8.3
+   Compiling dtype_dispatch v0.2.1
+   Compiling onpair v0.4.1
+   Compiling fsst-rs v0.7.0
+   Compiling alp v0.0.6
+   Compiling zigzag v0.1.0
+   Compiling heck v0.5.0
+   Compiling strum_macros v0.26.4
+   Compiling parquet-variant v60.2.0
+   Compiling vortex-compute v0.97.0
+   Compiling vortex-mask v0.97.0
+   Compiling naga v24.0.0
+   Compiling termcolor v1.4.1
+   Compiling unicode-width v0.1.14
+   Compiling vortex-array v0.97.0
+   Compiling khronos-egl v6.0.0
+   Compiling ash v0.38.0+1.3.281
+   Compiling tagptr v0.2.0
+   Compiling bit-vec v0.8.0
+   Compiling arrow-cmp v60.2.0
+   Compiling arrow-arith v60.2.0
+   Compiling arrow-row v60.2.0
+   Compiling bit-set v0.8.0
+   Compiling moka v0.12.16
+   Compiling strum v0.26.3
+   Compiling codespan-reporting v0.11.1
+   Compiling arrow-select v60.2.0
+   Compiling parquet-variant-json v60.2.0
+   Compiling gpu-alloc-types v0.3.1
+   Compiling gpu-descriptor-types v0.2.0
+   Compiling spirv v0.3.0+sdk-1.3.268.0
+   Compiling bigdecimal v0.4.11
+   Compiling wgpu-hal v24.0.4
+   Compiling unicode-xid v0.2.6
+   Compiling hexf-parse v0.2.1
+   Compiling custom-labels v0.4.6
+   Compiling termtree v1.0.0
+   Compiling crossbeam-deque v0.8.8
+   Compiling arrayvec v0.7.9
+   Compiling rustc-hash v1.1.0
+   Compiling gpu-descriptor v0.3.2
+   Compiling gpu-alloc v0.6.2
+   Compiling tokio-stream v0.1.19
+   Compiling wgpu-types v24.0.0
+   Compiling libmimalloc-sys v0.1.49
+   Compiling num-bigint v0.4.8
+   Compiling ordered-float v4.6.0
+   Compiling wgpu-core v24.0.5
+   Compiling rayon-core v1.13.0
+   Compiling litrs v1.1.0
+   Compiling glow v0.16.0
+   Compiling arrow-ord v60.2.0
+   Compiling arrow-string v60.2.0
+   Compiling profiling v1.0.18
+   Compiling raw-window-handle v0.6.2
+   Compiling renderdoc-sys v1.1.0
+   Compiling document-features v0.2.12
+   Compiling wgpu v24.0.5
+   Compiling pollster v0.4.0
+   Compiling arrow-cast v60.2.0
+   Compiling rayon v1.12.0
+   Compiling liblzma v0.4.9
+   Compiling arrow-json v60.2.0
+   Compiling arrow-csv v60.2.0
+   Compiling zstd v0.14.5
+   Compiling mimalloc v0.1.52
+   Compiling arrow-ipc v60.2.0
+   Compiling compression-codecs v0.4.49
+   Compiling async-compression v0.4.54
+   Compiling arrow v60.2.0
+   Compiling parquet v60.2.0
+   Compiling parquet-variant-compute v60.2.0
+   Compiling datafusion-common v56.0.0
+   Compiling vortex-aggregates v0.97.0
+   Compiling vortex-io v0.97.0
+   Compiling vortex-zstd v0.97.0
+   Compiling vortex-pco v0.97.0
+   Compiling vortex-zigzag v0.97.0
+   Compiling vortex-bytebool v0.97.0
+   Compiling vortex-ipc v0.97.0
+   Compiling vortex-expr v0.97.0
+   Compiling vortex-elias-fano v0.97.0
+   Compiling vortex-compressor v0.97.0
+   Compiling vortex-functions v0.97.0
+   Compiling vortex-temporal v0.97.0
+   Compiling vortex-enum v0.97.0
+   Compiling vortex-scan v0.97.0
+   Compiling vortex-fastlanes v0.97.0
+   Compiling vortex-fsst v0.97.0
+   Compiling vortex-onpair v0.97.0
+   Compiling vortex-sequence v0.97.0
+   Compiling vortex-sparse v0.97.0
+   Compiling vortex-decimal-byte-parts v0.97.0
+   Compiling datafusion-expr-common v56.0.0
+   Compiling vortex-datetime-parts v0.97.0
+   Compiling datafusion-physical-expr-common v56.0.0
+   Compiling vortex-arrow v0.97.0
+   Compiling datafusion-functions-aggregate-common v56.0.0
+   Compiling datafusion-functions-window-common v56.0.0
+   Compiling vortex-alp v0.97.0
+   Compiling vortex-json v0.97.0
+   Compiling vortex-uuid v0.97.0
+   Compiling vortex-parquet-variant v0.97.0
+   Compiling datafusion-expr v56.0.0
+   Compiling vortex-btrblocks v0.97.0
+   Compiling vortex-layout v0.97.0
+   Compiling datafusion-physical-expr v56.0.0
+   Compiling datafusion-execution v56.0.0
+   Compiling datafusion-functions v56.0.0
+   Compiling vortex-file v0.97.0
+   Compiling vortex v0.97.0
+   Compiling datafusion-functions-aggregate v56.0.0
+   Compiling datafusion-functions-window v56.0.0
+   Compiling datafusion-optimizer v56.0.0
+   Compiling datafusion-physical-plan v56.0.0
+   Compiling datafusion-physical-expr-adapter v56.0.0
+   Compiling datafusion-functions-nested v56.0.0
+   Compiling datafusion-sql v56.0.0
+   Compiling datafusion-session v56.0.0
+   Compiling datafusion-datasource v56.0.0
+   Compiling datafusion-pruning v56.0.0
+   Compiling datafusion-catalog v56.0.0
+   Compiling datafusion-datasource-arrow v56.0.0
+   Compiling datafusion-datasource-csv v56.0.0
+   Compiling datafusion-datasource-json v56.0.0
+   Compiling datafusion-physical-optimizer v56.0.0
+   Compiling datafusion-functions-table v56.0.0
+   Compiling datafusion-catalog-listing v56.0.0
+   Compiling datafusion-datasource-parquet v56.0.0
+   Compiling vortex-datafusion v0.97.0
+   Compiling datafusion v56.0.0
+   Compiling speedydb v1.0.0 (/tmp/v1)
+warning: unused import: `datafusion::execution::runtime_env::RuntimeEnv`
+  --> src/gtable/mod.rs:41:5
+   |
+41 | use datafusion::execution::runtime_env::RuntimeEnv;
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused import: `File`
+ --> src/storage/manifest.rs:5:21
+  |
+5 | use std::fs::{self, File};
+  |                     ^^^^
+
+warning: unused import: `std::io::Write`
+ --> src/storage/manifest.rs:6:5
+  |
+6 | use std::io::Write;
+  |     ^^^^^^^^^^^^^^
+
+warning: variable does not need to be mutable
+   --> src/gtable/matview.rs:458:9
+    |
+458 |     let mut flush = |bs: &mut Vec<RecordBatch>| -> Result<(), String> {
+    |         ----^^^^^
+    |         |
+    |         help: remove this `mut`
+    |
+    = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: use of deprecated method `datafusion::physical_plan::ExecutionPlan::with_new_children`: Use `ExecutionPlan::replace_children` with `ReplaceChildrenOptions`
+  --> src/sql/spread.rs:93:7
+   |
+93 |     p.with_new_children(vec![child])
+   |       ^^^^^^^^^^^^^^^^^
+   |
+   = note: `#[warn(deprecated)]` on by default
+
+warning: use of deprecated method `datafusion::physical_plan::ExecutionPlan::with_new_children`: Use `ExecutionPlan::replace_children` with `ReplaceChildrenOptions`
+   --> src/sql/spread.rs:113:20
+    |
+113 |     if changed { p.with_new_children(new_kids) } else { Ok(p) }
+    |                    ^^^^^^^^^^^^^^^^^
+
+warning: variable does not need to be mutable
+    --> src/gtable/index.rs:3319:5
+     |
+3319 |     mut tot: usize,
+     |     ----^^^
+     |     |
+     |     help: remove this `mut`
+
+warning: variable does not need to be mutable
+   --> src/gtable/skip.rs:145:9
+    |
+145 |     let mut flush = |run: &mut Vec<u8>, out: &mut Vec<u64>| {
+    |         ----^^^^^
+    |         |
+    |         help: remove this `mut`
+
+warning: variable does not need to be mutable
+   --> src/gtable/sql.rs:213:13
+    |
+213 |         let mut keys_of = |j: usize, lits: &[&ScalarValue], p: &mut Pruning| {
+    |             ----^^^^^^^
+    |             |
+    |             help: remove this `mut`
+
+warning: variable does not need to be mutable
+    --> src/gtable/mod.rs:1471:21
+     |
+1471 |                 let mut p = self.pending.lock().unwrap();
+     |                     ----^
+     |                     |
+     |                     help: remove this `mut`
+
+warning: function `rechunk` is never used
+   --> src/gtable/mod.rs:738:4
+    |
+738 | fn rechunk(cols: IndexCols, nv: usize, ng: usize) -> Vec<Arc<IndexCols>> {
+    |    ^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: method `sort_fresh` is never used
+    --> src/gtable/mod.rs:2291:12
+     |
+1032 | impl GTable {
+     | ----------- method in this implementation
+...
+2291 |     pub fn sort_fresh(&self) -> Result<usize, String> {
+     |            ^^^^^^^^^^
+
+warning: function `merge_sorted` is never used
+    --> src/gtable/index.rs:1614:8
+     |
+1614 | pub fn merge_sorted(inputs: &[&DashPart], rank: &[u32], by_group: bool, out: &mut DashWriter) -> Result<(), String> {
+     |        ^^^^^^^^^^^^
+
+warning: methods `disable_time_projection` and `codec_summary` are never used
+    --> src/gtable/index.rs:2092:12
+     |
+1963 | impl DashPart {
+     | ------------- methods in this implementation
+...
+2092 |     pub fn disable_time_projection(&self) {
+     |            ^^^^^^^^^^^^^^^^^^^^^^^
+...
+2574 |     pub fn codec_summary(&self) -> String {
+     |            ^^^^^^^^^^^^^
+
+warning: method `rows` is never used
+    --> src/gtable/index.rs:2794:12
+     |
+2779 | impl<'a> View<'a> {
+     | ----------------- method in this implementation
+...
+2794 |     pub fn rows(&self) -> u64 {
+     |            ^^^^
+
+warning: fields `part` and `row` are never read
+    --> src/gtable/index.rs:3567:9
+     |
+3566 | pub struct Hit {
+     |            --- fields in this struct
+3567 |     pub part: usize,
+     |         ^^^^
+3568 |     pub row: u64,
+     |         ^^^
+     |
+     = note: `Hit` has derived impls for the traits `Debug` and `Clone`, but these are intentionally ignored during dead code analysis
+
+warning: type alias `SharedDash` is never used
+    --> src/gtable/index.rs:3891:10
+     |
+3891 | pub type SharedDash = Arc<DashPart>;
+     |          ^^^^^^^^^^
+
+warning: function `rewrite_plan` is never used
+    --> src/gtable/sql.rs:1307:8
+     |
+1307 | pub fn rewrite_plan(plan: LogicalPlan) -> DFResult<(LogicalPlan, usize)> {
+     |        ^^^^^^^^^^^^
+
+warning: function `total_memory_mb` is never used
+   --> src/metrics.rs:230:8
+    |
+230 | pub fn total_memory_mb() -> Option<u64> {
+    |        ^^^^^^^^^^^^^^^
+
+warning: field `ordered` is never read
+  --> src/sql/sample_by.rs:54:9
+   |
+38 | pub struct Sample {
+   |            ------ field in this struct
+...
+54 |     pub ordered: bool,
+   |         ^^^^^^^
+   |
+   = note: `Sample` has a derived impl for the trait `Debug`, but this is intentionally ignored during dead code analysis
+
+warning: function `sorted_dirs` is never used
+  --> src/sql/spread.rs:39:8
+   |
+39 | pub fn sorted_dirs() -> Vec<(String, String)> {
+   |        ^^^^^^^^^^^
+
+warning: calls to `std::mem::drop` with a value that implements `Copy` does nothing
+    --> src/gtable/mod.rs:1481:17
+     |
+1481 |                 drop(p.len());
+     |                 ^^^^^-------^
+     |                      |
+     |                      argument has type `usize`
+     |
+     = note: `#[warn(dropping_copy_types)]` on by default
+help: use `let _ = ...` to ignore the expression or result
+     |
+1481 -                 drop(p.len());
+1481 +                 let _ = p.len();
+     |
+
+warning: `speedydb` (bin "speedydb") generated 22 warnings (run `cargo fix --bin "speedydb" -p speedydb` to apply 8 suggestions)
+    Finished `release` profile [optimized] target(s) in 8m 28s
+
+== 4/6 ClickBench data (14 GB download) (01:06:35)
+  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
+                                 Dload  Upload   Total   Spent    Left  Speed
+  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0  0     0    0     0    0     0      0      0 --:--:--  0:00:01 --:--:--     0  0 13.7G    0 52550    0     0  28629      0   5d 23h  0:00:01   5d 23h 28622  0 13.7G    0 1256k    0     0   448k      0  8:55:47  0:00:02  8:55:45  448k  0 13.7G    0 2216k    0     0   583k      0  6:52:11  0:00:03  6:52:08  583kexit 137
+
+
+===== restart after copying the user download 2026-12-26 01:22:23 =====
+
+== 1/6 test image (01:22:23)
+
+== 2/6 V2 build (01:22:24)
+warning: unused import: `datafusion::execution::runtime_env::RuntimeEnv`
+  --> src/gtable/mod.rs:41:5
+   |
+41 | use datafusion::execution::runtime_env::RuntimeEnv;
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused import: `File`
+ --> src/storage/manifest.rs:5:21
+  |
+5 | use std::fs::{self, File};
+  |                     ^^^^
+
+warning: unused import: `std::io::Write`
+ --> src/storage/manifest.rs:6:5
+  |
+6 | use std::io::Write;
+  |     ^^^^^^^^^^^^^^
+
+warning: variable does not need to be mutable
+   --> src/gtable/matview.rs:458:9
+    |
+458 |     let mut flush = |bs: &mut Vec<RecordBatch>| -> Result<(), String> {
+    |         ----^^^^^
+    |         |
+    |         help: remove this `mut`
+    |
+    = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: use of deprecated method `datafusion::physical_plan::ExecutionPlan::with_new_children`: Use `ExecutionPlan::replace_children` with `ReplaceChildrenOptions`
+  --> src/sql/spread.rs:93:7
+   |
+93 |     p.with_new_children(vec![child])
+   |       ^^^^^^^^^^^^^^^^^
+   |
+   = note: `#[warn(deprecated)]` on by default
+
+warning: use of deprecated method `datafusion::physical_plan::ExecutionPlan::with_new_children`: Use `ExecutionPlan::replace_children` with `ReplaceChildrenOptions`
+   --> src/sql/spread.rs:113:20
+    |
+113 |     if changed { p.with_new_children(new_kids) } else { Ok(p) }
+    |                    ^^^^^^^^^^^^^^^^^
+
+warning: variable does not need to be mutable
+    --> src/gtable/index.rs:3319:5
+     |
+3319 |     mut tot: usize,
+     |     ----^^^
+     |     |
+     |     help: remove this `mut`
+
+warning: variable does not need to be mutable
+   --> src/gtable/skip.rs:145:9
+    |
+145 |     let mut flush = |run: &mut Vec<u8>, out: &mut Vec<u64>| {
+    |         ----^^^^^
+    |         |
+    |         help: remove this `mut`
+
+warning: variable does not need to be mutable
+   --> src/gtable/sql.rs:213:13
+    |
+213 |         let mut keys_of = |j: usize, lits: &[&ScalarValue], p: &mut Pruning| {
+    |             ----^^^^^^^
+    |             |
+    |             help: remove this `mut`
+
+warning: variable does not need to be mutable
+    --> src/gtable/mod.rs:1471:21
+     |
+1471 |                 let mut p = self.pending.lock().unwrap();
+     |                     ----^
+     |                     |
+     |                     help: remove this `mut`
+
+warning: function `rechunk` is never used
+   --> src/gtable/mod.rs:738:4
+    |
+738 | fn rechunk(cols: IndexCols, nv: usize, ng: usize) -> Vec<Arc<IndexCols>> {
+    |    ^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: method `sort_fresh` is never used
+    --> src/gtable/mod.rs:2291:12
+     |
+1032 | impl GTable {
+     | ----------- method in this implementation
+...
+2291 |     pub fn sort_fresh(&self) -> Result<usize, String> {
+     |            ^^^^^^^^^^
+
+warning: function `merge_sorted` is never used
+    --> src/gtable/index.rs:1614:8
+     |
+1614 | pub fn merge_sorted(inputs: &[&DashPart], rank: &[u32], by_group: bool, out: &mut DashWriter) -> Result<(), String> {
+     |        ^^^^^^^^^^^^
+
+warning: methods `disable_time_projection` and `codec_summary` are never used
+    --> src/gtable/index.rs:2092:12
+     |
+1963 | impl DashPart {
+     | ------------- methods in this implementation
+...
+2092 |     pub fn disable_time_projection(&self) {
+     |            ^^^^^^^^^^^^^^^^^^^^^^^
+...
+2574 |     pub fn codec_summary(&self) -> String {
+     |            ^^^^^^^^^^^^^
+
+warning: method `rows` is never used
+    --> src/gtable/index.rs:2794:12
+     |
+2779 | impl<'a> View<'a> {
+     | ----------------- method in this implementation
+...
+2794 |     pub fn rows(&self) -> u64 {
+     |            ^^^^
+
+warning: fields `part` and `row` are never read
+    --> src/gtable/index.rs:3567:9
+     |
+3566 | pub struct Hit {
+     |            --- fields in this struct
+3567 |     pub part: usize,
+     |         ^^^^
+3568 |     pub row: u64,
+     |         ^^^
+     |
+     = note: `Hit` has derived impls for the traits `Debug` and `Clone`, but these are intentionally ignored during dead code analysis
+
+warning: type alias `SharedDash` is never used
+    --> src/gtable/index.rs:3891:10
+     |
+3891 | pub type SharedDash = Arc<DashPart>;
+     |          ^^^^^^^^^^
+
+warning: function `rewrite_plan` is never used
+    --> src/gtable/sql.rs:1307:8
+     |
+1307 | pub fn rewrite_plan(plan: LogicalPlan) -> DFResult<(LogicalPlan, usize)> {
+     |        ^^^^^^^^^^^^
+
+warning: function `import` is never used
+   --> src/sql/files.rs:243:14
+    |
+243 | pub async fn import(input: &Path, out_dir: &Path, select: Option<&str>, part_mb: usize) -> Result<ImportReport, String> {
+    |              ^^^^^^
+
+warning: field `ordered` is never read
+  --> src/sql/sample_by.rs:54:9
+   |
+38 | pub struct Sample {
+   |            ------ field in this struct
+...
+54 |     pub ordered: bool,
+   |         ^^^^^^^
+   |
+   = note: `Sample` has a derived impl for the trait `Debug`, but this is intentionally ignored during dead code analysis
+
+warning: function `sorted_dirs` is never used
+  --> src/sql/spread.rs:39:8
+   |
+39 | pub fn sorted_dirs() -> Vec<(String, String)> {
+   |        ^^^^^^^^^^^
+
+warning: calls to `std::mem::drop` with a value that implements `Copy` does nothing
+    --> src/gtable/mod.rs:1481:17
+     |
+1481 |                 drop(p.len());
+     |                 ^^^^^-------^
+     |                      |
+     |                      argument has type `usize`
+     |
+     = note: `#[warn(dropping_copy_types)]` on by default
+help: use `let _ = ...` to ignore the expression or result
+     |
+1481 -                 drop(p.len());
+1481 +                 let _ = p.len();
+     |
+
+warning: `speedydb` (bin "speedydb") generated 22 warnings (run `cargo fix --bin "speedydb" -p speedydb` to apply 8 suggestions)
+    Finished `release` profile [optimized] target(s) in 36.65s
+
+== 3/6 V1 build (tag v1.0.0), to compare with (01:23:07)
+
+== 4/6 ClickBench data (14 GB download) (01:23:10)
+-rwxr-xr-x 1 root root 14779976446 Dec 25 19:52 hits.parquet
+
+== 5/6 the same rows sorted, for DuckDB and SpeedyDB (01:23:17)
+sorting in DuckDB
+importing without codes
+import: {'op': 'import', 'input': '/work/parquet/hits.parquet', 'output': '/work/hits_vx_sorted', 'rows': 99997497, 'parts': 41, 'bytes': 11499561816, 'part_mb': 256, 'ms': 3665670.3, 'peak_rss_mb': 5112, 'parquet_bytes': 14779976446, 'order_by': '"CounterID", "EventDate", "UserID", "EventTime", "WatchID"'}
+Q 1  speedydb       0.5 ms   duckdb      36.9 ms   equal
+{
+ "queries_both_ran": 1,
+ "speedydb_errors": 0,
+ "duckdb_errors": 0,
+ "answers": {
+  "equal": 1,
+  "equal up to ties": 0,
+  "any rows valid": 0,
+  "different": 0
+ },
+ "speedydb_hot_geomean_ms": 0.54,
+ "duckdb_hot_geomean_ms": 36.95,
+ "speedydb_hot_total_ms": 0.5,
+ "duckdb_hot_total_ms": 36.9,
+ "speedydb_faster_on": 1
+}
+3678 s
+adding text codes
+{"op":"import","input":"/work/hits_vx_sorted","output":"/work/hits_codes","rows":99997497,"parts":45,"bytes":15759308238,"part_mb":256,"ms":480362.5,"peak_rss_mb":6384}
+481 s
+11G	/work/hits_vx_sorted
+15G	/work/hits_codes
+
+== 6/6 tests (04:56:05)
+    Finished `release` profile [optimized] target(s) in 5m 14s
+kill8x100: exit 0: PASS: 8 kills, 1 acknowledged batches, 7209 rows in 0 parts + 7209 tail rows, all present and whole (seen during runs: 0 folds, 0 merges)
+kill20: exit 0: PASS: 20 kills, 18 acknowledged batches, 1201 rows in 0 parts + 1201 tail rows, all present and whole (seen during runs: 0 folds, 0 merges)
+fault: exit 1: 13 scenario(s) failed
+pytest: exit 1: 4 failed, 22 passed in 1024.99s (0:17:04)
+unit: exit 101: error: test failed, to rerun pass `--bin speedydb`
+exit 1

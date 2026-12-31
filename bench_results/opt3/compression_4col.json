@@ -1,0 +1,74 @@
+{
+  "results": [
+    {
+      "dataset": "nyc_taxi",
+      "sort_order": "ts_series",
+      "rows": 3066766,
+      "cols": 4,
+      "spdb0001_mb": 46.81,
+      "spdb0003_mb": 8.03,
+      "spdb0003_ratio": 5.83,
+      "parquet_snappy_4col_mb": 6.61,
+      "parquet_zstd_4col_mb": 5.44,
+      "encode_ms": 55.0,
+      "decode_crc_ms": 31.8,
+      "bit_exact": true
+    },
+    {
+      "dataset": "ghcn",
+      "sort_order": "ts_series",
+      "rows": 8805569,
+      "cols": 4,
+      "spdb0001_mb": 134.4,
+      "spdb0003_mb": 50.96,
+      "spdb0003_ratio": 2.64,
+      "parquet_snappy_4col_mb": 34.57,
+      "parquet_zstd_4col_mb": 24.87,
+      "encode_ms": 154.8,
+      "decode_crc_ms": 128.2,
+      "bit_exact": true
+    },
+    {
+      "dataset": "ghcn",
+      "sort_order": "year_series_ts",
+      "rows": 8805569,
+      "cols": 4,
+      "spdb0001_mb": 134.4,
+      "spdb0003_mb": 20.15,
+      "spdb0003_ratio": 6.67,
+      "parquet_snappy_4col_mb": 13.86,
+      "parquet_zstd_4col_mb": 11.86,
+      "encode_ms": 127.9,
+      "decode_crc_ms": 162.4,
+      "bit_exact": true
+    },
+    {
+      "dataset": "bls",
+      "sort_order": "ts_series",
+      "rows": 8005586,
+      "cols": 4,
+      "spdb0001_mb": 122.19,
+      "spdb0003_mb": 65.9,
+      "spdb0003_ratio": 1.85,
+      "parquet_snappy_4col_mb": 55.36,
+      "parquet_zstd_4col_mb": 44.32,
+      "encode_ms": 182.3,
+      "decode_crc_ms": 160.4,
+      "bit_exact": true
+    },
+    {
+      "dataset": "bls",
+      "sort_order": "year_series_ts",
+      "rows": 8005586,
+      "cols": 4,
+      "spdb0001_mb": 122.19,
+      "spdb0003_mb": 41.63,
+      "spdb0003_ratio": 2.94,
+      "parquet_snappy_4col_mb": 35.31,
+      "parquet_zstd_4col_mb": 26.12,
+      "encode_ms": 159.3,
+      "decode_crc_ms": 128.9,
+      "bit_exact": true
+    }
+  ]
+}

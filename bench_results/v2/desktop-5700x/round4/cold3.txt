@@ -1,0 +1,48 @@
+Q1   new:      812 ms      60 MB  vortex:     1768 ms      70 MB  old:      574 ms      60 MB
+Q2   new:     1272 ms      62 MB  vortex:     2964 ms      92 MB  old:     2247 ms      62 MB
+Q3   new:     2804 ms     128 MB  vortex:     4127 ms     148 MB  old:     3752 ms     127 MB
+Q4   new:     6832 ms     333 MB  vortex:     5471 ms     352 MB  old:     6290 ms     320 MB
+Q5   new:     5254 ms     307 MB  vortex:     6396 ms     356 MB  old:     6499 ms     307 MB
+Q6   new:     3332 ms     157 MB  vortex:     3591 ms     181 MB  old:     3687 ms     162 MB
+Q7   new:      389 ms      65 MB  vortex:     2028 ms      76 MB  old:     1202 ms      69 MB
+Q8   new:     1193 ms      78 MB  vortex:     2578 ms      93 MB  old:     2571 ms      76 MB
+Q9   new:     6560 ms     396 MB  vortex:     7956 ms     450 MB  old:     9106 ms     395 MB
+Q10  new:     9355 ms     446 MB  vortex:     8622 ms     505 MB  old:     9801 ms     445 MB
+Q11  new:     7219 ms     333 MB  vortex:     7529 ms     376 MB  old:    10277 ms     334 MB
+Q12  new:     8631 ms     346 MB  vortex:     7319 ms     385 MB  old:     9353 ms     341 MB
+Q13  new:     4044 ms     173 MB  vortex:     4503 ms     188 MB  old:     5144 ms     177 MB
+Q14  new:     8198 ms     419 MB  vortex:     8831 ms     452 MB  old:    12469 ms     427 MB
+Q15  new:     5823 ms     209 MB  vortex:     6055 ms     221 MB  old:     5823 ms     211 MB
+Q16  new:     6165 ms     328 MB  vortex:     7728 ms     368 MB  old:     7069 ms     330 MB
+Q17  new:     6895 ms     421 MB  vortex:    10086 ms     463 MB  old:     8248 ms     422 MB
+Q18  new:     7756 ms     415 MB  vortex:     8913 ms     455 MB  old:     9839 ms     419 MB
+Q19  new:    10470 ms     643 MB  vortex:    11638 ms     709 MB  old:    11298 ms     650 MB
+Q20  new:     5195 ms     206 MB  vortex:     6056 ms     280 MB  old:     4934 ms     202 MB
+Q21  new:    20338 ms    1700 MB  vortex:    27829 ms    2099 MB  old:    24950 ms    1699 MB
+Q22  new:    23031 ms    1901 MB  vortex:    31531 ms    2143 MB  old:    28381 ms    1894 MB
+Q23  new:    44789 ms    3517 MB  vortex:    51740 ms    3681 MB  old:    45506 ms    2929 MB
+Q24  new:     9654 ms     218 MB  vortex:    11787 ms     725 MB  old:     8854 ms     216 MB
+Q25  new:     3993 ms     132 MB  vortex:     4878 ms     195 MB  old:     4133 ms     128 MB
+Q26  new:     4119 ms     194 MB  vortex:     7820 ms     338 MB  old:     3838 ms     192 MB
+Q27  new:     4060 ms     130 MB  vortex:     5459 ms     234 MB  old:     3936 ms     131 MB
+Q28  new:    25331 ms    1954 MB  vortex:    34754 ms    2327 MB  old:    30561 ms    1955 MB
+Q29  new:    37153 ms    2952 MB  vortex:    44731 ms    2966 MB  old:    41784 ms    2953 MB
+Q30  new:     2837 ms     122 MB  vortex:     3522 ms     143 MB  old:     2761 ms     122 MB
+Q31  new:     8036 ms     425 MB  vortex:    10256 ms     460 MB  old:    10272 ms     419 MB
+Q32  new:    15161 ms    1072 MB  vortex:    16150 ms    1122 MB  old:    21935 ms    1078 MB
+Q33  new:    12999 ms     981 MB  vortex:    16391 ms    1045 MB  old:    17374 ms     980 MB
+Q34  new:     6956 ms     326 MB  vortex:     8175 ms     352 MB  old:     6828 ms     324 MB
+Q35  new:     5934 ms     325 MB  vortex:     7375 ms     350 MB  old:     6178 ms     325 MB
+Q36  new:     4164 ms     243 MB  vortex:     7150 ms     277 MB  old:     4259 ms     243 MB
+Q37  new:      679 ms      78 MB  vortex:     2341 ms     102 MB  old:     2328 ms      82 MB
+Q38  new:      621 ms      82 MB  vortex:     2423 ms      99 MB  old:     1829 ms      82 MB
+Q39  new:     1149 ms      81 MB  vortex:     2348 ms     101 MB  old:     1941 ms      81 MB
+Q40  new:     1758 ms      85 MB  vortex:     2482 ms     106 MB  old:     2495 ms      84 MB
+Q41  new:     2133 ms      85 MB  vortex:     2416 ms     103 MB  old:     2567 ms      87 MB
+Q42  new:     2002 ms      84 MB  vortex:     2178 ms     106 MB  old:     2096 ms      87 MB
+Q43  new:     1801 ms      80 MB  vortex:     2153 ms      96 MB  old:     2512 ms      77 MB
+new geomean of best cold run 4759.9 ms
+vortex geomean of best cold run 6595.9 ms
+old geomean of best cold run 5997.8 ms
+new faster on 40 of 43
+new more than 20% slower on [4]

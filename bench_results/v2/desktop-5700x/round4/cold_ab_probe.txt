@@ -1,0 +1,7 @@
+Q32  long:    22212 ms    1082 MB  probe:    16113 ms    1074 MB
+Q31  long:    10780 ms     427 MB  probe:     8934 ms     424 MB
+Q22  long:    26904 ms    1891 MB  probe:    25507 ms    1906 MB
+Q23  long:    50203 ms    3462 MB  probe:    50838 ms    3514 MB
+Q37  long:      973 ms      78 MB  probe:      766 ms      78 MB
+Q41  long:      513 ms      86 MB  probe:     1118 ms      86 MB
+Q33  long:    13766 ms     983 MB  probe:    17330 ms     989 MB

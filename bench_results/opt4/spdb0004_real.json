@@ -1,0 +1,56 @@
+{
+  "phase": "opt4-spdb0004-and-crash-soak",
+  "machine": "laptop-ultra7-docker-lavapipe",
+  "tests": {
+    "rust_cargo_test_release": "35/35 passed (SPEEDYDB_REQUIRE_GPU=1)",
+    "pytest_suite": "24/24 passed (17.79s)",
+    "crash_test_sigkill": "30/30 passed (killed=23, completed=7)"
+  },
+  "compression_spdb0004": [
+    {
+      "dataset": "nyc_taxi_jan23",
+      "sort_order": "ts_series",
+      "rows": 3066766,
+      "granules_verified": 375,
+      "raw_mb": 46.8,
+      "spdb0004_mb": 7.5,
+      "ratio": 6.26,
+      "encode_ms": 29.6,
+      "decode_crc_ms": 34.6,
+      "decode_raw_equiv_mbps": 1354,
+      "parquet_snappy_4col_mb": 6.61,
+      "parquet_zstd_4col_mb": 5.44,
+      "bit_exact": true
+    },
+    {
+      "dataset": "ghcn_2023_2024",
+      "sort_order": "year_series_ts",
+      "rows": 8805569,
+      "granules_verified": 1075,
+      "raw_mb": 134.4,
+      "spdb0004_mb": 20.3,
+      "ratio": 6.63,
+      "encode_ms": 97.9,
+      "decode_crc_ms": 100.2,
+      "decode_raw_equiv_mbps": 1341,
+      "parquet_snappy_4col_mb": 13.86,
+      "parquet_zstd_4col_mb": 11.86,
+      "bit_exact": true
+    },
+    {
+      "dataset": "bls_allces",
+      "sort_order": "year_series_ts",
+      "rows": 8005586,
+      "granules_verified": 978,
+      "raw_mb": 122.2,
+      "spdb0004_mb": 40.0,
+      "ratio": 3.05,
+      "encode_ms": 133.8,
+      "decode_crc_ms": 116.3,
+      "decode_raw_equiv_mbps": 1051,
+      "parquet_snappy_4col_mb": 35.31,
+      "parquet_zstd_4col_mb": 26.12,
+      "bit_exact": true
+    }
+  ]
+}

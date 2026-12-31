@@ -1,0 +1,48 @@
+Q 1  speedydb       0.2 ms   duckdb       0.5 ms   equal
+Q 2  speedydb       3.5 ms   duckdb       3.7 ms   equal
+Q 3  speedydb      14.7 ms   duckdb      19.2 ms   equal
+Q 4  speedydb      23.5 ms   duckdb      28.0 ms   equal
+Q 5  speedydb     258.5 ms   duckdb     391.6 ms   equal
+Q 6  speedydb      55.7 ms   duckdb     510.3 ms   equal
+Q 7  speedydb       0.2 ms   duckdb       2.3 ms   equal
+Q 8  speedydb      20.5 ms   duckdb       8.2 ms   equal
+Q 9  speedydb     856.6 ms   duckdb     415.7 ms   equal
+Q10  speedydb    1324.0 ms   duckdb     537.5 ms   equal
+Q11  speedydb     212.5 ms   duckdb      81.6 ms   equal
+Q12  speedydb     248.9 ms   duckdb      81.0 ms   equal
+Q13  speedydb     124.7 ms   duckdb     538.2 ms   equal
+Q14  speedydb     387.0 ms   duckdb    1023.7 ms   equal
+Q15  speedydb     212.5 ms   duckdb     616.3 ms   equal
+Q16  speedydb     213.4 ms   duckdb     441.4 ms   equal
+Q17  speedydb     576.3 ms   duckdb    1247.1 ms   equal
+Q18  speedydb     338.4 ms   duckdb     813.4 ms   any rows valid (LIMIT without ORDER BY)
+Q19  speedydb    1107.6 ms   duckdb    2427.8 ms   equal
+Q20  speedydb       4.6 ms   duckdb      30.4 ms   equal
+Q21  speedydb     166.0 ms   duckdb     488.1 ms   equal
+Q22  speedydb     255.3 ms   duckdb     507.3 ms   equal up to ties
+Q23  speedydb     738.8 ms   duckdb     626.1 ms   equal
+Q24  speedydb      41.0 ms   duckdb      37.5 ms   equal
+Q25  speedydb      19.8 ms   duckdb      12.3 ms   equal up to ties
+Q26  speedydb     365.9 ms   duckdb      86.8 ms   equal
+Q27  speedydb      21.9 ms   duckdb      13.4 ms   equal
+Q28  speedydb     291.2 ms   duckdb     394.8 ms   equal
+Q29  speedydb   15559.1 ms   duckdb    6797.4 ms   equal
+Q30  speedydb      15.7 ms   duckdb      25.6 ms   equal
+Q31  speedydb     395.7 ms   duckdb     325.0 ms   equal
+Q32  speedydb     810.3 ms   duckdb     643.1 ms   equal up to ties
+{
+ "queries_both_ran": 32,
+ "speedydb_errors": 0,
+ "duckdb_errors": 0,
+ "answers": {
+  "equal": 28,
+  "equal up to ties": 3,
+  "any rows valid": 1,
+  "different": 0
+ },
+ "speedydb_hot_geomean_ms": 99.4,
+ "duckdb_hot_geomean_ms": 132.22,
+ "speedydb_hot_total_ms": 24663.9,
+ "duckdb_hot_total_ms": 19175.2,
+ "speedydb_faster_on": 19
+}

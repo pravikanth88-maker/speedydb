@@ -1,0 +1,15 @@
+Q8   r4:     1297 ms      74 MB  r1:      799 ms      76 MB  r2:      738 ms      76 MB  w256:      751 ms      78 MB  vortex:     1420 ms      90 MB
+Q13  r4:     2039 ms     169 MB  r1:     1678 ms     170 MB  r2:     1433 ms     169 MB  w256:     1496 ms     169 MB  vortex:     2220 ms     184 MB
+Q14  r4:     5237 ms     419 MB  r1:     5431 ms     420 MB  r2:     5084 ms     417 MB  w256:     5011 ms     419 MB  vortex:     5755 ms     455 MB
+Q15  r4:     2974 ms     203 MB  r1:     2573 ms     205 MB  r2:     2614 ms     202 MB  w256:     2406 ms     202 MB  vortex:     2766 ms     219 MB
+Q30  r4:     1480 ms     124 MB  r1:     1421 ms     124 MB  r2:     1036 ms     123 MB  w256:      992 ms     124 MB  vortex:     1629 ms     142 MB
+Q31  r4:     6343 ms     421 MB  r1:     7161 ms     422 MB  r2:     6795 ms     425 MB  w256:     6042 ms     421 MB  vortex:     6034 ms     465 MB
+Q36  r4:     2985 ms     243 MB  r1:     2243 ms     243 MB  r2:     2213 ms     242 MB  w256:     2096 ms     243 MB  vortex:     3100 ms     279 MB
+Q19  r4:     7436 ms     644 MB  r1:     7472 ms     642 MB  r2:     7553 ms     645 MB  w256:     7120 ms     644 MB  vortex:     7544 ms     707 MB
+r4 geomean of best cold run 3102.5 ms
+r1 geomean of best cold run 2741.9 ms
+r2 geomean of best cold run 2525.6 ms
+w256 geomean of best cold run 2428.8 ms
+vortex geomean of best cold run 3219.4 ms
+r4 faster on 3 of 8
+r4 more than 20% slower on [8, 13, 36]

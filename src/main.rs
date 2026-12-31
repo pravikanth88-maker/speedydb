@@ -1,0 +1,656 @@
+#[cfg(feature = "mimalloc")]
+#[global_allocator]
+static GLOBAL: mimalloc::MiMalloc = mimalloc::MiMalloc;
+
+mod catalog;
+mod fault;
+mod encoding;
+mod format;
+mod gtable;
+#[cfg(feature = "gpu")]
+mod gpu;
+mod metrics;
+mod pgwire;
+mod server;
+mod spb;
+mod sql;
+mod storage;
+mod tune;
+
+use std::path::Path;
+use std::time::Instant;
+
+fn json_str(s: &str) -> String {
+    let mut out = String::with_capacity(s.len() + 2);
+    out.push('"');
+    for ch in s.chars() {
+        match ch {
+            '"' => out.push_str("\\\""),
+            '\\' => out.push_str("\\\\"),
+            '\n' => out.push_str("\\n"),
+            '\r' => out.push_str("\\r"),
+            '\t' => out.push_str("\\t"),
+            c => out.push(c),
+        }
+    }
+    out.push('"');
+    out
+}
+
+/// `--table name=path` flags (repeatable): general-schema tables registered next to `t`.
+fn table_flags(args: &[String]) -> Result<Vec<(String, std::path::PathBuf)>, String> {
+    let mut out = Vec::new();
+    for w in args.windows(2) {
+        if w[0] == "--table" {
+            let (name, path) = w[1].split_once('=').ok_or("--table expects name=path")?;
+            let ok = !name.is_empty()
+                && name.chars().all(|c| c.is_ascii_alphanumeric() || c == '_')
+                && !name.starts_with(|c: char| c.is_ascii_digit());
+            if !ok {
+                return Err(format!("--table name {name:?}: use letters, digits and _"));
+            }
+            out.push((name.to_string(), std::path::PathBuf::from(path)));
+        }
+    }
+    Ok(out)
+}
+
+#[cfg(feature = "vortex")]
+fn register_tables(engine: &sql::SqlEngine, args: &[String]) -> Result<(), String> {
+    for (name, path) in table_flags(args)? {
+        let kind = engine.register_files(&name, &path)?;
+        eprintln!("table {name}: {} ({kind:?})", path.display());
+    }
+    Ok(())
+}
+
+#[cfg(not(feature = "vortex"))]
+fn register_tables(_engine: &sql::SqlEngine, args: &[String]) -> Result<(), String> {
+    if table_flags(args)?.is_empty() { Ok(()) } else { Err("--table needs a build with the `vortex` feature".into()) }
+}
+
+/// `speedydb import <in.parquet|in.csv|dir> <out_dir> [--select "<SQL over src>"] [--part-mb 256]`
+/// Converts any table to a directory of parts (SPB; Vortex for column types SPB lacks) with
+/// bounded memory.
+#[cfg(feature = "vortex")]
+fn run_import(args: &[String]) -> Result<(), String> {
+    if args.len() < 2 {
+        return Err("usage: speedydb import <in.parquet|in.csv|dir> <out_dir> [--select \"<SQL over src>\"] [--part-mb 256] [--no-text-codes] [--format spb|vortex]".into());
+    }
+    let flag = |f: &str| args.windows(2).find(|w| w[0] == f).map(|w| w[1].clone());
+    let part_mb = match flag("--part-mb") {
+        Some(v) => v.parse::<usize>().map_err(|e| format!("bad --part-mb: {e}"))?,
+        None => 256,
+    };
+    let select = flag("--select");
+    // the part format: --format, else SPEEDYDB_IMPORT_FORMAT, else SPB where it stores every
+    // column. An existing table given as input is converted: `speedydb import old new` rewrites a
+    // Vortex table as SPB (the old one stays).
+    let format = match flag("--format").as_deref() {
+        None => sql::files::import_format(),
+        Some("spb") => Some(sql::files::FileKind::Spb),
+        Some("vortex") => Some(sql::files::FileKind::Vortex),
+        Some(f) => return Err(format!("bad --format {f}: spb or vortex")),
+    };
+    let codes = !args.iter().any(|a| a == "--no-text-codes") && !std::env::var("SPEEDYDB_IMPORT_CODES").is_ok_and(|v| v == "off");
+    let rt = tokio::runtime::Builder::new_multi_thread().enable_all().build().map_err(|e| e.to_string())?;
+    let rep = rt.block_on(sql::files::import_as(Path::new(&args[0]), Path::new(&args[1]), select.as_deref(), part_mb, codes, format))?;
+    let peak = metrics::process_memory_mb().map(|(_, p)| p as i64).unwrap_or(-1);
+    println!(
+        "{{\"op\":\"import\",\"input\":{},\"output\":{},\"rows\":{},\"parts\":{},\"bytes\":{},\"part_mb\":{part_mb},\"ms\":{:.1},\"peak_rss_mb\":{peak}}}",
+        json_str(&args[0]), json_str(&args[1]), rep.rows, rep.parts, rep.bytes, rep.ms
+    );
+    Ok(())
+}
+
+/// Most memory SQL operators (hash tables, sorts) may hold: `SPEEDYDB_SQL_MEMORY_MB`, else
+/// the process budget (`SPEEDYDB_MEMORY_MB`, default 75% of RAM), shared with folds, merges and
+/// the index cache, minus the part kept for background work. Large GROUP BYs spill past it (a
+/// small fixed cap made ClickBench Q33-35 3x slower, so the default is the whole budget).
+fn sql_memory_mb() -> Option<usize> {
+    std::env::var("SPEEDYDB_SQL_MEMORY_MB").ok().and_then(|v| v.parse().ok())
+}
+
+/// `file` is a .spdb opened as general table `t` (imported once next to it, see
+/// `GTable::table_dir_for_spdb`), or `-` for none; `--table name=path` and `--gtable` add more.
+fn open_sql_engine(file: &str, args: &[String]) -> Result<sql::SqlEngine, String> {
+    let engine = sql::SqlEngine::new(sql_memory_mb())?;
+    let mut gtables: Vec<String> = args.windows(2).filter(|w| w[0] == "--gtable").map(|w| w[1].clone()).collect();
+    if file != "-" {
+        let dir = gtable::GTable::table_dir_for_spdb(Path::new(file))?;
+        gtables.insert(0, format!("t={}", dir.display()));
+    }
+    register_tables(&engine, args)?;
+    // `--gtable name=DIR[;time=..;value=..;group=..]`: a general table (opened read-only in
+    // effect: nothing is committed), so aggregates can be answered from its index.
+    for a in &gtables {
+        let (name, dir, spec, schema) = gtable::parse_table_arg(a)?;
+        let spec = if spec.time.is_empty() && spec.bloom.is_empty() && spec.ngram.is_empty() { None } else { Some(spec) };
+        let t = gtable::GTable::open(&name, &dir, spec, schema, true)?;
+        eprintln!("general table {name}: {} rows, {} parts", t.snapshot().rows(), t.part_count());
+        // --wait-skip: load or build its skip indexes before the queries (else in the background)
+        if args.iter().any(|a| a == "--wait-skip") {
+            let t0 = Instant::now();
+            let mut n = 0;
+            while t.build_skip()? {
+                n += 1;
+            }
+            eprintln!("general table {name}: {n} skip indexes ready in {} ms", t0.elapsed().as_millis());
+        }
+        engine.register_provider(&name, std::sync::Arc::new(gtable::sql::GTableProvider { table: t }))?;
+    }
+    Ok(engine)
+}
+
+/// `speedydb sql <file.spdb|-> "<SQL>" [--table name=path]... [--gtable ...]... [--no-fast-path]`
+fn run_sql(args: &[String]) -> Result<(), String> {
+    if args.len() < 2 {
+        return Err("usage: speedydb sql <file.spdb|-> \"<SQL>\" [--table name=path]... [--gtable name=DIR]... [--no-fast-path]".into());
+    }
+    let mut engine = open_sql_engine(&args[0], &args[2..])?;
+    engine.fast_path = !args.iter().any(|a| a == "--no-fast-path");
+    let t0 = Instant::now();
+    let out = engine.execute(&args[1], catalog::Role::Admin).map_err(|e| e.to_string())?;
+    let ms = t0.elapsed().as_secs_f64() * 1e3;
+    let json = sql::to_json(&out)?;
+    println!("{},\"ms\":{ms:.3}}}", &json[..json.len() - 1]);
+    Ok(())
+}
+
+/// `speedydb sql-batch <file.spdb> [--no-fast-path] [--repeat N]`
+/// One SQL statement per stdin line -> one JSON line each (errors as {"error": ...}).
+/// `ms` is the best of N runs. Used by the SQL fuzzer and the planning-overhead benchmark.
+fn run_sql_batch(args: &[String]) -> Result<(), String> {
+    use std::io::{BufRead, Write};
+    if args.is_empty() {
+        return Err("usage: speedydb sql-batch <file.spdb|-> [--table name=path]... [--gtable name=DIR]... [--no-fast-path] [--repeat N]".into());
+    }
+    let mut engine = open_sql_engine(&args[0], &args[1..])?;
+    engine.fast_path = !args.iter().any(|a| a == "--no-fast-path");
+    let repeat: usize = args
+        .iter()
+        .position(|a| a == "--repeat")
+        .and_then(|i| args.get(i + 1))
+        .and_then(|v| v.parse().ok())
+        .unwrap_or(1)
+        .max(1);
+    let stdout = std::io::stdout();
+    let mut w = stdout.lock();
+    for line in std::io::stdin().lock().lines() {
+        let line = line.map_err(|e| e.to_string())?;
+        let q = line.trim();
+        if q.is_empty() {
+            continue;
+        }
+        // A line `EXPLAIN-JSON <sql>` runs once and adds how it ran ("explain": index answers,
+        // physical plan with metrics); its time is not comparable (metrics are collected).
+        let (q, explain) = match q.strip_prefix("EXPLAIN-JSON ") {
+            Some(rest) => (rest.trim(), true),
+            None => (q, false),
+        };
+        let mut best = f64::INFINITY;
+        let mut res = None;
+        // major page faults (pages read from disk) during each run: a slow repeat with faults
+        // had its pages pushed out of the cache
+        let mut faults = Vec::new();
+        for _ in 0..if explain { 1 } else { repeat } {
+            let f0 = major_faults();
+            let t0 = Instant::now();
+            let r = if explain { engine.execute_explain(q, catalog::Role::Reader) } else { engine.execute(q, catalog::Role::Reader) };
+            best = best.min(t0.elapsed().as_secs_f64() * 1e3);
+            faults.push(major_faults() - f0);
+            res = Some(r);
+        }
+        let faults = faults.iter().map(|f| f.to_string()).collect::<Vec<_>>().join(",");
+        let text = match res.unwrap() {
+            Ok(out) => match sql::to_json(&out) {
+                Ok(j) => format!("{},\"ms\":{best:.4},\"majflt\":[{faults}]}}", &j[..j.len() - 1]),
+                Err(e) => format!("{{\"error\":\"{}\"}}", sql::json_escape(&e)),
+            },
+            Err(e) => format!("{{\"error\":\"{}\"}}", sql::json_escape(&e.to_string())),
+        };
+        writeln!(w, "{text}").map_err(|e| e.to_string())?;
+        w.flush().map_err(|e| e.to_string())?;
+    }
+    Ok(())
+}
+
+/// Major page faults of this process so far (0 where not available).
+fn major_faults() -> i64 {
+    #[cfg(unix)]
+    {
+        let mut u: libc::rusage = unsafe { std::mem::zeroed() };
+        // SAFETY: getrusage fills the struct it is given
+        if unsafe { libc::getrusage(libc::RUSAGE_SELF, &mut u) } == 0 {
+            return u.ru_majflt as i64;
+        }
+    }
+    0
+}
+
+fn run_serve(args: &[String]) -> Result<(), String> {
+    // `serve [<file.spdb>] ...`: the file is opened as the general table `t` (imported once into
+    // `<file>.table/`, see `GTable::table_dir_for_spdb`), the default table of `/viewport`,
+    // `/brush` and `/ingest`.
+    const USAGE: &str = "usage: speedydb serve [<file.spdb>] [--http 127.0.0.1:8080] [--pg-port 5432] [--ilp-port 9009] [--token-file <path>] [--allow-origin <origin>]... [--allow-remote] [--simulate-ingest <rows/s>] [--memory-tables] [--table name=path]... [--gtable 'name=DIR;time=c;value=c,..;group=c,..[;schema=c:type,..]']... [--data-dir <dir>] [--default-table <name>]";
+    let file: Option<&String> = args.first().filter(|a| !a.starts_with("--"));
+    if file.is_none() && args.is_empty() {
+        return Err(USAGE.into());
+    }
+    let mut http_addr = "127.0.0.1:8080".to_string();
+    let mut pg_port: Option<u16> = None;
+    let mut ilp_port: Option<u16> = None;
+    let mut token_file: Option<std::path::PathBuf> = None;
+    let mut origins: Vec<String> = Vec::new();
+    let mut allow_remote = false;
+    let mut simulate: Option<usize> = None;
+    let mut default_table: Option<String> = file.map(|_| "t".to_string());
+    let mut gtable_args: Vec<String> = Vec::new();
+    let mut data_dir: Option<std::path::PathBuf> = None;
+    let mut durable_tables = true;
+    let mut i = if file.is_some() { 1 } else { 0 };
+    while i < args.len() {
+        match args[i].as_str() {
+            "--http" => {
+                http_addr = args.get(i + 1).ok_or("--http requires addr")?.clone();
+                i += 2;
+            }
+            "--pg-port" => {
+                pg_port = Some(
+                    args.get(i + 1)
+                        .ok_or("--pg-port requires port")?
+                        .parse::<u16>()
+                        .map_err(|e| format!("bad --pg-port: {e}"))?,
+                );
+                i += 2;
+            }
+            "--ilp-port" => {
+                ilp_port = Some(args.get(i + 1).ok_or("--ilp-port requires port")?.parse::<u16>().map_err(|e| format!("bad --ilp-port: {e}"))?);
+                i += 2;
+            }
+            "--token-file" => {
+                token_file = Some(args.get(i + 1).ok_or("--token-file requires a path")?.into());
+                i += 2;
+            }
+            "--allow-origin" => {
+                let o = args.get(i + 1).ok_or("--allow-origin requires an origin")?.trim_end_matches('/').to_string();
+                if o == "*" {
+                    return Err("--allow-origin * is not allowed; list each origin".into());
+                }
+                origins.push(o);
+                i += 2;
+            }
+            "--allow-remote" => {
+                allow_remote = true;
+                i += 1;
+            }
+            "--default-table" => {
+                default_table = Some(args.get(i + 1).ok_or("--default-table requires a table name")?.clone());
+                i += 2;
+            }
+            // The old live store is imported with the file (`<file>.live/`); its flags are
+            // accepted and have no effect.
+            "--memory-live" => i += 1,
+            "--live-dir" => i += 2,
+            "--gtable" => {
+                gtable_args.push(args.get(i + 1).ok_or("--gtable requires name=DIR;time=..;value=..;group=..[;schema=..]")?.clone());
+                i += 2;
+            }
+            "--data-dir" => {
+                data_dir = Some(args.get(i + 1).ok_or("--data-dir requires a directory")?.into());
+                i += 2;
+            }
+            "--memory-tables" => {
+                durable_tables = false;
+                i += 1;
+            }
+            "--simulate-ingest" => {
+                let r = args
+                    .get(i + 1)
+                    .ok_or("--simulate-ingest requires rows per second")?
+                    .parse::<usize>()
+                    .map_err(|e| format!("bad --simulate-ingest: {e}"))?;
+                if r == 0 || r > 2_000_000 {
+                    return Err("--simulate-ingest must be 1..=2000000 rows/s".into());
+                }
+                simulate = Some(r);
+                i += 2;
+            }
+            "--table" => i += 2,  // read by register_tables
+            other => return Err(format!("unknown serve flag: {other}\n{USAGE}")),
+        }
+    }
+    #[cfg(feature = "gpu")]
+    {
+        gpu::startup()?;
+        if std::env::var("SPEEDYDB_GPU").is_ok_and(|v| !v.eq_ignore_ascii_case("off")) {
+            eprintln!("{}", gpu::describe());
+        }
+    }
+    #[cfg(not(feature = "gpu"))]
+    if std::env::var("SPEEDYDB_GPU").is_ok_and(|v| v.eq_ignore_ascii_case("required")) {
+        return Err("SPEEDYDB_GPU=required, but this build has no GPU support (cargo build --features gpu)".into());
+    }
+    if let Some(n) = tune::note() {
+        eprintln!("{n}");
+    }
+    let sock: std::net::SocketAddr = http_addr
+        .parse()
+        .map_err(|e| format!("--http must be ip:port (e.g. 127.0.0.1:8080): {e}"))?;
+    if !sock.ip().is_loopback() && !allow_remote {
+        return Err(format!(
+            "refusing to listen on non-loopback {http_addr} without --allow-remote (put a TLS proxy in front)"
+        ));
+    }
+    let token_path = token_file
+        .or_else(|| file.map(|f| std::path::PathBuf::from(format!("{f}.tokens"))))
+        .or_else(|| data_dir.as_ref().map(|d| d.join("speedydb.tokens")))
+        .ok_or("give --token-file (or a .spdb file or --data-dir, next to which tokens are kept)")?;
+    let (mut auth, created) = catalog::AuthConfig::load_or_create_token_file(&token_path)?;
+    auth.allowed_origins = origins;
+    auth.allowed_hosts = if allow_remote { Vec::new() } else { catalog::AuthConfig::loopback_hosts(sock.port()) };
+    println!(
+        "Tokens {} {} (send `Authorization: Bearer <token>`; pgwire password = token)",
+        if created { "created in" } else { "loaded from" },
+        token_path.display()
+    );
+    let engine = sql::SqlEngine::new(sql_memory_mb())?;
+    register_tables(&engine, args)?;
+    let db = std::sync::Arc::new(engine);
+    // General tables: opened (recovering parts + WAL), adopted (a directory of Vortex files) or
+    // created from a schema; each is queryable by SQL under its name.
+    let tables = std::sync::Arc::new(gtable::Tables { data_dir: data_dir.clone(), durable: durable_tables, ..Default::default() });
+    let mut to_open: Vec<(String, std::path::PathBuf, Option<gtable::Spec>, Option<datafusion::arrow::datatypes::SchemaRef>)> = Vec::new();
+    if let Some(f) = file {
+        // The .spdb file as general table `t` (its spec and schema are in the table directory).
+        to_open.push(("t".into(), gtable::GTable::table_dir_for_spdb(Path::new(f))?, None, None));
+    }
+    for a in &gtable_args {
+        let (name, dir, spec, schema) = gtable::parse_table_arg(a)?;
+        let spec = if spec.time.is_empty() && spec.bloom.is_empty() && spec.ngram.is_empty() { None } else { Some(spec) };
+        to_open.push((name, dir, spec, schema));
+    }
+    if let Some(root) = &data_dir {
+        // tables made earlier with POST /t/<name>/create
+        if let Ok(rd) = std::fs::read_dir(root) {
+            for e in rd.flatten() {
+                let p = e.path();
+                let name = e.file_name().to_string_lossy().to_string();
+                if !name.starts_with('.') && p.join("table.spec").exists() && !to_open.iter().any(|x| x.0 == name) {
+                    to_open.push((name, p, None, None));
+                }
+            }
+        }
+    }
+    if let Some(root) = &data_dir {
+        // tables dropped by SQL whose files a crash left behind
+        let _ = std::fs::remove_dir_all(root.join(".dropped"));
+        db.set_catalog(std::sync::Arc::new(gtable::http::SqlCatalog { tables: tables.clone() }));
+    }
+    for (name, dir, spec, schema) in to_open {
+        let t0 = std::time::Instant::now();
+        let t = gtable::GTable::open(&name, &dir, spec, schema, durable_tables)?;
+        println!("Table {name}: {} rows from {} in {} ms ({} parts, {} in the tail)", t.snapshot().rows(), dir.display(), t0.elapsed().as_millis(), t.part_count(), t.tail_rows());
+        gtable::http::install(&tables, &db, t)?;
+    }
+    // materialized views, once every table is open (before ingest or SQL can reach them)
+    let views = db.reattach_views()?;
+    if views > 0 {
+        println!("Materialized views: {views} attached");
+    }
+    if let Some(p) = pg_port {
+        let pg_addr = format!("127.0.0.1:{p}");
+        let db_pg = std::sync::Arc::clone(&db);
+        let auth_pg = std::sync::Arc::new(auth.clone());
+        std::thread::spawn(move || {
+            if let Err(e) = pgwire::serve_pgwire(&pg_addr, db_pg, auth_pg) {
+                eprintln!("pgwire error: {e}");
+            }
+        });
+    }
+    if let Some(p) = ilp_port {
+        // on the same interface as HTTP (loopback unless --allow-remote)
+        let ilp_addr = std::net::SocketAddr::new(sock.ip(), p).to_string();
+        let (tables_ilp, auth_ilp) = (tables.clone(), std::sync::Arc::new(auth.clone()));
+        std::thread::spawn(move || {
+            if let Err(e) = gtable::ilp::serve_ilp(&ilp_addr, tables_ilp, auth_ilp) {
+                eprintln!("line protocol error: {e}");
+            }
+        });
+    }
+    if let Some(d) = &default_table {
+        if tables.get(d).is_none() {
+            return Err(format!("--default-table {d}: no such table"));
+        }
+    }
+    let state = std::sync::Arc::new(server::ServerState {
+        sql: db,
+        ws_clients: std::sync::Mutex::new(Vec::new()),
+        ws_pending: Default::default(),
+        metrics: Default::default(),
+        auth,
+        default_table,
+        tables,
+        user_inflight: Default::default(),
+    });
+    if let Some(rate) = simulate {
+        // Demo feed into the default table: 10 batches a second of rows with random keys seen
+        // so far and values in the range of the first rows, timestamps advancing one unit a
+        // second past the data's end.
+        let name = state.default_table.clone().ok_or("--simulate-ingest needs a default table")?;
+        let t = state.tables.get(&name).ok_or("no default table")?;
+        let mut sim = gtable::Simulator::new(&t)?;
+        println!("Simulated ingest into {name}: {rate} rows/s from time {}", sim.next_time());
+        let st = std::sync::Arc::clone(&state);
+        std::thread::spawn(move || {
+            let per_batch = rate.div_ceil(10);
+            loop {
+                std::thread::sleep(std::time::Duration::from_millis(100));
+                let body = sim.csv(&t, per_batch);
+                let (r, _) = server::table_request(&st, "POST", &format!("/t/{name}/ingest"), &Default::default(), &Default::default(), body.as_bytes(), catalog::Role::Admin);
+                if !r.status.starts_with("200") {
+                    eprintln!("simulated ingest stopped: {}", r.body);
+                    break;
+                }
+            }
+        });
+    }
+    server::serve_http(&http_addr, state)
+}
+
+/// `token add <tokens-file> <admin|writer|reader> <user>` prints a new token for the user;
+/// `token revoke <tokens-file> <user>` removes theirs. Restart the server to apply.
+fn run_token(args: &[String]) -> Result<(), String> {
+    match args {
+        [cmd, file, role, user] if cmd == "add" => {
+            let role = catalog::Role::parse(role).ok_or("role is admin, writer or reader")?;
+            let tok = catalog::add_token(Path::new(file), role, user)?;
+            println!("{tok}");
+            eprintln!("Added a {} token for {user} to {file}; restart the server to use it.", role.name());
+            Ok(())
+        }
+        [cmd, file, user] if cmd == "revoke" => {
+            let n = catalog::revoke_user(Path::new(file), user)?;
+            eprintln!("Removed {n} token(s) of {user} from {file}; restart the server to apply.");
+            Ok(())
+        }
+        _ => Err("usage: speedydb token add <tokens-file> <admin|writer|reader> <user> | token revoke <tokens-file> <user>".into()),
+    }
+}
+
+/// Freed memory kept for reuse this long (ms) before mimalloc gives it back to the system
+/// (its own default: 10). Queries free and allocate the same block-sized buffers over and over;
+/// given back at once, every new one takes page faults and zeroing (4-7% of a GROUP BY's
+/// time in `clear_page_erms`; Q16 and Q17 10-15% faster with purging off, 26 December).
+/// SPEEDYDB_KEEP_MEMORY_MS sets it (0: mimalloc's default); MIMALLOC_PURGE_DELAY wins if set.
+#[cfg(feature = "mimalloc")]
+fn keep_freed_memory() {
+    unsafe extern "C" {
+        fn mi_option_set(option: i32, value: std::ffi::c_long);
+    }
+    // mi_option_purge_delay, the same in mimalloc v2 and v3
+    const PURGE_DELAY: i32 = 15;
+    if std::env::var_os("MIMALLOC_PURGE_DELAY").is_some() {
+        return;
+    }
+    let ms = std::env::var("SPEEDYDB_KEEP_MEMORY_MS").ok().and_then(|v| v.parse::<i64>().ok()).unwrap_or(1000);
+    if ms > 0 {
+        // SAFETY: sets one option of the allocator in use; any value is valid
+        unsafe { mi_option_set(PURGE_DELAY, ms as std::ffi::c_long) };
+    }
+}
+
+fn main() {
+    #[cfg(feature = "mimalloc")]
+    keep_freed_memory();
+    let args: Vec<String> = std::env::args().skip(1).collect();
+    match args.first().map(String::as_str) {
+        Some("token") => {
+            if let Err(e) = run_token(&args[1..]) {
+                eprintln!("error: {e}");
+                std::process::exit(2);
+            }
+        }
+        #[cfg(feature = "gpu")]
+        Some("gpu") => {
+            // speedydb gpu: the adapter the GPU path would use and what it did
+            if let Err(e) = gpu::startup() {
+                eprintln!("error: {e}");
+                std::process::exit(2);
+            }
+            println!("{}", gpu::describe());
+        }
+        Some("tune") => {
+            if let Err(e) = tune::run(&args[1..]) {
+                eprintln!("error: {e}");
+                std::process::exit(2);
+            }
+        }
+        Some("serve") => {
+            if let Err(e) = run_serve(&args[1..]) {
+                eprintln!("error: {e}");
+                std::process::exit(2);
+            }
+        }
+        Some("sql") => {
+            if let Err(e) = run_sql(&args[1..]) {
+                eprintln!("error: {e}");
+                std::process::exit(2);
+            }
+        }
+        Some("spb-index") => {
+            // writes an SPB table's footer index (imports write it; this is for tables imported
+            // before it existed, or whose parts were changed by hand)
+            let r = match args.get(1) {
+                Some(dir) => {
+                    let dir = std::path::Path::new(dir);
+                    spb::table::part_paths(dir).and_then(|p| spb::file::write_index(dir, &p).map(|_| p.len()))
+                }
+                None => Err("usage: speedydb spb-index <table directory>".into()),
+            };
+            match r {
+                Ok(n) => println!("{{\"op\":\"spb-index\",\"parts\":{n}}}"),
+                Err(e) => {
+                    eprintln!("error: {e}");
+                    std::process::exit(2);
+                }
+            }
+        }
+        Some("sql-batch") => {
+            if let Err(e) = run_sql_batch(&args[1..]) {
+                eprintln!("error: {e}");
+                std::process::exit(2);
+            }
+        }
+        // bytes of an SPB table by column and encoding
+        Some("spb-info") => {
+            match args.get(1).ok_or("usage: speedydb spb-info <dir>".to_string()).and_then(|d| spb::file::info(Path::new(d))) {
+                Ok(text) => print!("{text}"),
+                Err(e) => {
+                    eprintln!("error: {e}");
+                    std::process::exit(2);
+                }
+            }
+        }
+        // Phase 2, S1: our blocks against Vortex on one table (docs/PLAN_PHASE2_STORAGE.md)
+        #[cfg(feature = "probe")]
+        Some("probe-group") => {
+            if let Err(e) = spb::probe_group::run(&args[1..]) {
+                eprintln!("error: {e}");
+                std::process::exit(2);
+            }
+        }
+        #[cfg(feature = "probe")]
+        Some("probe-text") => {
+            if let Err(e) = sql::probe_text::run(&args[1..]) {
+                eprintln!("error: {e}");
+                std::process::exit(2);
+            }
+        }
+        #[cfg(feature = "probe")]
+        Some("probe-storage") => {
+            if let Err(e) = sql::probe::run(&args[1..]) {
+                eprintln!("error: {e}");
+                std::process::exit(2);
+            }
+        }
+        #[cfg(feature = "vortex")]
+        Some("import") => {
+            if let Err(e) = run_import(&args[1..]) {
+                eprintln!("error: {e}");
+                std::process::exit(2);
+            }
+        }
+        Some("text-order") => {
+            // speedydb text-order <table_dir>: writes the sort order of each text dictionary
+            // that has none (tables imported before the import wrote them).
+            let Some(dir) = args.get(1) else {
+                eprintln!("usage: speedydb text-order <table_dir>");
+                std::process::exit(2);
+            };
+            let t0 = std::time::Instant::now();
+            match sql::codes::add_orders(Path::new(dir)) {
+                Ok(n) => println!("{{\"op\":\"text-order\",\"written\":{n},\"ms\":{:.1}}}", t0.elapsed().as_secs_f64() * 1e3),
+                Err(e) => {
+                    eprintln!("error: {e}");
+                    std::process::exit(2);
+                }
+            }
+        }
+        Some("text-dicts") => {
+            // speedydb text-dicts <table_dir>: rewrites the table's text dictionaries in the
+            // current layout (256-text blocks with a trained zstd dictionary; codes unchanged).
+            let Some(dir) = args.get(1) else {
+                eprintln!("usage: speedydb text-dicts <table_dir>");
+                std::process::exit(2);
+            };
+            let t0 = std::time::Instant::now();
+            match sql::codes::rewrite_dicts(Path::new(dir)) {
+                Ok(n) => println!("{{\"op\":\"text-dicts\",\"rewritten\":{n},\"ms\":{:.1}}}", t0.elapsed().as_secs_f64() * 1e3),
+                Err(e) => {
+                    eprintln!("error: {e}");
+                    std::process::exit(2);
+                }
+            }
+        }
+        Some("import-spdb") => {
+            // speedydb import-spdb <in.spdb> <table_dir>: the dashboard file as a general table.
+            let (Some(src), Some(dst)) = (args.get(1), args.get(2)) else {
+                eprintln!("usage: speedydb import-spdb <in.spdb> <table_dir>");
+                std::process::exit(2);
+            };
+            let t0 = std::time::Instant::now();
+            match gtable::GTable::import_spdb(Path::new(src), Path::new(dst)) {
+                Ok(rows) => println!("{{\"op\":\"import-spdb\",\"rows\":{rows},\"ms\":{:.1}}}", t0.elapsed().as_secs_f64() * 1e3),
+                Err(e) => {
+                    eprintln!("error: {e}");
+                    std::process::exit(2);
+                }
+            }
+        }
+        _ => {
+            eprintln!("usage: speedydb <serve|sql|sql-batch|import|import-spdb|spb-index|tune|token> ... (each prints its own usage)");
+            std::process::exit(2);
+        }
+    }
+}

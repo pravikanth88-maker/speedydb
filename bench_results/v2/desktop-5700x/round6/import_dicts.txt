@@ -1,0 +1,6 @@
+old      exit=0   33.2 s  table 3128376030 bytes  dicts 481820683 bytes
+new      exit=0   35.1 s  table 3126176405 bytes  dicts 487573186 bytes
+old      exit=0   26.5 s  table 3121604437 bytes  dicts 481833730 bytes
+new      exit=0   30.2 s  table 3127358903 bytes  dicts 484750308 bytes
+old      exit=0   24.5 s  table 3121576900 bytes  dicts 481595889 bytes
+new      exit=0   29.3 s  table 3121144015 bytes  dicts 486444220 bytes

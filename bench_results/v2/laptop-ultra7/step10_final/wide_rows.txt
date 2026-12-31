@@ -1,0 +1,18 @@
+== limit 0 MB/s
+reading rows
+ingest 1 new         661k rows/s  p99    176 ms  disk    322 MB
+SpeedyDB HTTP/WS server listening on http://127.0.0.1:9100
+Table h: 4000000 rows from /work/live_codes/new/d/h in 33 ms (2 parts, 0 in the tail)
+SpeedyDB HTTP/WS server listening on http://127.0.0.1:9100
+
+disk writes: 1458 MB in 25 s, busiest seconds [247, 206, 172, 156, 140] MB, median of the 30 busiest 23 MB, exit 0
+== limit 20 MB/s
+reading rows
+ingest 1 new         706k rows/s  p99    181 ms  disk    323 MB
+SpeedyDB HTTP/WS server listening on http://127.0.0.1:9100
+Table h: 4000000 rows from /work/live_codes/new/d/h in 86 ms (2 parts, 0 in the tail)
+SpeedyDB HTTP/WS server listening on http://127.0.0.1:9100
+
+disk writes: 1358 MB in 42 s, busiest seconds [228, 176, 170, 143, 118] MB, median of the 30 busiest 21 MB, exit 0
+
+[exited with code 0]

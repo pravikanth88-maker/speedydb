@@ -1,0 +1,12 @@
+[package]
+name = "speedydb-wasm"
+version = "0.5.0"
+edition = "2024"
+description = "SpeedyDB browser-side wasm32 columnar analytics & SQL core (OPFS-ready)"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[profile.release]
+opt-level = "s"
+lto = true

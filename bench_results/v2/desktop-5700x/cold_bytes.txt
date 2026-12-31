@@ -1,0 +1,5 @@
+Q1 cold 10381 ms, read from disk 610 MB
+Q2 cold 17931 ms, read from disk 959 MB
+Q8 cold 14205 ms, read from disk 615 MB
+Q4 cold 22374 ms, read from disk 1412 MB
+Q7 cold 11775 ms, read from disk 613 MB

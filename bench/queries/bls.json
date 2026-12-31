@@ -1,0 +1,8 @@
+[
+  {"name": "full_scan",      "ts_lo": 0,     "ts_hi": 40000, "val_min": -1000000.0, "row_dim": 0, "col_dim": 0},
+  {"name": "slice_10pct",    "ts_lo": 18262, "ts_hi": 18627, "val_min": -1000000.0, "row_dim": 0, "col_dim": 0},
+  {"name": "slice_1pct",     "ts_lo": 18262, "ts_hi": 18293, "val_min": -1000000.0, "row_dim": 0, "col_dim": 0},
+  {"name": "high_val",       "ts_lo": 0,     "ts_hi": 40000, "val_min": 5000.0,     "row_dim": 0, "col_dim": 0},
+  {"name": "cube_year_band", "ts_lo": 0,     "ts_hi": 40000, "val_min": -1000000.0, "row_dim": 1, "col_dim": 1},
+  {"name": "cube_reg_none",  "ts_lo": 0,     "ts_hi": 40000, "val_min": -1000000.0, "row_dim": 2, "col_dim": 2}
+]

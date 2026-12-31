@@ -1,0 +1,7 @@
+-- Q26: 349.4 ms
+SELECT "SearchPhrase" FROM hits WHERE "SearchPhrase" <> '' ORDER BY "SearchPhrase" LIMIT 10;
+
+SortPreservingMergeExec: [SearchPhrase@0 ASC NULLS LAST], fetch=10, metrics=[output_rows=10, elapsed_compute=27.41µs, output_bytes=6.4 MB, output_batches=1]
+  SortExec: TopK(fetch=10), expr=[SearchPhrase@0 ASC NULLS LAST], preserve_partitioning=[true], filter=[SearchPhrase@0 < $_posle s ценариношенком], metrics=[output_rows=121, elapsed_compute=66.13ms, output_bytes=92.8 MB, output_batches=16, row_replacements=235]
+    SpbScanExec: files=38, blocks=1526, columns=[SearchPhrase], filter=SearchPhrase@0 != , skip_by=[DynamicFilter [ SearchPhrase@0 < $_posle s ценариношенком ]], metrics=[]
+

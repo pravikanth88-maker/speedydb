@@ -1,0 +1,426 @@
+{
+ "benchmark": "clickbench-43",
+ "machine": "d7d483dbff6c",
+ "platform": "Linux-6.6.87.2-microsoft-standard-WSL2-x86_64-with-glibc2.36",
+ "python": "3.11.2",
+ "cpu_count": 14,
+ "threads": "each engine's default (all cores)",
+ "import": {
+  "op": "import",
+  "input": "/work/parquet/hits.parquet",
+  "output": "/work/hits_vx",
+  "rows": 99997497,
+  "parts": 44,
+  "bytes": 12796641808,
+  "part_mb": 256,
+  "ms": 155623.1,
+  "peak_rss_mb": 5986,
+  "parquet_bytes": 14779976446
+ },
+ "duckdb_version": "2.0.1",
+ "results": [
+  {
+   "q": 1,
+   "sql": "SELECT COUNT(*) FROM hits;",
+   "speedydb_first_ms": 26.6897,
+   "speedydb_hot_ms": 2.7616,
+   "duckdb_first_ms": 53.85132100127521,
+   "duckdb_hot_ms": 48.47061200052849,
+   "answers": "equal"
+  },
+  {
+   "q": 2,
+   "sql": "SELECT COUNT(*) FROM hits WHERE \"AdvEngineID\" <> 0;",
+   "speedydb_first_ms": 53.788,
+   "speedydb_hot_ms": 21.3753,
+   "duckdb_first_ms": 73.96864399925107,
+   "duckdb_hot_ms": 62.31358099830686,
+   "answers": "equal"
+  },
+  {
+   "q": 3,
+   "sql": "SELECT SUM(\"AdvEngineID\"), COUNT(*), AVG(\"ResolutionWidth\") FROM hits;",
+   "speedydb_first_ms": 120.9603,
+   "speedydb_hot_ms": 86.2905,
+   "duckdb_first_ms": 138.3615650011052,
+   "duckdb_hot_ms": 129.80993100063642,
+   "answers": "equal"
+  },
+  {
+   "q": 4,
+   "sql": "SELECT AVG(\"UserID\") FROM hits;",
+   "speedydb_first_ms": 193.3404,
+   "speedydb_hot_ms": 128.4638,
+   "duckdb_first_ms": 277.1502079995116,
+   "duckdb_hot_ms": 232.3409319978964,
+   "answers": "equal"
+  },
+  {
+   "q": 5,
+   "sql": "SELECT COUNT(DISTINCT \"UserID\") FROM hits;",
+   "speedydb_first_ms": 1524.768,
+   "speedydb_hot_ms": 1470.0229,
+   "duckdb_first_ms": 1127.2682439994242,
+   "duckdb_hot_ms": 873.0450260009093,
+   "answers": "equal"
+  },
+  {
+   "q": 6,
+   "sql": "SELECT COUNT(DISTINCT \"SearchPhrase\") FROM hits;",
+   "speedydb_first_ms": 1781.5986,
+   "speedydb_hot_ms": 1481.3222,
+   "duckdb_first_ms": 1793.2821229987894,
+   "duckdb_hot_ms": 1222.0422939972195,
+   "answers": "equal"
+  },
+  {
+   "q": 7,
+   "sql": "SELECT MIN(\"EventDate\"), MAX(\"EventDate\") FROM hits;",
+   "speedydb_first_ms": 10.1383,
+   "speedydb_hot_ms": 3.5843,
+   "duckdb_first_ms": 104.46163100277772,
+   "duckdb_hot_ms": 87.65850299823796,
+   "answers": "equal"
+  },
+  {
+   "q": 8,
+   "sql": "SELECT \"AdvEngineID\", COUNT(*) FROM hits WHERE \"AdvEngineID\" <> 0 GROUP BY \"AdvEngineID\" ORDER BY COUNT(*) DESC;",
+   "speedydb_first_ms": 49.5532,
+   "speedydb_hot_ms": 37.9876,
+   "duckdb_first_ms": 101.07245100152795,
+   "duckdb_hot_ms": 83.95752599972184,
+   "answers": "equal"
+  },
+  {
+   "q": 9,
+   "sql": "SELECT \"RegionID\", COUNT(DISTINCT \"UserID\") AS u FROM hits GROUP BY \"RegionID\" ORDER BY u DESC LIMIT 10;",
+   "speedydb_first_ms": 1872.2306,
+   "speedydb_hot_ms": 1987.8861,
+   "duckdb_first_ms": 1269.764861001022,
+   "duckdb_hot_ms": 953.1792639972991,
+   "answers": "equal"
+  },
+  {
+   "q": 10,
+   "sql": "SELECT \"RegionID\", SUM(\"AdvEngineID\"), COUNT(*) AS c, AVG(\"ResolutionWidth\"), COUNT(DISTINCT \"UserID\") FROM hits GROUP BY \"RegionID\" ORDER BY c DESC LIMIT 10;",
+   "speedydb_first_ms": 2021.668,
+   "speedydb_hot_ms": 1638.9332,
+   "duckdb_first_ms": 1247.4881439993624,
+   "duckdb_hot_ms": 1332.7272679998714,
+   "answers": "equal"
+  },
+  {
+   "q": 11,
+   "sql": "SELECT \"MobilePhoneModel\", COUNT(DISTINCT \"UserID\") AS u FROM hits WHERE \"MobilePhoneModel\" <> '' GROUP BY \"MobilePhoneModel\" ORDER BY u DESC LIMIT 10;",
+   "speedydb_first_ms": 204.9383,
+   "speedydb_hot_ms": 181.1034,
+   "duckdb_first_ms": 329.59303799725603,
+   "duckdb_hot_ms": 290.7119060000696,
+   "answers": "equal"
+  },
+  {
+   "q": 12,
+   "sql": "SELECT \"MobilePhone\", \"MobilePhoneModel\", COUNT(DISTINCT \"UserID\") AS u FROM hits WHERE \"MobilePhoneModel\" <> '' GROUP BY \"MobilePhone\", \"MobilePhoneModel\" ORDER BY u DESC LIMIT 10;",
+   "speedydb_first_ms": 238.3636,
+   "speedydb_hot_ms": 222.5734,
+   "duckdb_first_ms": 403.10096699977294,
+   "duckdb_hot_ms": 392.1355060010683,
+   "answers": "equal"
+  },
+  {
+   "q": 13,
+   "sql": "SELECT \"SearchPhrase\", COUNT(*) AS c FROM hits WHERE \"SearchPhrase\" <> '' GROUP BY \"SearchPhrase\" ORDER BY c DESC LIMIT 10;",
+   "speedydb_first_ms": 1353.1133,
+   "speedydb_hot_ms": 1325.9068,
+   "duckdb_first_ms": 1493.6853889994381,
+   "duckdb_hot_ms": 1233.9357950004342,
+   "answers": "equal"
+  },
+  {
+   "q": 14,
+   "sql": "SELECT \"SearchPhrase\", COUNT(DISTINCT \"UserID\") AS u FROM hits WHERE \"SearchPhrase\" <> '' GROUP BY \"SearchPhrase\" ORDER BY u DESC LIMIT 10;",
+   "speedydb_first_ms": 1777.6366,
+   "speedydb_hot_ms": 1665.2909,
+   "duckdb_first_ms": 2247.2280759975547,
+   "duckdb_hot_ms": 2194.288261998736,
+   "answers": "equal"
+  },
+  {
+   "q": 15,
+   "sql": "SELECT \"SearchEngineID\", \"SearchPhrase\", COUNT(*) AS c FROM hits WHERE \"SearchPhrase\" <> '' GROUP BY \"SearchEngineID\", \"SearchPhrase\" ORDER BY c DESC LIMIT 10;",
+   "speedydb_first_ms": 1442.0,
+   "speedydb_hot_ms": 1253.585,
+   "duckdb_first_ms": 1523.4812310009147,
+   "duckdb_hot_ms": 1518.5318240000925,
+   "answers": "equal"
+  },
+  {
+   "q": 16,
+   "sql": "SELECT \"UserID\", COUNT(*) FROM hits GROUP BY \"UserID\" ORDER BY COUNT(*) DESC LIMIT 10;",
+   "speedydb_first_ms": 1674.7232,
+   "speedydb_hot_ms": 1490.966,
+   "duckdb_first_ms": 1105.434723001963,
+   "duckdb_hot_ms": 1009.3189359977259,
+   "answers": "equal"
+  },
+  {
+   "q": 17,
+   "sql": "SELECT \"UserID\", \"SearchPhrase\", COUNT(*) FROM hits GROUP BY \"UserID\", \"SearchPhrase\" ORDER BY COUNT(*) DESC LIMIT 10;",
+   "speedydb_first_ms": 3852.0653,
+   "speedydb_hot_ms": 3697.8507,
+   "duckdb_first_ms": 3125.3373799991095,
+   "duckdb_hot_ms": 2785.421522999968,
+   "answers": "equal"
+  },
+  {
+   "q": 18,
+   "sql": "SELECT \"UserID\", \"SearchPhrase\", COUNT(*) FROM hits GROUP BY \"UserID\", \"SearchPhrase\" LIMIT 10;",
+   "speedydb_first_ms": 3508.5153,
+   "speedydb_hot_ms": 3564.4392,
+   "duckdb_first_ms": 2809.9008960016363,
+   "duckdb_hot_ms": 2343.1816559968865,
+   "answers": "any rows valid (LIMIT without ORDER BY)"
+  },
+  {
+   "q": 19,
+   "sql": "SELECT \"UserID\", extract(minute FROM to_timestamp_seconds(\"EventTime\")) AS m, \"SearchPhrase\", COUNT(*) FROM hits GROUP BY \"UserID\", m, \"SearchPhrase\" ORDER BY COUNT(*) DESC LIMIT 10;",
+   "speedydb_first_ms": 7812.9271,
+   "speedydb_hot_ms": 7420.754,
+   "duckdb_first_ms": 7620.967065002333,
+   "duckdb_hot_ms": 5546.274622000055,
+   "answers": "equal"
+  },
+  {
+   "q": 20,
+   "sql": "SELECT \"UserID\" FROM hits WHERE \"UserID\" = 435090932899640449;",
+   "speedydb_first_ms": 93.8527,
+   "speedydb_hot_ms": 58.5832,
+   "duckdb_first_ms": 151.37366099952487,
+   "duckdb_hot_ms": 155.76963200146565,
+   "answers": "equal"
+  },
+  {
+   "q": 21,
+   "sql": "SELECT COUNT(*) FROM hits WHERE \"URL\" LIKE '%google%';",
+   "speedydb_first_ms": 1186.1972,
+   "speedydb_hot_ms": 565.3475,
+   "duckdb_first_ms": 3549.1644159992575,
+   "duckdb_hot_ms": 2455.6266510007845,
+   "answers": "equal"
+  },
+  {
+   "q": 22,
+   "sql": "SELECT \"SearchPhrase\", MIN(\"URL\"), COUNT(*) AS c FROM hits WHERE \"URL\" LIKE '%google%' AND \"SearchPhrase\" <> '' GROUP BY \"SearchPhrase\" ORDER BY c DESC LIMIT 10;",
+   "speedydb_first_ms": 1531.0122,
+   "speedydb_hot_ms": 1420.6743,
+   "duckdb_first_ms": 2558.2510250023915,
+   "duckdb_hot_ms": 2434.437528001581,
+   "answers": "equal up to ties"
+  },
+  {
+   "q": 23,
+   "sql": "SELECT \"SearchPhrase\", MIN(\"URL\"), MIN(\"Title\"), COUNT(*) AS c, COUNT(DISTINCT \"UserID\") FROM hits WHERE \"Title\" LIKE '%Google%' AND \"URL\" NOT LIKE '%.google.%' AND \"SearchPhrase\" <> '' GROUP BY \"SearchPhrase\" ORDER BY c DESC LIMIT 10;",
+   "speedydb_first_ms": 3889.1307,
+   "speedydb_hot_ms": 2563.5504,
+   "duckdb_first_ms": 5789.543175997096,
+   "duckdb_hot_ms": 4594.4506540035945,
+   "answers": "equal"
+  },
+  {
+   "q": 24,
+   "sql": "SELECT * FROM hits WHERE \"URL\" LIKE '%google%' ORDER BY \"EventTime\" LIMIT 10;",
+   "speedydb_first_ms": 12713.6821,
+   "speedydb_hot_ms": 9436.0302,
+   "duckdb_first_ms": 3320.7483110018075,
+   "duckdb_hot_ms": 1154.8636080005963,
+   "answers": "equal"
+  },
+  {
+   "q": 25,
+   "sql": "SELECT \"SearchPhrase\" FROM hits WHERE \"SearchPhrase\" <> '' ORDER BY \"EventTime\" LIMIT 10;",
+   "speedydb_first_ms": 473.1195,
+   "speedydb_hot_ms": 274.9394,
+   "duckdb_first_ms": 358.59368099772837,
+   "duckdb_hot_ms": 270.282273999328,
+   "answers": "equal up to ties"
+  },
+  {
+   "q": 26,
+   "sql": "SELECT \"SearchPhrase\" FROM hits WHERE \"SearchPhrase\" <> '' ORDER BY \"SearchPhrase\" LIMIT 10;",
+   "speedydb_first_ms": 313.3841,
+   "speedydb_hot_ms": 324.5128,
+   "duckdb_first_ms": 721.9666429991776,
+   "duckdb_hot_ms": 682.8032899975369,
+   "answers": "equal"
+  },
+  {
+   "q": 27,
+   "sql": "SELECT \"SearchPhrase\" FROM hits WHERE \"SearchPhrase\" <> '' ORDER BY \"EventTime\", \"SearchPhrase\" LIMIT 10;",
+   "speedydb_first_ms": 313.1673,
+   "speedydb_hot_ms": 308.7183,
+   "duckdb_first_ms": 353.07243799979915,
+   "duckdb_hot_ms": 271.92662000015844,
+   "answers": "equal"
+  },
+  {
+   "q": 28,
+   "sql": "SELECT \"CounterID\", AVG(octet_length(\"URL\")) AS l, COUNT(*) AS c FROM hits WHERE \"URL\" <> '' GROUP BY \"CounterID\" HAVING COUNT(*) > 100000 ORDER BY l DESC LIMIT 25;",
+   "speedydb_first_ms": 2074.6897,
+   "speedydb_hot_ms": 1435.3675,
+   "duckdb_first_ms": 3062.643609002407,
+   "duckdb_hot_ms": 2244.972507000057,
+   "answers": "equal"
+  },
+  {
+   "q": 29,
+   "sql": "SELECT REGEXP_REPLACE(\"Referer\", '^https?://(?:www\\.)?([^/]+)/.*$', '\\1') AS k, AVG(octet_length(\"Referer\")) AS l, COUNT(*) AS c, MIN(\"Referer\") FROM hits WHERE \"Referer\" <> '' GROUP BY k HAVING COUNT(*) > 100000 ORDER BY l DESC LIMIT 25;",
+   "speedydb_first_ms": 11929.1164,
+   "speedydb_hot_ms": 9302.3935,
+   "duckdb_first_ms": 23348.10440900037,
+   "duckdb_hot_ms": 21294.22105100093,
+   "answers": "equal"
+  },
+  {
+   "q": 30,
+   "sql": "SELECT SUM(\"ResolutionWidth\"), SUM(\"ResolutionWidth\" + 1), SUM(\"ResolutionWidth\" + 2), SUM(\"ResolutionWidth\" + 3), SUM(\"ResolutionWidth\" + 4), SUM(\"ResolutionWidth\" + 5), SUM(\"ResolutionWidth\" + 6), SUM(\"ResolutionWidth\" + 7), SUM(\"ResolutionWidth\" + 8), SUM(\"ResolutionWidth\" + 9), SUM(\"ResolutionWidth\" + 10), SUM(\"ResolutionWidth\" + 11), SUM(\"ResolutionWidth\" + 12), SUM(\"ResolutionWidth\" + 13), SUM(\"ResolutionWidth\" + 14), SUM(\"ResolutionWidth\" + 15), SUM(\"ResolutionWidth\" + 16), SUM(\"ResolutionWidth\" + 17), SUM(\"ResolutionWidth\" + 18), SUM(\"ResolutionWidth\" + 19), SUM(\"ResolutionWidth\" + 20), SUM(\"ResolutionWidth\" + 21), SUM(\"ResolutionWidth\" + 22), SUM(\"ResolutionWidth\" + 23), SUM(\"ResolutionWidth\" + 24), SUM(\"ResolutionWidth\" + 25), SUM(\"ResolutionWidth\" + 26), SUM(\"ResolutionWidth\" + 27), SUM(\"ResolutionWidth\" + 28), SUM(\"ResolutionWidth\" + 29), SUM(\"ResolutionWidth\" + 30), SUM(\"ResolutionWidth\" + 31), SUM(\"ResolutionWidth\" + 32), SUM(\"ResolutionWidth\" + 33), SUM(\"ResolutionWidth\" + 34), SUM(\"ResolutionWidth\" + 35), SUM(\"ResolutionWidth\" + 36), SUM(\"ResolutionWidth\" + 37), SUM(\"ResolutionWidth\" + 38), SUM(\"ResolutionWidth\" + 39), SUM(\"ResolutionWidth\" + 40), SUM(\"ResolutionWidth\" + 41), SUM(\"ResolutionWidth\" + 42), SUM(\"ResolutionWidth\" + 43), SUM(\"ResolutionWidth\" + 44), SUM(\"ResolutionWidth\" + 45), SUM(\"ResolutionWidth\" + 46), SUM(\"ResolutionWidth\" + 47), SUM(\"ResolutionWidth\" + 48), SUM(\"ResolutionWidth\" + 49), SUM(\"ResolutionWidth\" + 50), SUM(\"ResolutionWidth\" + 51), SUM(\"ResolutionWidth\" + 52), SUM(\"ResolutionWidth\" + 53), SUM(\"ResolutionWidth\" + 54), SUM(\"ResolutionWidth\" + 55), SUM(\"ResolutionWidth\" + 56), SUM(\"ResolutionWidth\" + 57), SUM(\"ResolutionWidth\" + 58), SUM(\"ResolutionWidth\" + 59), SUM(\"ResolutionWidth\" + 60), SUM(\"ResolutionWidth\" + 61), SUM(\"ResolutionWidth\" + 62), SUM(\"ResolutionWidth\" + 63), SUM(\"ResolutionWidth\" + 64), SUM(\"ResolutionWidth\" + 65), SUM(\"ResolutionWidth\" + 66), SUM(\"ResolutionWidth\" + 67), SUM(\"ResolutionWidth\" + 68), SUM(\"ResolutionWidth\" + 69), SUM(\"ResolutionWidth\" + 70), SUM(\"ResolutionWidth\" + 71), SUM(\"ResolutionWidth\" + 72), SUM(\"ResolutionWidth\" + 73), SUM(\"ResolutionWidth\" + 74), SUM(\"ResolutionWidth\" + 75), SUM(\"ResolutionWidth\" + 76), SUM(\"ResolutionWidth\" + 77), SUM(\"ResolutionWidth\" + 78), SUM(\"ResolutionWidth\" + 79), SUM(\"ResolutionWidth\" + 80), SUM(\"ResolutionWidth\" + 81), SUM(\"ResolutionWidth\" + 82), SUM(\"ResolutionWidth\" + 83), SUM(\"ResolutionWidth\" + 84), SUM(\"ResolutionWidth\" + 85), SUM(\"ResolutionWidth\" + 86), SUM(\"ResolutionWidth\" + 87), SUM(\"ResolutionWidth\" + 88), SUM(\"ResolutionWidth\" + 89) FROM hits;",
+   "speedydb_first_ms": 213.628,
+   "speedydb_hot_ms": 96.6865,
+   "duckdb_first_ms": 182.4097989992879,
+   "duckdb_hot_ms": 118.32379900079104,
+   "answers": "equal"
+  },
+  {
+   "q": 31,
+   "sql": "SELECT \"SearchEngineID\", \"ClientIP\", COUNT(*) AS c, SUM(\"IsRefresh\"), AVG(\"ResolutionWidth\") FROM hits WHERE \"SearchPhrase\" <> '' GROUP BY \"SearchEngineID\", \"ClientIP\" ORDER BY c DESC LIMIT 10;",
+   "speedydb_first_ms": 1118.0762,
+   "speedydb_hot_ms": 938.6097,
+   "duckdb_first_ms": 2011.134607000713,
+   "duckdb_hot_ms": 1492.1934750018409,
+   "answers": "equal"
+  },
+  {
+   "q": 32,
+   "sql": "SELECT \"WatchID\", \"ClientIP\", COUNT(*) AS c, SUM(\"IsRefresh\"), AVG(\"ResolutionWidth\") FROM hits WHERE \"SearchPhrase\" <> '' GROUP BY \"WatchID\", \"ClientIP\" ORDER BY c DESC LIMIT 10;",
+   "speedydb_first_ms": 1350.0139,
+   "speedydb_hot_ms": 916.1168,
+   "duckdb_first_ms": 2736.3996010026312,
+   "duckdb_hot_ms": 1808.1454380007926,
+   "answers": "equal up to ties"
+  },
+  {
+   "q": 33,
+   "sql": "SELECT \"WatchID\", \"ClientIP\", COUNT(*) AS c, SUM(\"IsRefresh\"), AVG(\"ResolutionWidth\") FROM hits GROUP BY \"WatchID\", \"ClientIP\" ORDER BY c DESC LIMIT 10;",
+   "speedydb_first_ms": 7734.0998,
+   "speedydb_hot_ms": 7576.7962,
+   "duckdb_first_ms": 9827.382177998516,
+   "duckdb_hot_ms": 6773.873766000179,
+   "answers": "equal up to ties"
+  },
+  {
+   "q": 34,
+   "sql": "SELECT \"URL\", COUNT(*) AS c FROM hits GROUP BY \"URL\" ORDER BY c DESC LIMIT 10;",
+   "speedydb_first_ms": 11101.963,
+   "speedydb_hot_ms": 7751.4327,
+   "duckdb_first_ms": 8363.442125999427,
+   "duckdb_hot_ms": 6875.999803000013,
+   "answers": "equal"
+  },
+  {
+   "q": 35,
+   "sql": "SELECT 1, \"URL\", COUNT(*) AS c FROM hits GROUP BY 1, \"URL\" ORDER BY c DESC LIMIT 10;",
+   "speedydb_first_ms": 11720.9267,
+   "speedydb_hot_ms": 8638.9358,
+   "duckdb_first_ms": 12274.218178998126,
+   "duckdb_hot_ms": 7491.557344001194,
+   "answers": "equal"
+  },
+  {
+   "q": 36,
+   "sql": "SELECT \"ClientIP\", \"ClientIP\" - 1, \"ClientIP\" - 2, \"ClientIP\" - 3, COUNT(*) AS c FROM hits GROUP BY \"ClientIP\", \"ClientIP\" - 1, \"ClientIP\" - 2, \"ClientIP\" - 3 ORDER BY c DESC LIMIT 10;",
+   "speedydb_first_ms": 2581.3445,
+   "speedydb_hot_ms": 1552.0636,
+   "duckdb_first_ms": 1180.516782002087,
+   "duckdb_hot_ms": 1088.7078650011972,
+   "answers": "equal"
+  },
+  {
+   "q": 37,
+   "sql": "SELECT \"URL\", COUNT(*) AS PageViews FROM hits WHERE \"CounterID\" = 62 AND \"EventDate\" >= '2013-07-01' AND \"EventDate\" <= '2013-07-31' AND \"DontCountHits\" = 0 AND \"IsRefresh\" = 0 AND \"URL\" <> '' GROUP BY \"URL\" ORDER BY PageViews DESC LIMIT 10;",
+   "speedydb_first_ms": 323.2187,
+   "speedydb_hot_ms": 174.2108,
+   "duckdb_first_ms": 243.21548400257598,
+   "duckdb_hot_ms": 166.97576999649755,
+   "answers": "equal"
+  },
+  {
+   "q": 38,
+   "sql": "SELECT \"Title\", COUNT(*) AS PageViews FROM hits WHERE \"CounterID\" = 62 AND \"EventDate\" >= '2013-07-01' AND \"EventDate\" <= '2013-07-31' AND \"DontCountHits\" = 0 AND \"IsRefresh\" = 0 AND \"Title\" <> '' GROUP BY \"Title\" ORDER BY PageViews DESC LIMIT 10;",
+   "speedydb_first_ms": 113.0809,
+   "speedydb_hot_ms": 88.2678,
+   "duckdb_first_ms": 165.59161999975913,
+   "duckdb_hot_ms": 140.9430940002494,
+   "answers": "equal"
+  },
+  {
+   "q": 39,
+   "sql": "SELECT \"URL\", COUNT(*) AS PageViews FROM hits WHERE \"CounterID\" = 62 AND \"EventDate\" >= '2013-07-01' AND \"EventDate\" <= '2013-07-31' AND \"IsRefresh\" = 0 AND \"IsLink\" <> 0 AND \"IsDownload\" = 0 GROUP BY \"URL\" ORDER BY PageViews DESC LIMIT 10 OFFSET 1000;",
+   "speedydb_first_ms": 104.4844,
+   "speedydb_hot_ms": 108.5997,
+   "duckdb_first_ms": 140.74239600086003,
+   "duckdb_hot_ms": 113.50806400150759,
+   "answers": "equal up to ties"
+  },
+  {
+   "q": 40,
+   "sql": "SELECT \"TraficSourceID\", \"SearchEngineID\", \"AdvEngineID\", CASE WHEN (\"SearchEngineID\" = 0 AND \"AdvEngineID\" = 0) THEN \"Referer\" ELSE '' END AS Src, \"URL\" AS Dst, COUNT(*) AS PageViews FROM hits WHERE \"CounterID\" = 62 AND \"EventDate\" >= '2013-07-01' AND \"EventDate\" <= '2013-07-31' AND \"IsRefresh\" = 0 GROUP BY \"TraficSourceID\", \"SearchEngineID\", \"AdvEngineID\", Src, Dst ORDER BY PageViews DESC LIMIT 10 OFFSET 1000;",
+   "speedydb_first_ms": 456.9444,
+   "speedydb_hot_ms": 361.7599,
+   "duckdb_first_ms": 519.5399859985628,
+   "duckdb_hot_ms": 331.0525550004968,
+   "answers": "equal up to ties"
+  },
+  {
+   "q": 41,
+   "sql": "SELECT \"URLHash\", \"EventDate\", COUNT(*) AS PageViews FROM hits WHERE \"CounterID\" = 62 AND \"EventDate\" >= '2013-07-01' AND \"EventDate\" <= '2013-07-31' AND \"IsRefresh\" = 0 AND \"TraficSourceID\" IN (-1, 6) AND \"RefererHash\" = 3594120000172545465 GROUP BY \"URLHash\", \"EventDate\" ORDER BY PageViews DESC LIMIT 10 OFFSET 100;",
+   "speedydb_first_ms": 79.2283,
+   "speedydb_hot_ms": 62.0785,
+   "duckdb_first_ms": 124.66785400101799,
+   "duckdb_hot_ms": 103.99184300331399,
+   "answers": "equal up to ties"
+  },
+  {
+   "q": 42,
+   "sql": "SELECT \"WindowClientWidth\", \"WindowClientHeight\", COUNT(*) AS PageViews FROM hits WHERE \"CounterID\" = 62 AND \"EventDate\" >= '2013-07-01' AND \"EventDate\" <= '2013-07-31' AND \"IsRefresh\" = 0 AND \"DontCountHits\" = 0 AND \"URLHash\" = 2868770270353813622 GROUP BY \"WindowClientWidth\", \"WindowClientHeight\" ORDER BY PageViews DESC LIMIT 10 OFFSET 10000;",
+   "speedydb_first_ms": 58.1764,
+   "speedydb_hot_ms": 47.1216,
+   "duckdb_first_ms": 93.14888099834207,
+   "duckdb_hot_ms": 81.84695200179704,
+   "answers": "equal up to ties"
+  },
+  {
+   "q": 43,
+   "sql": "SELECT DATE_TRUNC('minute', to_timestamp_seconds(\"EventTime\")) AS M, COUNT(*) AS PageViews FROM hits WHERE \"CounterID\" = 62 AND \"EventDate\" >= '2013-07-14' AND \"EventDate\" <= '2013-07-15' AND \"IsRefresh\" = 0 AND \"DontCountHits\" = 0 GROUP BY DATE_TRUNC('minute', to_timestamp_seconds(\"EventTime\")) ORDER BY DATE_TRUNC('minute', M) LIMIT 10 OFFSET 1000;",
+   "speedydb_first_ms": 50.9236,
+   "speedydb_hot_ms": 30.4009,
+   "duckdb_first_ms": 99.54023799946299,
+   "duckdb_hot_ms": 76.447781000752,
+   "answers": "equal"
+  }
+ ],
+ "summary": {
+  "queries_both_ran": 43,
+  "speedydb_errors": 0,
+  "duckdb_errors": 0,
+  "answers": {
+   "equal": 34,
+   "equal up to ties": 8,
+   "any rows valid": 1,
+   "different": 0
+  },
+  "speedydb_hot_geomean_ms": 477.1,
+  "duckdb_hot_geomean_ms": 655.4,
+  "speedydb_hot_total_ms": 81714.3,
+  "duckdb_hot_total_ms": 84562.3,
+  "speedydb_faster_on": 25
+ }
+}

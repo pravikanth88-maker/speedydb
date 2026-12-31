@@ -1,0 +1,35 @@
+FAIL wal_before_sync          TimeoutError: timed out
+---- last server log ----
+Tokens created in /tmp/speedydb_fault_wal_before_sync_mapg0tcu/tokens (send `Authorization: Bearer <token>`; pgwire password = token)
+SpeedyDB HTTP/WS server listening on http://127.0.0.1:43531
+
+FAIL wal_after_sync           AssertionError: wal_after_sync: not reached in 30 s (13 batches acknowledged)
+---- last server log ----
+Tokens created in /tmp/speedydb_fault_wal_after_sync_rsf6nfxp/tokens (send `Authorization: Bearer <token>`; pgwire password = token)
+SpeedyDB HTTP/WS server listening on http://127.0.0.1:38525
+
+FAIL fold_files_written       AssertionError: fold_files_written: not reached in 60 s (9 batches acknowledged)
+---- last server log ----
+Tokens created in /tmp/speedydb_fault_fold_files_written_etyo6rlo/tokens (send `Authorization: Bearer <token>`; pgwire password = token)
+SpeedyDB HTTP/WS server listening on http://127.0.0.1:36879
+
+FAIL fold_dicts_written       AssertionError: fold_dicts_written: not reached in 60 s (47 batches acknowledged)
+---- last server log ----
+Tokens created in /tmp/speedydb_fault_fold_dicts_written_lmqb5b52/tokens (send `Authorization: Bearer <token>`; pgwire password = token)
+SpeedyDB HTTP/WS server listening on http://127.0.0.1:53969
+fault: crash at fold_dicts_written
+
+PASS fold_manifest_written    235 acknowledged batches, 20910 rows recovered, 28030 after more writes (51.9 s)
+PASS fold_wal_pruned          270 acknowledged batches, 27495 rows recovered, 36930 after more writes (21.4 s)
+PASS merge_files_written      131 acknowledged batches, 6105 rows recovered, 8822 after more writes (25.5 s)
+PASS merge_manifest_written   124 acknowledged batches, 3570 rows recovered, 8043 after more writes (10.6 s)
+PASS create_schema_written    table absent, created again; 6 rows written after (15.5 s)
+PASS create_spec_written      table kept (spec was written); 1326 rows written after (4.9 s)
+PASS drop_renamed             table gone after restart, created again with 325 rows (5.7 s)
+PASS wal_sync                 43 acknowledged, 1871 refused while failing, 946 rows live, 1035 after restart (4.7 s)
+PASS wal_write                28 acknowledged, 1676 refused while failing, 406 rows live, 435 after restart (14.7 s)
+PASS manifest_write           71 acknowledged, 0 refused while failing, 2556 rows live, 2556 after restart (15.6 s)
+PASS part_write               70 acknowledged, 0 refused while failing, 2485 rows live, 2485 after restart (6.9 s)
+PASS torn_tail                39 acknowledged batches, 820 rows after a zero + garbage tail (2.9 s)
+PASS disk_full                6491 acknowledged until full ('Bad Request: POST /t/g/ingest: {"error":"WAL write failed: No space left on devi'), 966489 rows live, 966489 after restart (11.1 s)
+4 scenario(s) failed

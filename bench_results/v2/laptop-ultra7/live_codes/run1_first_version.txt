@@ -1,0 +1,24 @@
+reading rows
+ingest 1 before      414k rows/s  p99    265 ms  disk    366 MB
+ingest 1 off         623k rows/s  p99    170 ms  disk    385 MB
+ingest 1 on          345k rows/s  p99    450 ms  disk    572 MB
+ingest 2 off         342k rows/s  p99    426 ms  disk    350 MB
+ingest 2 on          276k rows/s  p99    517 ms  disk    574 MB
+ingest 2 before      326k rows/s  p99    422 ms  disk    352 MB
+ingest medians: before 370k/s p99 344 ms  off 482k/s p99 298 ms  on 310k/s p99 483 ms
+on/off: rows/s 0.64x, p99 1.62x, disk 1.64x
+at rest, ms             before       off        on    duckdb   off/on  first run off/on
+phrases                  125.2     161.6      53.3      67.8   3.03x   222 / 546
+urls                     503.0     501.9     466.9     404.4   1.07x   537 / 675
+titles                   516.8     561.8     474.6     314.8   1.18x   464 / 419
+distinct_urls            479.1     462.8      36.2     366.4   12.79x   372 / 21
+phrases_by_region        150.2     149.0     127.9     105.0   1.17x   128 / 102
+users_by_phone            54.8      46.5      39.4      25.2   1.18x   87 / 28
+engine_phrases           159.6     127.8      86.2      68.6   1.48x   164 / 96
+Traceback (most recent call last):
+  File "/src/scripts/v2/live_codes.py", line 238, in <module>
+    res["rest"] = table("at rest, ms", REPEATS, True)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/src/scripts/v2/live_codes.py", line 229, in table
+    assert not bad, (q, bad, rs)
+AssertionError: ('one_counter', ['before', 'off', 'on'], {'off': [['http://gidroabrador/detail', 12606], ['http://nn.ru/search/room]=&int', 1042], ['http://afisha.yandex.ru/index', 920], ['http://gidroabrador-5977&part.php?f', 685], ['http://gidroabradoresta.irr.ru/GameMain.aspx#location', 599], ['http://gidroabrado120798,bonprice=859-item_no=15', 578], ['http://gidroabrahedzh.html', 535], ['http://gidroabrador-5977&part.php?f=92&model', 336], ['http://gidroabrador-5977&part.php?f=92&t', 319], ['http://gidroabrador-5977&part.php?f=563', 305]], 'on': [['http://gidroabrador/detail', 11235], ['http://nn.ru/search/room]=&int', 913], ['http://afisha.yandex.ru/index', 828], ['http://gidroabrador-5977&part.php?f', 622], ['http://gidroabrado120798,bonprice=859-item_no=15', 531], ['http://gidroabradoresta.irr.ru/GameMain.aspx#location', 531], ['http://gidroabrahedzh.html', 476], ['http://gidroabrador-5977&part.php?f=92&model', 304], ['http://gidroabrador-5977&part.php?f=92&t', 292], ['http://gidroabrador-5977&part.php?f=563', 274]], 'before': [['http://gidroabrador/detail', 11578], ['http://nn.ru/search/room]=&int', 977], ['http://afisha.yandex.ru/index', 875], ['http://gidroabrador-5977&part.php?f', 630], ['http://gidroabrado120798,bonprice=859-item_no=15', 541], ['http://gidroabradoresta.irr.ru/GameMain.aspx#location', 535], ['http://gidroabrahedzh.html', 493], ['http://gidroabrador-5977&part.php?f=92&model', 307], ['http://gidroabrador-5977&part.php?f=92&t', 294], ['http://gidroabrador-5977&part.php?f=563', 276]], 'duckdb': [('http://gidroabrador/detail', 23850), ('http://nn.ru/search/room]=&int', 1972), ('http://afisha.yandex.ru/index', 1807), ('http://gidroabrador-5977&part.php?f', 1273), ('http://gidroabrado120798,bonprice=859-item_no=15', 1149), ('http://gidroabradoresta.irr.ru/GameMain.aspx#location', 1103), ('http://gidroabrahedzh.html', 1019), ('http://gidroabrador-5977&part.php?f=92&model', 635), ('http://gidroabrador-5977&part.php?f=92&t', 625), ('http://gidroabrador-5977&part.php?f=563', 559)]})

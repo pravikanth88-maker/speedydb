@@ -1,0 +1,19 @@
+{
+  "phase": "1",
+  "machine": "laptop-ultra7-docker-lavapipe",
+  "env": {
+    "os": "Linux (Docker Desktop)",
+    "gpu": "llvmpipe (software Vulkan, not hardware GPU)"
+  },
+  "results": [
+    {
+      "dataset": "synthetic",
+      "rows": 1000000,
+      "op": "durable_ingest_4threads_with_compact",
+      "engine": "speedydb_storage",
+      "duration_ms": 98.6,
+      "rows_per_sec": 10141988,
+      "part": "part-000001"
+    }
+  ]
+}

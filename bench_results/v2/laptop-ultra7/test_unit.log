@@ -1,0 +1,426 @@
+   Compiling speedydb v2.0.0-dev (/src)
+warning: variable does not need to be mutable
+   --> src/gtable/matview.rs:458:13
+    |
+458 |     let mut flush = |bs: &mut Vec<RecordBatch>| -> Result<(), String> {
+    |         ----^^^^^
+    |         |
+    |         help: remove this `mut`
+    |
+    = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: use of deprecated associated function `datafusion::physical_optimizer::datafusion_pruning::PruningPredicate::try_new`: Use PruningPredicateBuilder instead
+    --> src/spb/table.rs:1744:90
+     |
+1744 |                 .and_then(|e| datafusion::physical_optimizer::pruning::PruningPredicate::try_new(e, self.schema.clone()).ok())
+     |                                                                                          ^^^^^^^
+     |
+     = note: `#[warn(deprecated)]` on by default
+
+warning: use of deprecated method `datafusion::physical_plan::ExecutionPlan::with_new_children`: Use `ExecutionPlan::replace_children` with `ReplaceChildrenOptions`
+  --> src/sql/spread.rs:93:7
+   |
+93 |     p.with_new_children(vec![child])
+   |       ^^^^^^^^^^^^^^^^^
+
+warning: use of deprecated method `datafusion::physical_plan::ExecutionPlan::with_new_children`: Use `ExecutionPlan::replace_children` with `ReplaceChildrenOptions`
+   --> src/sql/spread.rs:113:20
+    |
+113 |     if changed { p.with_new_children(new_kids) } else { Ok(p) }
+    |                    ^^^^^^^^^^^^^^^^^
+
+warning: use of deprecated method `datafusion::physical_plan::ExecutionPlan::partition_statistics`: Use StatisticsContext::compute instead
+   --> src/sql/transfer.rs:490:24
+    |
+490 |         return Some((p.partition_statistics(None).ok()?.num_rows.get_value().copied().unwrap_or(0), false, false));
+    |                        ^^^^^^^^^^^^^^^^^^^^
+
+warning: use of deprecated method `datafusion::physical_plan::joins::HashJoinExec::dynamic_filter_expr`: Use ExecutionPlan::dynamic_expressions_produced instead
+   --> src/sql/transfer.rs:617:26
+    |
+617 |             let done = j.dynamic_filter_expr().is_some() && !r.4;
+    |                          ^^^^^^^^^^^^^^^^^^^
+
+warning: variable does not need to be mutable
+    --> src/gtable/index.rs:3346:9
+     |
+3346 |     mut tot: usize,
+     |     ----^^^
+     |     |
+     |     help: remove this `mut`
+
+warning: variable does not need to be mutable
+   --> src/gtable/skip.rs:145:13
+    |
+145 |     let mut flush = |run: &mut Vec<u8>, out: &mut Vec<u64>| {
+    |         ----^^^^^
+    |         |
+    |         help: remove this `mut`
+
+warning: variable does not need to be mutable
+   --> src/gtable/sql.rs:239:17
+    |
+239 |         let mut keys_of = |j: usize, lits: &[&ScalarValue], p: &mut Pruning| {
+    |             ----^^^^^^^
+    |             |
+    |             help: remove this `mut`
+
+warning: variable does not need to be mutable
+    --> src/gtable/mod.rs:1882:25
+     |
+1882 |                 let mut p = self.pending.lock().unwrap();
+     |                     ----^
+     |                     |
+     |                     help: remove this `mut`
+
+warning: variable does not need to be mutable
+   --> src/spb/ints.rs:617:17
+    |
+617 |         let mut each_group = |f: &mut dyn FnMut(usize, usize, usize)| {
+    |             ----^^^^^^^^^^
+    |             |
+    |             help: remove this `mut`
+
+warning: unused variable: `state`
+   --> src/spb/table.rs:860:26
+    |
+860 |     async fn scan(&self, state: &dyn Session, projection: Option<&[usize]>, filters: &[Expr], limit: Option<usize>) -> DFResult<Arc...
+    |                          ^^^^^ help: if this is intentional, prefix it with an underscore: `_state`
+    |
+    = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: method `is_covered` is never used
+   --> src/format.rs:196:12
+    |
+193 | impl GranuleAggs {
+    | ---------------- method in this implementation
+...
+196 |     pub fn is_covered(&self, ts_lo: u32, ts_hi: u32, val_min: f32) -> bool {
+    |            ^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: method `ts_range` is never used
+   --> src/format.rs:301:12
+    |
+231 | impl ColumnTable {
+    | ---------------- method in this implementation
+...
+301 |     pub fn ts_range(&self) -> Option<(u32, u32)> {
+    |            ^^^^^^^^
+
+warning: function `cold_read_throughput` is never used
+   --> src/format.rs:464:8
+    |
+464 | pub fn cold_read_throughput(path: &Path) -> std::io::Result<(u64, f64, bool)> {
+    |        ^^^^^^^^^^^^^^^^^^^^
+
+warning: function `rechunk` is never used
+    --> src/gtable/mod.rs:1039:4
+     |
+1039 | fn rechunk(cols: IndexCols, nv: usize, ng: usize) -> Vec<Arc<IndexCols>> {
+     |    ^^^^^^^
+
+warning: method `cache_id` is never used
+    --> src/gtable/index.rs:2423:19
+     |
+1965 | impl DashPart {
+     | ------------- method in this implementation
+...
+2423 |     pub(crate) fn cache_id(&self) -> u64 {
+     |                   ^^^^^^^^
+
+warning: method `rows` is never used
+    --> src/gtable/index.rs:2821:12
+     |
+2806 | impl<'a> View<'a> {
+     | ----------------- method in this implementation
+...
+2821 |     pub fn rows(&self) -> u64 {
+     |            ^^^^
+
+warning: function `without_rows` is never used
+    --> src/gtable/index.rs:3233:4
+     |
+3233 | fn without_rows(gr: &Granule, req: &AggReq, keyset: &Option<KeySet>, cell_of: &impl Fn(i64) -> usize, t0: i64, t1: i64) -> bool {
+     |    ^^^^^^^^^^^^
+
+warning: fields `part` and `row` are never read
+    --> src/gtable/index.rs:3594:9
+     |
+3593 | pub struct Hit {
+     |            --- fields in this struct
+3594 |     pub part: usize,
+     |         ^^^^
+3595 |     pub row: u64,
+     |         ^^^
+     |
+     = note: `Hit` has derived impls for the traits `Debug` and `Clone`, but these are intentionally ignored during dead code analysis
+
+warning: type alias `SharedDash` is never used
+    --> src/gtable/index.rs:3918:10
+     |
+3918 | pub type SharedDash = Arc<DashPart>;
+     |          ^^^^^^^^^^
+
+warning: method `value_of` is never used
+   --> src/spb/text.rs:168:12
+    |
+166 | impl Decoded {
+    | ------------ method in this implementation
+167 |     /// Row `i`'s value index into `ends`.
+168 |     pub fn value_of(&self, i: usize) -> usize {
+    |            ^^^^^^^^
+
+warning: method `schema_ref` is never used
+    --> src/spb/table.rs:1366:12
+     |
+1150 | impl SpbScanExec {
+     | ---------------- method in this implementation
+...
+1366 |     pub fn schema_ref(&self) -> &SchemaRef {
+     |            ^^^^^^^^^^
+
+warning: method `texts_of` is never used
+   --> src/sql/codes.rs:517:12
+    |
+228 | impl Dict {
+    | --------- method in this implementation
+...
+517 |     pub fn texts_of(&self, codes: &ArrayRef) -> DFResult<ArrayRef> {
+    |            ^^^^^^^^
+
+warning: method `bytes` is never used
+   --> src/sql/intgroup.rs:561:8
+    |
+547 | impl<K: Key, S: States> OTab<K, S> {
+    | ---------------------------------- method in this implementation
+...
+561 |     fn bytes(&self) -> usize {
+    |        ^^^^^
+
+warning: field `ordered` is never read
+  --> src/sql/sample_by.rs:54:9
+   |
+38 | pub struct Sample {
+   |            ------ field in this struct
+...
+54 |     pub ordered: bool,
+   |         ^^^^^^^
+   |
+   = note: `Sample` has a derived impl for the trait `Debug`, but this is intentionally ignored during dead code analysis
+
+warning: method `to_json` is never used
+  --> src/storage/manifest.rs:45:12
+   |
+34 | impl Manifest {
+   | ------------- method in this implementation
+...
+45 |     pub fn to_json(&self) -> String {
+   |            ^^^^^^^
+
+warning: function `write_atomic` is never used
+   --> src/storage/manifest.rs:172:4
+    |
+172 | fn write_atomic(path: &Path, bytes: &[u8]) -> Result<(), String> {
+    |    ^^^^^^^^^^^^
+
+warning: function `save_manifest` is never used
+   --> src/storage/manifest.rs:184:8
+    |
+184 | pub fn save_manifest(dir: &Path, manifest: &Manifest) -> Result<(), String> {
+    |        ^^^^^^^^^^^^^
+
+warning: function `encode_wal_record` is never used
+  --> src/storage/wal.rs:56:8
+   |
+56 | pub fn encode_wal_record(txn_id: u64, batch: &ColumnBatch) -> Result<Vec<u8>, String> {
+   |        ^^^^^^^^^^^^^^^^^
+
+warning: method `append` is never used
+   --> src/storage/wal.rs:484:12
+    |
+336 | impl WalWriter {
+    | -------------- method in this implementation
+...
+484 |     pub fn append(&self, batch: &ColumnBatch) -> Result<CommitTicket, String> {
+    |            ^^^^^^
+
+warning: calls to `std::mem::drop` with a value that implements `Copy` does nothing
+    --> src/gtable/mod.rs:1892:17
+     |
+1892 |                 drop(p.len());
+     |                 ^^^^^-------^
+     |                      |
+     |                      argument has type `usize`
+     |
+     = note: `#[warn(dropping_copy_types)]` on by default
+help: use `let _ = ...` to ignore the expression or result
+     |
+1892 -                 drop(p.len());
+1892 +                 let _ = p.len();
+     |
+
+warning: `speedydb` (bin "speedydb" test) generated 32 warnings (run `cargo fix --bin "speedydb" -p speedydb --tests` to apply 7 suggestions)
+    Finished `release` profile [optimized] target(s) in 4m 33s
+     Running unittests src/main.rs (/target/fast/release/build/speedydb/682c78d4d3021377/out/speedydb-682c78d4d3021377)
+
+running 155 tests
+test catalog::tests::tokens_map_to_roles_and_unknown_tokens_get_nothing ... ok
+test encoding::tests::alp_preserves_every_ieee754_edge_case_bit_exact ... ok
+test encoding::tests::alp_compresses_decimal_prices_losslessly ... ok
+test encoding::tests::delta_roundtrip_sorted_timestamps ... ok
+test encoding::tests::rle_roundtrip ... ok
+test encoding::tests::for_roundtrip_and_compression ... ok
+test catalog::tests::token_file_is_created_then_reloaded ... ok
+test format::tests::corrupt_byte_is_detected ... ok
+test format::tests::huge_row_count_is_rejected_without_allocating ... ok
+test encoding::v4::tests::v4_roundtrip_bit_exact ... ok
+test encoding::v2::tests::v2_lossless_roundtrip_bit_exact ... ok
+test encoding::v4::tests::v4_lazy_granule_skips_corrupt_pruned_granule_and_catches_when_read ... ok
+test gtable::budget::tests::oversized_reservation_runs_alone ... ok
+test format::tests::legacy_file_without_footer_loads ... ok
+test gtable::index::unpack_bench::unpack_speed ... ignored
+test gtable::skip::tests::bloom_has_no_false_negatives_and_few_false_positives ... ok
+test gtable::skip::tests::like_patterns_give_the_trigrams_every_match_contains ... ok
+test gtable::skip::tests::literal_hashes_equal_stored_hashes_across_types ... ok
+test format::tests::roundtrip_with_footer ... ok
+test format::tests::truncated_file_is_rejected ... ok
+test gtable::budget::tests::reserve_waits_until_memory_is_given_back ... ok
+test gtable::sql::asof_runs_tests::asof_runs_equal_counting_sort ... ok
+test gtable::tests::asof_join_from_the_index_equals_the_column_path ... ok
+test gtable::tests::asof_join_matches_brute_force ... ok
+test gtable::tests::added_columns_are_null_before_and_kept_after ... ok
+test gtable::tests::adopt_existing_part_files ... ok
+test gtable::tests::asof_join_streamed_matches_brute_force ... ok
+test gtable::tests::cell_layouts_agree_and_large_aggregations_are_capped ... ok
+test gtable::tests::brush_cells_equal_exact_brush ... ok
+test gtable::tests::dash_codec_speed ... ignored
+test gtable::tests::dash_file_probe ... ignored
+test gtable::tests::dash_v1_and_v2_files_read_the_same ... ok
+test gtable::tests::dash_codec_roundtrip_edge_cases ... ok
+test gtable::tests::date_bin_groups_from_the_index ... ok
+test gtable::tests::concurrent_folds_keep_commit_order ... ok
+test gtable::tests::day_partitions_split_folds_and_bound_merges ... ok
+test gtable::tests::bloom_and_ngram_skip_indexes ... ok
+test gtable::tests::decimal_prices_stay_exact ... ok
+test gtable::tests::distinct_group_keys_from_the_index ... ok
+test gtable::tests::dedup_drops_retried_rows_wherever_the_originals_are ... ok
+test gtable::tests::explain_reports_index_answers_and_plan_metrics ... ok
+test gtable::tests::delete_and_update_wait_for_a_fold_in_flight ... ok
+test gtable::tests::full_tail_queues_commits_until_a_fold_makes_room ... ok
+test gtable::tests::drop_before_removes_old_rows_and_keeps_order ... ok
+test gtable::tests::index_operations_match_brute_force ... ok
+test gtable::tests::folds_of_many_batches_write_the_order_their_index_has ... ok
+test gtable::tests::info_during_folds_does_not_deadlock ... ok
+test gtable::tests::integer_time_buckets_from_the_index_equal_in_memory ... ok
+test gtable::tests::general_table_ingest_fold_reopen_merge_and_sql ... ok
+test gtable::tests::line_protocol_rows_commit_like_csv ... ok
+test gtable::tests::m2_fold_cost ... ignored
+test gtable::tests::large_parts_merge_by_tiers ... ok
+test gtable::tests::nan_rows_match_value_filters_like_in_memory ... ok
+test gtable::tests::narrow_integer_value_column_compared_with_float_literal ... ok
+test gtable::tests::materialized_view_equals_its_query ... ok
+test gtable::tests::grid_pages_at_any_offset_match_a_full_sort ... ok
+test gtable::tests::periods_number_calendar_units ... ok
+test gtable::tests::online_backup_is_consistent_and_restores ... ok
+test gtable::tests::large_fold_writes_files_in_parallel ... ok
+test gtable::tests::primary_key_rejects_duplicates ... ok
+test gtable::tests::sample_by_fills_and_macros ... ok
+test gtable::tests::scans_skip_granules_by_index_statistics ... ok
+test gtable::tests::pinned_table_answers_the_same_and_holds_its_blocks ... ok
+test gtable::tests::several_value_columns_and_linear_expressions_from_the_index ... ok
+test gtable::tests::sql_creates_inserts_and_drops_durable_tables ... ok
+test gtable::tests::sql_delete_and_update_rewrite_parts ... ok
+test gtable::tests::tail_chunk_totals_answer_like_parts ... ok
+test gtable::tests::streaming_index_merge_equals_whole_merge ... ok
+test gtable::tests::time_runs_read_in_place_equal_decoded_for_every_codec ... ok
+test gtable::tests::time_slices_through_sub_zones_equal_in_memory ... ok
+test gtable::tests::time_ordered_folds_sort_only_scrambled_arrivals ... ok
+test gtable::tests::time_slices_through_the_time_projection_equal_in_memory ... ok
+test gtable::tests::transactions_commit_across_tables_or_not_at_all ... ok
+test gtable::tests::variance_and_stddev_from_the_index ... ok
+test gtable::tests::wal_records_are_compressed_and_round_trip ... ok
+test gtable::tests::randomized_transaction_checker ... ok
+test gtable::tests::transactions_are_atomic_for_concurrent_readers ... ok
+test gtable::tests::widened_common_expression_from_the_index ... ok
+test metrics::tests::buckets_are_monotonic_and_bounded ... ok
+test metrics::tests::percentiles_and_slow_ring ... ok
+test metrics::tests::total_memory_is_detected ... ok
+test gtable::tests::wide_rows_sort_in_runs_of_bounded_memory ... ok
+test server::tests::connection_cap_refuses_extra_clients ... ok
+test pgwire::tests::pgwire_handshake_and_simple_query_roundtrip ... ok
+test gtable::window_join::tests::window_join_matches_brute_force ... ok
+test spb::alp::tests::computed_values_come_back_exactly ... ok
+test spb::alp::tests::damaged_payloads_are_refused ... ok
+test spb::alp::tests::decimals_round_trip_bit_for_bit_and_shrink ... ok
+test spb::alp::tests::exceptions_come_back_exactly ... ok
+test spb::alp::tests::true_doubles_stay_raw ... ok
+test spb::calc::tests::bounds_find_every_overflow ... ok
+test spb::file::tests::a_new_version_only_for_parts_with_new_types ... ok
+test spb::file::tests::damaged_parts_are_refused ... ok
+test spb::agg::tests::aggregates_from_blocks_equal_datafusion_s ... ok
+test spb::file::tests::parts_round_trip_every_kind ... ok
+test spb::file::tests::unsupported_types_are_named ... ok
+test spb::file::tests::footer_index_opens_parts_as_their_own_footers_do ... ok
+test spb::ints::tests::damaged_blocks_are_refused ... ok
+test spb::ints::tests::every_encoding_and_width_decodes_in_order ... ok
+test server::tests::http_server_rbac_viewport_brush_and_ingest_on_the_default_table ... ok
+test spb::groups::tests::few_groups_from_blocks_equal_datafusion_s ... ok
+test spb::share::tests::a_partition_run_alone_or_again_reads_its_own_share ... ok
+test spb::share::tests::a_run_after_an_abandoned_one_reads_every_block_once ... ok
+test spb::share::tests::an_idle_partition_takes_the_back_half_of_the_largest_share ... ok
+test spb::share::tests::every_block_is_read_once_per_run ... ok
+test spb::share::tests::overlapping_runs_each_read_every_block_once ... ok
+test spb::table::tests::a_blocks_cut_keeps_its_top_k_and_ties ... ok
+test spb::nested::tests::damaged_blocks_do_not_crash ... ok
+test spb::table::tests::bits_of_picked_rows_spread_over_the_block ... ok
+test spb::table::tests::a_sample_reads_runs_spread_over_the_table_through_its_filters ... ok
+test spb::table::tests::decimals_answer_as_the_same_rows_in_memory ... ok
+test spb::table::tests::queries_over_spb_equal_the_same_rows_in_memory ... ok
+test spb::table::tests::sorted_files_merge_without_a_full_sort ... ok
+test spb::text::tests::blocks_without_stored_code_counts_search_and_decode_the_same ... ok
+test spb::text::tests::damaged_text_is_refused ... ok
+test spb::text::tests::find_in_values_matches_a_search_of_each_value ... ok
+test spb::text::tests::substring_search_on_compressed_text_equals_decoding ... ok
+test spb::text::tests::text_blocks_round_trip ... ok
+test spb::nested::tests::every_type_comes_back_whole_and_by_rows ... ok
+test spb::wide::tests::wide_blocks_decode_to_the_same_values ... ok
+test spb::text::tests::urls_compress_well ... ok
+test spb::table::tests::top_k_reads_best_blocks_first_and_skips_the_rest ... ok
+test sql::decimals::tests::a_double_becomes_the_digits_it_was_written_with ... ok
+test sql::decimals::tests::constants_beside_decimals_are_exact ... ok
+test sql::decimals::tests::long_constants_keep_their_digits ... ok
+test sql::files::tests::a_table_of_an_earlier_build_still_opens ... ok
+test sql::codes::tests::text_dicts_old_and_new_layouts_hold_the_same_texts ... ok
+test sql::files::tests::import_rolls_parts_and_queries_match_parquet ... ok
+test sql::codes::tests::codes_give_the_same_answers ... ok
+test sql::files::tests::sorted_import_records_its_key_and_spreads_filtered_aggregates ... ok
+test sql::intgroup::tests::whole_runs_equal_value_by_value ... ok
+test sql::latest_on::tests::rewrites_latest_on_and_by ... ok
+test sql::radix_probe::tests::radix_probe ... ignored
+test sql::sample_by::tests::rewrites_sample_by_with_keys_macros_and_tail ... ok
+test sql::tests::a2_concurrent_ddl_invalidation_stress ... ok
+test sql::files::tests::spb_import_with_text_codes_answers_as_parquet_does ... ok
+test sql::tests::a2_now_is_not_cached ... ok
+test sql::tests::a2_plan_cache_hits_and_invalidates_on_ddl_and_register ... ok
+test sql::files::tests::imports_write_spb_or_vortex_for_types_spb_lacks ... ok
+test sql::tests::count_distinct_in_partitioned_sets_equals_datafusion ... ok
+test sql::tests::group_by_text_is_chosen_from_a_sample ... ok
+test sql::tests::int_group_by_top_k_and_narrow_states_equal_datafusion ... ok
+test sql::tests::roles_and_disabled_statements ... ok
+test sql::trading::tests::vwap_and_twa_by_hand ... ok
+test sql::transfer::tests::a_bloom_filter_finds_every_key_and_few_others ... ok
+test sql::transfer::tests::an_exact_filter_is_asked_to_the_end ... ok
+test sql::transfer::tests::joins_with_filters_between_tables_give_the_same_rows ... ok
+test sql::transfer::tests::keys_of_whole_numbers_are_exact_when_close_together ... ok
+test sql::tests::int_group_by_in_partitioned_maps_equals_datafusion ... ok
+test tune::tests::a_setting_must_win_clearly_and_hurt_nothing ... ok
+test storage::wal::tail_tests::replay_drops_any_unacknowledged_tail_and_rejects_damage_in_closed_segments ... ok
+test tune::tests::settings_file_is_checked ... ok
+test sql::tests::latest_on_partition_by_after_filter ... ok
+test tune::tests::every_setting_gives_the_same_answers ... ok
+test gtable::tests::part_indexes_describe_the_rows_at_their_place ... ok
+
+test result: ok. 150 passed; 0 failed; 5 ignored; 0 measured; 0 filtered out; finished in 40.23s
+

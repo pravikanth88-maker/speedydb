@@ -1,0 +1,4 @@
+spb_a format=spb exit=0 seconds=412 bytes=15865815688 {"op":"import","input":"/work/hits_vx_sorted","output":"/work/imp_spb_a","rows":99997497,"parts":38,"bytes":15855932068,"part_mb":256,"ms":408817.8,"peak_rss_mb":6844} 
+vx_a format=vortex exit=0 seconds=414 bytes=16018105961 {"op":"import","input":"/work/hits_vx_sorted","output":"/work/imp_vx_a","rows":99997497,"parts":45,"bytes":16018098980,"part_mb":256,"ms":410745.1,"peak_rss_mb":7196} 
+vx_b format=vortex exit=0 seconds=1590 bytes=16029285765 {"op":"import","input":"/work/hits_vx_sorted","output":"/work/imp_vx_b","rows":99997497,"parts":45,"bytes":16029278784,"part_mb":256,"ms":1584839.3,"peak_rss_mb":6989} 
+spb_b_keep format=spb exit=0 seconds=732 bytes=15842395964 {"op":"import","input":"/work/hits_vx_sorted","output":"/work/imp_spb_b","rows":99997497,"parts":38,"bytes":15832512344,"part_mb":256,"ms":729361.3,"peak_rss_mb":6851} 

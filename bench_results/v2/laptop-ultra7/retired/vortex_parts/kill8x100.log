@@ -1,0 +1,10 @@
+iter 1/8: 0 rows recovered and checked (0 parts, 0 tail rows at start); 70 batches acknowledged so far
+iter 2/8: 241570 rows recovered and checked (0 parts, 241570 tail rows at start); 93 batches acknowledged so far
+iter 3/8: 441994 rows recovered and checked (1 parts, 200424 tail rows at start); 107 batches acknowledged so far
+iter 4/8: 586908 rows recovered and checked (2 parts, 144914 tail rows at start); 155 batches acknowledged so far
+iter 5/8: 1242156 rows recovered and checked (1 parts, 370025 tail rows at start); 180 batches acknowledged so far
+iter 6/8: 1679681 rows recovered and checked (2 parts, 437525 tail rows at start); 203 batches acknowledged so far
+iter 7/8: 2163305 rows recovered and checked (3 parts, 483624 tail rows at start); 217 batches acknowledged so far
+iter 8/8: 2496320 rows recovered and checked (4 parts, 333015 tail rows at start); 226 batches acknowledged so far
+part files: ['.vortex']
+PASS: 8 kills, 226 acknowledged batches, 2731830 rows in 6 parts + 0 tail rows, all present and whole (seen during runs: 12 folds, 1 merges)

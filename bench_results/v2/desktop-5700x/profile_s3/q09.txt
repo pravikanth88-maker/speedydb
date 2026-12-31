@@ -1,0 +1,4 @@
+-- Q9: 980.0 ms
+SELECT "RegionID", COUNT(DISTINCT "UserID") AS u FROM hits GROUP BY "RegionID" ORDER BY u DESC LIMIT 10;
+
+

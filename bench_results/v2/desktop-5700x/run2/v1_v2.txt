@@ -1,0 +1,39 @@
+Q 1 first      5 ->      3  repeat      0 ->      1  first/repeat 10.90 -> 5.08
+Q 2 first    563 ->    654  repeat     12 ->     12  first/repeat 48.71 -> 53.12
+Q 3 first    962 ->   1120  repeat     50 ->     52  first/repeat 19.39 -> 21.70
+Q 4 first   3254 ->   3756  repeat    106 ->    105  first/repeat 30.83 -> 35.63
+Q 6 first   6386 ->   1697  repeat    829 ->     62  first/repeat 7.71 -> 27.57
+Q 7 first      3 ->      3  repeat      0 ->      1  first/repeat 6.26 -> 4.83
+Q 9 first   1288 ->   1536  repeat    809 ->    879  first/repeat 1.59 -> 1.75
+Q12 first    265 ->    383  repeat    142 ->    122  first/repeat 1.87 -> 3.15
+Q13 first   1143 ->    332  repeat    786 ->    139  first/repeat 1.45 -> 2.39
+Q14 first   1570 ->    482  repeat   1382 ->    408  first/repeat 1.14 -> 1.18
+Q15 first   1237 ->    812  repeat    834 ->    210  first/repeat 1.48 -> 3.86
+Q17 first   2277 ->   1119  repeat   1775 ->    844  first/repeat 1.28 -> 1.32
+Q18 first   2152 ->   1229  repeat   1803 ->    907  first/repeat 1.19 -> 1.36
+Q19 first   5394 ->   4611  repeat   4792 ->   2240  first/repeat 1.13 -> 2.06
+Q20 first    213 ->    256  repeat     32 ->     32  first/repeat 6.72 -> 8.01
+Q21 first    526 ->  25659  repeat    427 ->    438  first/repeat 1.23 -> 58.60
+Q22 first   1343 ->   1240  repeat   1113 ->   1002  first/repeat 1.21 -> 1.24
+Q24 first   2577 ->   2718  repeat    183 ->    220  first/repeat 14.11 -> 12.38
+Q25 first     90 ->   1248  repeat     37 ->     53  first/repeat 2.43 -> 23.67
+Q26 first    226 ->   3000  repeat    161 ->    172  first/repeat 1.40 -> 17.48
+Q27 first    160 ->    111  repeat     59 ->     58  first/repeat 2.71 -> 1.92
+Q28 first   1686 ->   1913  repeat   1326 ->   1413  first/repeat 1.27 -> 1.35
+Q29 first  22921 ->  38236  repeat   3980 ->   4594  first/repeat 5.76 -> 8.32
+Q30 first   1124 ->   1850  repeat     48 ->     48  first/repeat 23.28 -> 38.16
+Q31 first   9640 ->   7472  repeat    600 ->    599  first/repeat 16.08 -> 12.47
+Q32 first   9409 ->  12587  repeat    747 ->    735  first/repeat 12.59 -> 17.13
+Q33 first   6077 ->   7677  repeat   4710 ->   4687  first/repeat 1.29 -> 1.64
+Q34 first  27643 ->   4056  repeat   4863 ->    626  first/repeat 5.68 -> 6.48
+Q35 first   6108 ->   1708  repeat   4840 ->    703  first/repeat 1.26 -> 2.43
+Q36 first   3908 ->   4646  repeat    264 ->    276  first/repeat 14.83 -> 16.85
+Q37 first    768 ->    678  repeat     55 ->     16  first/repeat 13.93 -> 42.52
+Q38 first    109 ->    103  repeat     16 ->     10  first/repeat 6.79 -> 9.85
+Q39 first     41 ->    175  repeat     13 ->     44  first/repeat 3.22 -> 4.00
+Q40 first    792 ->    700  repeat    134 ->     91  first/repeat 5.93 -> 7.72
+Q41 first     82 ->    233  repeat      8 ->      9  first/repeat 9.88 -> 26.05
+Q42 first     48 ->     81  repeat      7 ->      9  first/repeat 7.04 -> 8.82
+Q43 first     92 ->     49  repeat      8 ->      9  first/repeat 11.74 -> 5.59
+geomean first 752 -> 831, repeat 183 -> 137
+raw answers differ (ties?) in [4, 18, 22, 25, 32, 33, 39, 40, 42]

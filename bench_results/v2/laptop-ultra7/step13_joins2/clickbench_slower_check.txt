@@ -1,0 +1,13 @@
+ms, median of repeats        final    joins2   each step / the one before
+Q5   first     478    533      372.2     367.1   0.99
+Q14  first     642    453      399.8     403.7   1.01
+Q24  first     132     99       33.4      34.1   1.02
+Q25  first      18     28       16.1      17.1   1.06
+Q28  first    1115    280      205.5     209.6   1.02
+Q31  first     426    686      411.2     406.0   0.99
+Q37  first      77     18       12.7      13.5   1.07
+Q40  first      45     43       37.0      36.7   0.99
+Q42  first      15     14       11.7      12.2   1.05
+geomean repeats {'final': 69.3, 'joins2': 70.8}  last/before 1.021
+answers differ from before (ties are allowed to): [40, 42]
+>5% slower than before: [25, 37]

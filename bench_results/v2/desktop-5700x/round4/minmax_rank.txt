@@ -1,0 +1,8 @@
+spb_old Q22 after [21]: process 3972 ms, 196 MB read, runs: "ms":3048.8772 "ms":288.6830 "ms":271.9580 
+spb_new Q22 after [21]: process 2257 ms, 97 MB read, runs: "ms":1438.5118 "ms":308.9923 "ms":276.7701 
+spb_old Q22 after [21]: process 3479 ms, 195 MB read, runs: "ms":2684.9850 "ms":272.0377 "ms":292.7500 
+spb_new Q22 after [21]: process 2167 ms, 97 MB read, runs: "ms":1388.1117 "ms":288.8019 "ms":268.3863 
+spb_old Q23 after [22]: process 21367 ms, 1612 MB read, runs: "ms":19919.6545 "ms":543.8371 "ms":524.5282 
+spb_new Q23 after [22]: process 15983 ms, 1243 MB read, runs: "ms":14489.8126 "ms":599.4178 "ms":616.3395 
+spb_old Q23 after [22]: process 21553 ms, 1611 MB read, runs: "ms":20209.5302 "ms":552.2839 "ms":535.6505 
+spb_new Q23 after [22]: process 17783 ms, 1440 MB read, runs: "ms":16256.3603 "ms":630.9559 "ms":625.3271 

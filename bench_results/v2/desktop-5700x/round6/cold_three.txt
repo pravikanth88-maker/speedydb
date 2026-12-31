@@ -1,0 +1,47 @@
+Q1   spb:       899 ms  clickhouse:         2 ms  duckdb:       219 ms
+Q2   spb:      1729 ms  clickhouse:       596 ms  duckdb:      4972 ms
+Q3   spb:      2523 ms  clickhouse:      2578 ms  duckdb:      9137 ms
+Q4   spb:      3873 ms  clickhouse:      5382 ms  duckdb:     10719 ms
+Q5   spb:      4129 ms  clickhouse:      3081 ms  duckdb:      9932 ms
+Q6   spb:      2748 ms  clickhouse:      6268 ms  duckdb:     17676 ms
+Q7   spb:       509 ms  clickhouse:      1606 ms  duckdb:       510 ms
+Q8   spb:      1521 ms  clickhouse:       275 ms  duckdb:      4476 ms
+Q9   spb:      5392 ms  clickhouse:      7592 ms  duckdb:     19551 ms
+Q10  spb:      6440 ms  clickhouse:      8510 ms  duckdb:     23116 ms
+Q11  spb:      4750 ms  clickhouse:      4764 ms  duckdb:     15390 ms
+Q12  spb:      6924 ms  clickhouse:      6025 ms  duckdb:     16440 ms
+Q13  spb:      2129 ms  clickhouse:      7101 ms  duckdb:     17000 ms
+Q14  spb:      7661 ms  clickhouse:     11460 ms  duckdb:     22967 ms
+Q15  spb:      4077 ms  clickhouse:      8040 ms  duckdb:     19118 ms
+Q16  spb:      3684 ms  clickhouse:      4332 ms  duckdb:     10239 ms
+Q17  spb:      5110 ms  clickhouse:     11609 ms  duckdb:     23839 ms
+Q18  spb:      4511 ms  clickhouse:     10970 ms  duckdb:     24042 ms
+Q19  spb:      9905 ms  clickhouse:     20075 ms  duckdb: error
+Q20  spb:      3435 ms  clickhouse:      1991 ms  duckdb:      5409 ms
+Q21  spb:     19876 ms  clickhouse:     30881 ms  duckdb:     62477 ms
+Q22  spb:     21420 ms  clickhouse:     34955 ms  duckdb:     75795 ms
+Q23  spb:     34348 ms  clickhouse:     51792 ms  duckdb:     87174 ms
+Q24  spb:      6285 ms  clickhouse:     46605 ms  duckdb:      5707 ms
+Q25  spb:      1619 ms  clickhouse:     11481 ms  duckdb:      3045 ms
+Q26  spb:      3079 ms  clickhouse:      6153 ms  duckdb:     14696 ms
+Q27  spb:      2020 ms  clickhouse:     10880 ms  duckdb:      2714 ms
+Q28  spb:     22533 ms  clickhouse:     29362 ms  duckdb:     66205 ms
+Q29  spb:     33934 ms  clickhouse:     27209 ms  duckdb:     67262 ms
+Q30  spb:      1664 ms  clickhouse:      2765 ms  duckdb:      5174 ms
+Q31  spb:      7416 ms  clickhouse:     11681 ms  duckdb:     32244 ms
+Q32  spb:     13743 ms  clickhouse:     22132 ms  duckdb:     49403 ms
+Q33  spb:     12056 ms  clickhouse:     24577 ms  duckdb:     41164 ms
+Q34  spb:      4464 ms  clickhouse:     32077 ms  duckdb:     67197 ms
+Q35  spb:      4085 ms  clickhouse:     33150 ms  duckdb:     68135 ms
+Q36  spb:      3055 ms  clickhouse:      2964 ms  duckdb:      6387 ms
+Q37  spb:       544 ms  clickhouse:      1198 ms  duckdb:      1342 ms
+Q38  spb:      1051 ms  clickhouse:        92 ms  duckdb:      1002 ms
+Q39  spb:      1023 ms  clickhouse:      1378 ms  duckdb:      1327 ms
+Q40  spb:      1065 ms  clickhouse:      2422 ms  duckdb:      1628 ms
+Q41  spb:      1255 ms  clickhouse:       302 ms  duckdb:      1341 ms
+Q42  spb:      1236 ms  clickhouse:      1045 ms  duckdb:       456 ms
+Q43  spb:       568 ms  clickhouse:       874 ms  duckdb: error
+queries all three ran: 41 of 43
+spb geomean of best cold run 3713.5 ms, fastest on 29
+clickhouse geomean of best cold run 4600.5 ms, fastest on 10
+duckdb geomean of best cold run 9676.5 ms, fastest on 2

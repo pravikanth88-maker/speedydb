@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>SpeedyDB: open-source analytics database in Rust</title>
+    <meta name="description" content="A free, open-source analytics database written in Rust. Fast SQL over large tables on ordinary CPUs, with durable live ingest. Measured against DuckDB and ClickHouse." />
+    <link rel="canonical" href="https://pravikanth88-maker.github.io/speedydb/" />
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="site.css" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="SpeedyDB" />
+    <meta property="og:title" content="SpeedyDB: open-source analytics database in Rust" />
+    <meta property="og:description" content="Fast SQL over large tables on ordinary CPUs, with durable live ingest." />
+    <meta property="og:url" content="https://pravikanth88-maker.github.io/speedydb/" />
+    <meta name="twitter:card" content="summary" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "SoftwareSourceCode",
+        "name": "SpeedyDB",
+        "description": "A free, open-source analytics database written in Rust.",
+        "url": "https://pravikanth88-maker.github.io/speedydb/",
+        "codeRepository": "https://github.com/pravikanth88-maker/speedydb",
+        "programmingLanguage": "Rust",
+        "license": "https://github.com/pravikanth88-maker/speedydb/blob/main/LICENSE-MIT"
+      }
+    </script>
+  </head>
+  <body>
+    <header class="bar">
+      <a class="brand" href="./" aria-current="page"><img src="favicon.svg" alt="" width="28" height="28" />SpeedyDB</a>
+      <nav aria-label="Main">
+        <a href="#start">Get started</a>
+        <a href="https://github.com/pravikanth88-maker/speedydb/tree/main/docs">Docs</a>
+        <a href="https://github.com/pravikanth88-maker/speedydb">GitHub</a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="intro">
+        <h1>An open-source analytics database for ordinary computers</h1>
+        <div>
+          <p>SpeedyDB answers SQL questions over large tables, and takes in new rows while it does. It is written in Rust and needs no graphics card.</p>
+          <p class="actions">
+            <a class="button" href="#start">Get started</a>
+            <a href="https://github.com/pravikanth88-maker/speedydb">See the code</a>
+          </p>
+        </div>
+      </section>
+
+      <section id="speed">
+        <h2>100 million rows, 43 queries, one desktop PC</h2>
+        <p>Typical time per query on ClickBench, a public test with real web traffic. Shorter is faster.</p>
+        <div class="charts">
+          <div>
+            <h3>Repeated queries</h3>
+            <dl class="bars">
+              <dt class="us">SpeedyDB</dt><dd><i style="--n: 0.224"></i>53 ms</dd>
+              <dt>DuckDB</dt><dd><i style="--n: 0.484"></i>115 ms</dd>
+              <dt>ClickHouse</dt><dd><i style="--n: 1"></i>237 ms</dd>
+            </dl>
+          </div>
+          <div>
+            <h3>First run, nothing in memory</h3>
+            <dl class="bars">
+              <dt class="us">SpeedyDB</dt><dd><i style="--n: 0.388"></i>3.6 s</dd>
+              <dt>ClickHouse</dt><dd><i style="--n: 0.488"></i>4.6 s</dd>
+              <dt>DuckDB</dt><dd><i style="--n: 1"></i>9.4 s</dd>
+            </dl>
+          </div>
+        </div>
+        <p class="note">Geometric mean, measured by the author on 30 December 2026: Ryzen 7 5700X, Linux in Docker with 15.6 GB of memory, a slow hard disk. DuckDB 2.0.1 and ClickHouse 25.8, not tuned. ClickHouse's repeats partly read from the disk, because its table did not stay in memory there.</p>
+      </section>
+
+      <section class="split">
+        <div>
+          <h2>Where it is slower</h2>
+          <p>DuckDB is faster on TPC-H, a test with many joins, and far ahead on its query 18. On the Join Order Benchmark the two are level.</p>
+          <p>Every answer is checked against DuckDB's. The rules allow no code for a particular query and no results kept between runs, and misses are written down next to wins.</p>
+          <p><a href="https://github.com/pravikanth88-maker/speedydb/tree/main/bench_results">See the raw results</a></p>
+        </div>
+        <div class="scroll">
+          <table>
+            <caption>Geometric mean of repeats on a laptop (Core Ultra 7 255U), 30 and 31 December 2026. The join queries come from TPC-H and are not an official TPC result.</caption>
+            <thead><tr><th scope="col">Test</th><th scope="col">SpeedyDB</th><th scope="col">DuckDB 2.0.1</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">ClickBench, 43 queries</th><td class="best">67 ms</td><td>166 ms</td></tr>
+              <tr><th scope="row">Join Order Benchmark, 113 queries</th><td>95 ms</td><td>95 ms</td></tr>
+              <tr><th scope="row">TPC-H at 10 GB, 22 queries</th><td>290 ms</td><td class="best">206 ms</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section>
+        <h2>What it does</h2>
+        <dl class="features">
+          <div><dt>Full SQL</dt><dd>Joins, window functions, subqueries and decimals, parsed and planned by Apache DataFusion.</dd></div>
+          <div><dt>Live rows</dt><dd>Send rows over HTTP or the InfluxDB line protocol. Each batch is on disk before it is confirmed, and queries see it at once.</dd></div>
+          <div><dt>Survives crashes</dt><dd>Killed at random 1,000 times while taking in rows, it kept every confirmed row.</dd></div>
+          <div><dt>Compact files</dt><dd>Its own column format. The 100-million-row table takes 16.1 GB, against 17.3 GB in DuckDB and 14.5 GB in ClickHouse.</dd></div>
+          <div><dt>Time series</dt><dd>Joins by nearest time, price bars, latest row per key and time buckets are built in.</dd></div>
+          <div><dt>Fits the machine</dt><dd><code>speedydb tune</code> tests settings on your computer and keeps only those that are clearly faster.</dd></div>
+        </dl>
+      </section>
+
+      <section id="start">
+        <h2>Get started</h2>
+        <p>SpeedyDB is an early version. There is no installer yet, so you build it from source on Linux, or in Docker on Windows. You need Rust and clang, and the build takes about 10 minutes.</p>
+        <pre tabindex="0"><code>git clone https://github.com/pravikanth88-maker/speedydb
+cd speedydb
+cargo build --release</code></pre>
+        <p>Turn a CSV or Parquet file into a table and ask it something:</p>
+        <pre tabindex="0"><code>target/release/speedydb import sales.csv sales/
+echo "SELECT city, SUM(sales) FROM sales GROUP BY city" &gt; queries.sql
+target/release/speedydb sql-batch - --table sales=sales/ &lt; queries.sql</code></pre>
+        <p>The <a href="https://github.com/pravikanth88-maker/speedydb#readme">README</a> shows how to run it as a server. By default it listens only on your own computer. Encrypted remote access and a Windows program are being worked on.</p>
+        <p>Something wrong or missing? <a href="https://github.com/pravikanth88-maker/speedydb/issues">Tell us on GitHub</a>.</p>
+      </section>
+    </main>
+
+    <footer>
+      <p>Free under the <a href="https://github.com/pravikanth88-maker/speedydb/blob/main/LICENSE-MIT">MIT</a> or <a href="https://github.com/pravikanth88-maker/speedydb/blob/main/LICENSE-APACHE">Apache 2.0</a> licence. Also see <a href="https://pravikanth88-maker.github.io/speedycharts/">SpeedyCharts</a>.</p>
+      <p>This site sets no cookies and has no analytics. GitHub hosts it, so GitHub sees your IP address.</p>
+    </footer>
+  </body>
+</html>

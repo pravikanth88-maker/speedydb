@@ -1,0 +1,50 @@
+Q1   A       0.2  B       0.3  B/A  1.23  same
+Q2   A       3.1  B       3.4  B/A  1.09  same
+Q3   A      15.5  B      13.4  B/A  0.86  same
+Q4   A      24.8  B      23.9  B/A  0.96  same
+Q5   A     144.4  B     142.2  B/A  0.98  same
+Q6   A      57.1  B      56.1  B/A  0.98  same
+Q7   A       0.2  B       0.2  B/A  1.00  same
+Q8   A       8.2  B       8.1  B/A  0.98  same
+Q9   A     218.7  B     214.5  B/A  0.98  same
+Q10  A     370.8  B     362.8  B/A  0.98  same
+Q11  A      44.5  B      42.7  B/A  0.96  same
+Q12  A      48.5  B      44.7  B/A  0.92  same
+Q13  A      91.5  B      84.3  B/A  0.92  same
+Q14  A     229.2  B     222.3  B/A  0.97  same
+Q15  A     122.9  B     118.5  B/A  0.96  same
+Q16  A     164.3  B     161.4  B/A  0.98  same
+Q17  A     321.4  B     319.5  B/A  0.99  same
+Q18  A     120.1  B     118.1  B/A  0.98  same
+Q19  A     678.3  B     633.0  B/A  0.93  same
+Q20  A       4.9  B       5.2  B/A  1.07  same
+Q21  A     174.9  B     175.1  B/A  1.00  same
+Q22  A     264.9  B     262.5  B/A  0.99  same
+Q23  A     533.9  B     535.3  B/A  1.00  same
+Q24  A      39.0  B      39.9  B/A  1.02  same
+Q25  A      23.3  B      21.5  B/A  0.92  same
+Q26  A      44.3  B      44.0  B/A  0.99  same
+Q27  A      16.8  B      15.3  B/A  0.91  same
+Q28  A     160.4  B     162.5  B/A  1.01  same
+Q29  A    2818.4  B    2762.4  B/A  0.98  same
+Q30  A      20.1  B      18.6  B/A  0.93  same
+Q31  A     194.3  B     189.3  B/A  0.97  DIFFER ['10ed19e0', '6f8783b4'] ['10ed19e0', '6f8783b4']
+Q32  A     234.0  B     226.2  B/A  0.97  DIFFER ['61c8a884', 'e71db1b2'] ['512f0085', '7533bc34']
+Q33  A    1064.5  B    1094.2  B/A  1.03  DIFFER ['0f59d184', '3dfae033'] ['a4678624', 'e164e694']
+Q34  A     436.3  B     438.4  B/A  1.00  same
+Q35  A     430.9  B     439.7  B/A  1.02  same
+Q36  A     134.8  B     136.1  B/A  1.01  same
+Q37  A      12.6  B      12.0  B/A  0.95  same
+Q38  A      10.3  B       9.8  B/A  0.95  same
+Q39  A      16.5  B       9.7  B/A  0.59  DIFFER ['43f00b3e', 'c36f7555'] ['dd33b78b', 'f0e8ce7c']
+Q40  A      31.2  B      34.4  B/A  1.10  DIFFER ['422f66a3', 'f949c141'] ['5884f045', 'a8a13a5a']
+Q41  A       6.3  B       6.2  B/A  0.98  DIFFER ['5371e2b5'] ['2d984dca']
+Q42  A      10.0  B       7.8  B/A  0.78  DIFFER ['05973095', '34e6c845'] ['3766d912', '4b6a2e86']
+Q43  A       8.6  B       6.9  B/A  0.80  same
+geomean A 54.0  B 52.0  B/A 0.96
+Q40  A      26.7  B      26.9  B/A  1.01  DIFFER ['825729eb', '903aca15', 'ad085739'] ['0e9be8be', '81277540', 'bfd71d90']
+Q2   A       2.0  B       2.4  B/A  1.20  same
+Q20  A       4.5  B       4.7  B/A  1.04  same
+Q1   A       0.2  B       0.2  B/A  1.03  same
+Q33  A     866.2  B    1024.7  B/A  1.18  DIFFER ['95cb9dc3', 'e107d543', 'e69c43fd'] ['04173fd2', 'a0e3bc6b', 'e107d543']
+geomean A 8.5  B 9.3  B/A 1.09

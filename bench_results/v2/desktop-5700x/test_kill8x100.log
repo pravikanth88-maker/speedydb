@@ -1,0 +1,9 @@
+iter 1/8: 0 rows recovered and checked (0 parts, 0 tail rows at start); 3 batches acknowledged so far
+iter 2/8: 604 rows recovered and checked (0 parts, 604 tail rows at start); 8 batches acknowledged so far
+iter 3/8: 5110 rows recovered and checked (0 parts, 5110 tail rows at start); 17 batches acknowledged so far
+iter 4/8: 21620 rows recovered and checked (0 parts, 21620 tail rows at start); 22 batches acknowledged so far
+iter 5/8: 36926 rows recovered and checked (0 parts, 36926 tail rows at start); 27 batches acknowledged so far
+iter 6/8: 56432 rows recovered and checked (0 parts, 56432 tail rows at start); 33 batches acknowledged so far
+iter 7/8: 84439 rows recovered and checked (0 parts, 84439 tail rows at start); 35 batches acknowledged so far
+iter 8/8: 98242 rows recovered and checked (0 parts, 98242 tail rows at start); 39 batches acknowledged so far
+PASS: 8 kills, 39 acknowledged batches, 123747 rows in 0 parts + 123747 tail rows, all present and whole (seen during runs: 0 folds, 0 merges)

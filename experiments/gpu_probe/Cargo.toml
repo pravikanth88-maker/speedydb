@@ -1,0 +1,18 @@
+[package]
+name = "gpu_probe"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+# standalone: not part of SpeedyDB's build
+[workspace]
+
+[dependencies]
+wgpu = "=24.0.5"
+pollster = "0.4"
+rayon = "1.10"
+hashbrown = "0.15"
+bytemuck = "1"
+
+[profile.release]
+opt-level = 3

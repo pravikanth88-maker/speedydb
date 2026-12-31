@@ -1,0 +1,9 @@
+-- Q25: 71.2 ms
+SELECT "SearchPhrase" FROM hits WHERE "SearchPhrase" <> '' ORDER BY "EventTime" LIMIT 10;
+
+ProjectionExec: expr=[SearchPhrase@0 as SearchPhrase], metrics=[output_rows=10, elapsed_compute=1.42µs, output_bytes=18.4 MB, output_batches=1, expr_0_eval_time=310ns]
+  SortPreservingMergeExec: [EventTime@1 ASC NULLS LAST], fetch=10, metrics=[output_rows=10, elapsed_compute=26.25µs, output_bytes=18.4 MB, output_batches=1]
+    ProjectionExec: expr=[SearchPhrase@1 as SearchPhrase, EventTime@0 as EventTime], metrics=[output_rows=126, elapsed_compute=49.59µs, output_bytes=63.1 MB, output_batches=13, expr_0_eval_time=11.43µs, expr_1_eval_time=1.99µs]
+      SortExec: TopK(fetch=10), expr=[EventTime@0 ASC NULLS LAST], preserve_partitioning=[true], filter=[EventTime@0 < 1372708802], metrics=[output_rows=126, elapsed_compute=4.14ms, output_bytes=63.1 MB, output_batches=13, row_replacements=561]
+        SpbScanExec: files=38, blocks=1526, columns=[EventTime, SearchPhrase], filter=SearchPhrase@0 != , skip_by=[DynamicFilter [ EventTime@0 < 1372708802 ]], metrics=[]
+

@@ -1,0 +1,47 @@
+Q1   spb:      696 ms      44 MB  vortex:      611 ms      53 MB
+Q2   spb:     1279 ms      45 MB  vortex:     1475 ms      74 MB
+Q3   spb:     1955 ms      96 MB  vortex:     2606 ms     126 MB
+Q4   spb:     3654 ms     290 MB  vortex:     4650 ms     346 MB
+Q5   spb:     3867 ms     305 MB  vortex:     4452 ms     339 MB
+Q6   spb:     1912 ms     143 MB  vortex:     1956 ms     156 MB
+Q7   spb:      642 ms      46 MB  vortex:      621 ms      60 MB
+Q8   spb:     1298 ms      57 MB  vortex:     1206 ms      72 MB
+Q9   spb:     4747 ms     365 MB  vortex:     4763 ms     417 MB
+Q10  spb:     5390 ms     423 MB  vortex:     6274 ms     480 MB
+Q11  spb:     4597 ms     306 MB  vortex:     4661 ms     349 MB
+Q12  spb:     5455 ms     318 MB  vortex:     4609 ms     357 MB
+Q13  spb:     1987 ms     146 MB  vortex:     2289 ms     159 MB
+Q14  spb:     5664 ms     393 MB  vortex:     5521 ms     427 MB
+Q15  spb:     2787 ms     182 MB  vortex:     2559 ms     191 MB
+Q16  spb:     3973 ms     306 MB  vortex:     4085 ms     334 MB
+Q17  spb:     5264 ms     394 MB  vortex:     5530 ms     438 MB
+Q18  spb:     4755 ms     393 MB  vortex:     5570 ms     433 MB
+Q19  spb:     7640 ms     619 MB  vortex:     8361 ms     679 MB
+Q20  spb:     2837 ms     182 MB  vortex:     3097 ms     252 MB
+Q21  spb:    19711 ms    1687 MB  vortex:    23998 ms    2090 MB
+Q22  spb:    22149 ms    1868 MB  vortex:    25453 ms    2126 MB
+Q23  spb:    36072 ms    2938 MB  vortex:    42408 ms    3674 MB
+Q24  spb:     5374 ms     188 MB  vortex:     8026 ms     682 MB
+Q25  spb:     1757 ms      96 MB  vortex:     2699 ms     196 MB
+Q26  spb:     2101 ms     168 MB  vortex:     5116 ms     311 MB
+Q27  spb:     2065 ms     105 MB  vortex:     3061 ms     227 MB
+Q28  spb:    23111 ms    1934 MB  vortex:    27888 ms    2293 MB
+Q29  spb:    33485 ms    2925 MB  vortex:    31680 ms    2936 MB
+Q30  spb:     1518 ms     104 MB  vortex:     1786 ms     124 MB
+Q31  spb:     6457 ms     404 MB  vortex:     6020 ms     447 MB
+Q32  spb:    16245 ms    1051 MB  vortex:    11742 ms    1095 MB
+Q33  spb:    14389 ms     961 MB  vortex:    10969 ms    1020 MB
+Q34  spb:     3555 ms     298 MB  vortex:     4251 ms     320 MB
+Q35  spb:     3697 ms     299 MB  vortex:     4343 ms     323 MB
+Q36  spb:     2750 ms     222 MB  vortex:     3408 ms     250 MB
+Q37  spb:     1001 ms      56 MB  vortex:      921 ms      78 MB
+Q38  spb:     1010 ms      56 MB  vortex:      783 ms      74 MB
+Q39  spb:     1049 ms      60 MB  vortex:      860 ms      76 MB
+Q40  spb:     1286 ms      70 MB  vortex:     1087 ms      86 MB
+Q41  spb:     1067 ms      67 MB  vortex:     1039 ms      88 MB
+Q42  spb:     1068 ms      60 MB  vortex:      955 ms      80 MB
+Q43  spb:      958 ms      56 MB  vortex:      872 ms      76 MB
+spb geomean of best cold run 3430.3 ms
+vortex geomean of best cold run 3669.7 ms
+spb faster on 26 of 43
+spb more than 20% slower on [32, 33, 38, 39]

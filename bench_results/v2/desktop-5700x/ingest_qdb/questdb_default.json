@@ -1,0 +1,36 @@
+{
+  "rows_target": 40000000,
+  "clients": 16,
+  "batch_rows": 10000,
+  "schema": "ts:ts_ns,sym:str,venue:str,price:f64,size:i64",
+  "runs": [
+    {
+      "mode": "questdb_default",
+      "rows": 40000000,
+      "seconds": 5.9,
+      "rows_per_s": 6834843,
+      "insert_p50_ms": 13.32,
+      "insert_p99_ms": 177.6,
+      "rows_per_s_by_10s": [
+        4000000
+      ],
+      "query_during_ingest": {
+        "n": 22,
+        "p50_ms": 13.77,
+        "p99_ms": 123.88,
+        "max_ms": 123.88
+      },
+      "brush_during_ingest": null,
+      "rss_mb_max": 0,
+      "rss_mb_by_10s": [
+        0
+      ],
+      "parts_max": 0,
+      "parts_by_10s": [
+        0
+      ],
+      "answers": "equal",
+      "wal_apply_s_after": 108.2
+    }
+  ]
+}

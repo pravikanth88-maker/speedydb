@@ -1,0 +1,9 @@
+ms, median of repeats       joins2  decimals   each step / the one before
+Q5   first     560    589      448.1     464.9   1.04
+Q9   first     713    614      665.8     687.7   1.03
+Q15  first     415    319      321.3     367.2   1.14
+Q25  first      99     34       23.2      21.1   0.91
+Q43  first      12     12        8.8       8.8   1.01
+geomean repeats {'joins2': 114.3, 'decimals': 117.0}  last/before 1.024
+answers differ from before (ties are allowed to): none
+>5% slower than before: [15]

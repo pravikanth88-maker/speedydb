@@ -1,0 +1,60 @@
+[package]
+name = "speedydb"
+version = "2.0.0-dev"
+edition = "2024"
+license = "MIT OR Apache-2.0"
+description = "Analytics database: general tables with a dashboard index, live durable ingest, SQL through DataFusion"
+
+[dependencies]
+bytemuck = { version = "1", features = ["derive", "extern_crate_alloc"] }
+rayon = "1.10"
+crc32fast = "1"
+# API tokens come from the OS random generator on every platform (already in the tree via DataFusion).
+getrandom = "0.3"
+# SQL layer (Apache-2.0). Parquet (with compression) is for the importer only: SQL statements
+# still cannot read or write files (CREATE EXTERNAL TABLE and COPY are refused, src/sql/mod.rs).
+datafusion = { version = "56", default-features = false, features = ["sql", "nested_expressions", "datetime_expressions", "regex_expressions", "string_expressions", "unicode_expressions", "math_expressions", "recursive_protection", "parquet", "compression"] }
+tokio = { version = "1", features = ["rt-multi-thread", "time", "sync"] }
+# gzip for HTTP responses (already in the tree through Parquet compression).
+flate2 = "1"
+# .dash index column blocks
+lz4_flex = { version = "0.14", default-features = false, features = ["safe-decode", "std"] }
+# Dictionaries of text columns (already in the tree through Parquet compression).
+zstd = { version = "0.14", default-features = false, features = ["zdict_builder", "experimental"] }
+# Global allocator: glibc malloc fragments under ingest + queries (RSS grew ~17 B per ingested row).
+mimalloc = { version = "0.1", default-features = false, optional = true }
+# General-schema tables (any columns): Vortex files read and written through DataFusion.
+vortex = { version = "0.97", optional = true }
+vortex-datafusion = { version = "0.97", optional = true }
+# FSST: measured against OnPair for SPB text (probe only; OnPair won: docs/PLAN_PHASE2_STORAGE.md)
+fsst-rs = { version = "0.7", optional = true }
+# OnPair string compression (arXiv 2508.02280): SPB text blocks
+onpair = "0.4"
+# substring search in uncompressed SPB text blocks (already a dependency of regex)
+memchr = "2"
+async-trait = "0.1"
+# Hash sets of the exact COUNT(DISTINCT) operator (already in the tree via DataFusion).
+hashbrown = "0.17"
+# Streaming a part's column into its skip index (already in the tree via DataFusion).
+futures = "0.3"
+# Row selections handed to Vortex scans (the version vortex-scan uses).
+roaring = { version = "0.11", optional = true }
+# N4: aggregation on the GPU (Vulkan, DX12, Metal), `SPEEDYDB_GPU=auto|required` (src/gpu).
+wgpu = { version = "24", optional = true }
+pollster = { version = "0.4", optional = true }
+
+[target.'cfg(target_os = "linux")'.dependencies]
+libc = "0.2"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+
+[features]
+# (gpu: CPU-only targets, so not in a normal build; `--features gpu` still builds it)
+default = ["vortex", "mimalloc"]
+gpu = ["dep:wgpu", "dep:pollster"]
+vortex = ["dep:vortex", "dep:vortex-datafusion", "dep:roaring"]
+# Phase 2, S1 measurement only (`speedydb probe-storage`); never in a normal build.
+probe = ["vortex", "dep:fsst-rs"]

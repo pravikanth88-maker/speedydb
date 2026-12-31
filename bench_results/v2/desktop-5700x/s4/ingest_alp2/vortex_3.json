@@ -1,0 +1,79 @@
+{
+  "rows_target": 20000000,
+  "clients": 16,
+  "batch_rows": 10000,
+  "schema": "ts:ts_ns,sym:str,venue:str,price:f64,size:i64",
+  "runs": [
+    {
+      "mode": "speedydb_arrow",
+      "rows": 20000000,
+      "seconds": 83.2,
+      "rows_per_s": 240384,
+      "insert_p50_ms": 236.41,
+      "insert_p99_ms": 4132.07,
+      "rows_per_s_by_10s": [
+        609000,
+        80000,
+        144000,
+        177000,
+        258000,
+        161000,
+        161000,
+        161000,
+        249000
+      ],
+      "query_during_ingest": {
+        "n": 325,
+        "p50_ms": 3.87,
+        "p99_ms": 41.06,
+        "max_ms": 51.53
+      },
+      "brush_during_ingest": {
+        "n": 325,
+        "p50_ms": 1.15,
+        "p99_ms": 6.67,
+        "max_ms": 10.99,
+        "cached_share": 1.0,
+        "granules_scanned_p50": 2,
+        "server_p50_ms": 0.63,
+        "server_p99_ms": 5.67,
+        "stages_p50_ms": {
+          "snapshot": 0.01,
+          "range": 0.04,
+          "parts": 0.0,
+          "tail": 0.54
+        },
+        "stages_p99_ms": {
+          "snapshot": 0.07,
+          "range": 0.3,
+          "parts": 0.01,
+          "tail": 5.1
+        }
+      },
+      "rss_mb_max": 2131,
+      "rss_mb_by_10s": [
+        95,
+        1148,
+        2131,
+        1254,
+        1546
+      ],
+      "parts_max": 4,
+      "parts_by_10s": [
+        0,
+        2,
+        4,
+        3,
+        4
+      ],
+      "answers": "equal",
+      "parts_at_end": 3,
+      "folds": 18,
+      "merges": 10,
+      "busy_rejections": 0,
+      "disk_bytes": 97842888,
+      "restart_s": 0.44,
+      "restart_recovered_all": true
+    }
+  ]
+}

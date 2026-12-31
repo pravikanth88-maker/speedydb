@@ -1,0 +1,4 @@
+-- Q18: 958.2 ms
+SELECT "UserID", "SearchPhrase", COUNT(*) FROM hits GROUP BY "UserID", "SearchPhrase" LIMIT 10;
+
+

@@ -1,0 +1,6 @@
+  q    vortex       spb    duckdb  spb/vx  spb/dk  first vx/spb   answers
+
+geometric mean of 0 queries, repeats: vortex nan ms, spb nan ms, duckdb nan ms
+first runs: vortex nan ms, spb nan ms
+spb faster than vortex on 0, than duckdb on 0
+wrong answers: 0

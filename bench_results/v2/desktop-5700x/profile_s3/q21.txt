@@ -1,0 +1,9 @@
+-- Q21: 436.9 ms
+SELECT COUNT(*) FROM hits WHERE "URL" LIKE '%google%';
+
+ProjectionExec: expr=[count(Int64(1))@0 as count(*)], metrics=[output_rows=1, elapsed_compute=1.79µs, output_bytes=8.0 B, output_batches=1, expr_0_eval_time=500ns]
+  AggregateExec: mode=Final, gby=[], aggr=[count(Int64(1))], metrics=[output_rows=1, elapsed_compute=102.82µs, output_bytes=8.0 B, output_batches=1, agg_expr_0_arguments_time=62.49µs, agg_expr_0_evaluate_time=30ns, agg_expr_0_merge_time=21.20µs, output_rows_skew=0%]
+    CoalescePartitionsExec, metrics=[output_rows=16, elapsed_compute=30.73µs, output_bytes=128.0 B, output_batches=16]
+      AggregateExec: mode=Partial, gby=[], aggr=[count(Int64(1))], metrics=[output_rows=16, elapsed_compute=4.38ms, output_bytes=128.0 B, output_batches=16, agg_expr_0_arguments_time=2.43ms, agg_expr_0_state_time=4.17µs, agg_expr_0_update_time=404.79µs, output_rows_skew=0%]
+        SpbScanExec: files=38, blocks=1526, columns=[], filter=URL@0 LIKE %google%, metrics=[]
+

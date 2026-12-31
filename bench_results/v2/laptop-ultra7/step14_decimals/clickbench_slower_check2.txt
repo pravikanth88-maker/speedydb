@@ -1,0 +1,6 @@
+ms, median of repeats       joins2    groups   each step / the one before
+Q5   first     435    369      355.6     359.8   1.01
+Q19  first    1661   2050     1897.0    1879.8   0.99
+geomean repeats {'joins2': 821.3, 'groups': 822.4}  last/before 1.001
+answers differ from before (ties are allowed to): none
+>5% slower than before: none

@@ -1,0 +1,19 @@
+{
+  "file": "/work/hits_M.spdb",
+  "rows": 99997497,
+  "viewport_25_rows": {
+    "p50_ms": 0.373,
+    "p95_ms": 0.526,
+    "iters": 20
+  },
+  "find_limit_50": {
+    "p50_ms": 0.404,
+    "p95_ms": 0.592,
+    "iters": 20
+  },
+  "brush_cached": {
+    "p50_ms": 45.904,
+    "p95_ms": 50.418,
+    "iters": 20
+  }
+}

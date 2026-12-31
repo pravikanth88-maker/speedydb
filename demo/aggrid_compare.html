@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AG Grid baseline (for comparison with the SpeedyDB canvas grid)</title>
+  <!-- AG Grid Community (MIT) from the jsDelivr CDN. Its client-side row model keeps every
+       row in browser memory, which is the point being measured. -->
+  <script src="https://cdn.jsdelivr.net/npm/ag-grid-community@33.3.2/dist/ag-grid-community.min.js"></script>
+  <style>
+    :root { color-scheme: dark; font-family: system-ui, sans-serif; }
+    body { margin: 0; padding: 16px; background: #0d1117; color: #e6edf3; }
+    h1 { font-size: 18px; margin: 0 0 12px; }
+    .bar { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 12px; font-size: 13px; }
+    input, button { background: #161b22; color: #e6edf3; border: 1px solid #30363d; border-radius: 6px; padding: 6px 10px; font: inherit; }
+    button { cursor: pointer; background: #238636; border-color: #2ea043; font-weight: 600; }
+    #grid { height: 420px; }
+    pre { background: #161b22; border: 1px solid #30363d; border-radius: 8px; padding: 10px; font-size: 12px; white-space: pre-wrap; }
+  </style>
+</head>
+<body>
+  <h1>AG Grid Community baseline</h1>
+  <div class="bar">
+    <label>SpeedyDB <input id="url" size="22" value="http://127.0.0.1:8080"></label>
+    <label>Reader token <input id="tok" type="password" size="34" autocomplete="off"></label>
+    <label>Rows to load <input id="n" type="number" value="1000000" step="100000" style="width:110px"></label>
+    <button id="load">Load into AG Grid</button>
+    <button id="scroll">Measure scrolling</button>
+  </div>
+  <div id="grid" class="ag-theme-quartz-dark"></div>
+  <pre id="out">Loads the first N rows of the served table into AG Grid (client-side row model),
+then measures load time, JS heap, DOM nodes and frames per second while scrolling.</pre>
+
+  <script>
+    "use strict";
+    const $ = id => document.getElementById(id);
+    const out = s => { $("out").textContent = s; window.__result = s; };
+    const heapMB = () => performance.memory ? (performance.memory.usedJSHeapSize / 1048576).toFixed(0) + " MB" : "n/a";
+    let api = null;
+    window.__metrics = {};
+
+    // Pulls rows in 10,000-row pages (the server's page limit).
+    async function fetchRows(n) {
+      const rows = new Array(n);
+      const base = $("url").value.replace(/\/+$/, "");
+      const h = { Authorization: "Bearer " + $("tok").value.trim() };
+      for (let off = 0; off < n; off += 10000) {
+        const lim = Math.min(10000, n - off);
+        const r = await fetch(`${base}/viewport?offset=${off}&limit=${lim}`, { headers: h });
+        if (!r.ok) throw new Error("viewport " + r.status);
+        const j = await r.json();
+        j.rows.forEach((x, i) => { rows[off + i] = { row: off + i + 1, ts: x[0], series_id: x[1], region_id: x[2], val: x[3] }; });
+        if (j.rows.length < lim) return rows.slice(0, off + j.rows.length);
+      }
+      return rows;
+    }
+
+    $("load").onclick = async () => {
+      try {
+        const n = Math.max(1, Number($("n").value) || 0);
+        out(`Fetching ${n.toLocaleString()} rows…`);
+        const t0 = performance.now();
+        const rows = await fetchRows(n);
+        const t1 = performance.now();
+        if (api) api.destroy();
+        api = agGrid.createGrid($("grid"), {
+          rowData: rows,
+          columnDefs: ["row", "ts", "series_id", "region_id", "val"].map(f => ({ field: f, sortable: true, filter: f !== "row" })),
+          animateRows: false,
+        });
+        await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+        const t2 = performance.now();
+        // Sorting by val is what the SpeedyDB grid does server-side over every row.
+        api.applyColumnState({ state: [{ colId: "val", sort: "desc" }] });
+        await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+        const t3 = performance.now();
+        window.__metrics = {
+          rows: rows.length, fetch_ms: +(t1 - t0).toFixed(0), grid_build_ms: +(t2 - t1).toFixed(0),
+          sort_val_ms: +(t3 - t2).toFixed(0), js_heap: heapMB(), dom_nodes: document.getElementsByTagName("*").length,
+        };
+        out(JSON.stringify(window.__metrics, null, 1));
+      } catch (e) {
+        out("Error: " + e.message);
+      }
+    };
+
+    // Scrolls the grid body for 3 s at a steady speed and counts frames.
+    $("scroll").onclick = () => measureScroll(document.querySelector("#grid .ag-body-viewport")).then(r => {
+      Object.assign(window.__metrics, r);
+      out(JSON.stringify(window.__metrics, null, 1));
+    });
+
+    window.measureScroll = function (el, ms = 3000, pxPerFrame = 400) {
+      return new Promise(resolve => {
+        let frames = 0, worst = 0, last = performance.now();
+        const start = last;
+        function step(now) {
+          worst = Math.max(worst, now - last); last = now; frames++;
+          if (el) el.scrollTop += pxPerFrame;
+          if (now - start < ms) requestAnimationFrame(step);
+          else resolve({ scroll_fps: +(frames * 1000 / (now - start)).toFixed(1), worst_frame_ms: +worst.toFixed(1), js_heap_after_scroll: heapMB() });
+        }
+        requestAnimationFrame(step);
+      });
+    };
+  </script>
+</body>
+</html>

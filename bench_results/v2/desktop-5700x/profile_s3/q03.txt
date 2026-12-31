@@ -1,0 +1,8 @@
+-- Q3: 36.6 ms
+SELECT SUM("AdvEngineID"), COUNT(*), AVG("ResolutionWidth") FROM hits;
+
+ProjectionExec: expr=[sum(hits.AdvEngineID)@0 as sum(hits.AdvEngineID), count(Int64(1))@1 as count(*), avg(hits.ResolutionWidth)@2 as avg(hits.ResolutionWidth)], metrics=[output_rows=1, elapsed_compute=2.76µs, output_bytes=24.0 B, output_batches=1, expr_0_eval_time=540ns, expr_1_eval_time=140ns, expr_2_eval_time=130ns]
+  AggregateExec: mode=Final, gby=[], aggr=[sum(hits.AdvEngineID), count(Int64(1)), avg(hits.ResolutionWidth)], metrics=[output_rows=1, elapsed_compute=77.70µs, output_bytes=24.0 B, output_batches=1, agg_expr_0_arguments_time=23.67µs, agg_expr_0_evaluate_time=6.28µs, agg_expr_0_merge_time=4.03µs, agg_expr_1_arguments_time=3.85µs, agg_expr_1_evaluate_time=30ns, agg_expr_1_merge_time=6.30µs, agg_expr_2_arguments_time=4.22µs, agg_expr_2_evaluate_time=60ns, agg_expr_2_merge_time=4.67µs, output_rows_skew=0%]
+    CoalescePartitionsExec, metrics=[output_rows=16, elapsed_compute=27.51µs, output_bytes=512.0 B, output_batches=16]
+      SpbAggExec: blocks=1526, filters=0, aggregates=[Sum, CountRows, Avg], metrics=[]
+

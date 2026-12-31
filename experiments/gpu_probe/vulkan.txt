@@ -1,0 +1,19 @@
+﻿adapter seen: Radeon RX 580 Series (Vulkan, DiscreteGpu, driver AMD proprietary driver 26.12.1 (AMD proprietary shader compiler))
+using: Radeon RX 580 Series via Vulkan (DiscreteGpu), driver AMD proprietary driver 26.12.1 (AMD proprietary shader compiler)
+limits: max buffer 17592186044415 MB, max storage binding 2047 MB, workgroup memory 32 KB
+rows: 100000000; CPU threads: 16
+
+1. upload 381 MB: first 131.3 ms, best 62.8 ms = 6.4 GB/s
+   download: first 156.8 ms, best 154.0 ms = 2.6 GB/s
+2. card memory, read 381 MB: first 29.2 ms, best 2.18 ms = 184 GB/s (kernel launch and wait included)
+   CPU reading the same array from RAM: 14.34 ms = 28 GB/s (first 15.0 ms) [true]
+
+3. GROUP BY 1000 groups, COUNT + SUM over 100000000 rows (keys and values on the card):
+   GPU kernel: first 411.7 ms, best 4.0 ms; with upload of both columns: 147.8 ms
+   CPU:        first 31.1 ms, best 30.2 ms
+   answers equal
+
+4. GROUP BY 9999537 groups (10M distinct keys), COUNT + SUM over 100000000 rows:
+   GPU kernel: first 283.5 ms, best 279.6 ms; with upload of both columns: 424.0 ms; reading the 512 MB table back: 227.8 ms
+   CPU:        first 1992.5 ms, best 1962.8 ms
+   answers equal

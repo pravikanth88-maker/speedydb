@@ -1,0 +1,109 @@
+{
+ "what": "AG Grid Community 33.3.2 (client-side row model) vs the SpeedyDB canvas grid, same rows from hits_M.spdb served by speedydb serve (Docker, lavapipe image, --simulate-ingest 50000 running)",
+ "machine": "Intel Core Ultra 7 laptop, Windows 11, Chromium-based Claude desktop browser pane",
+ "caveat": "The browser pane was hidden during the run, so scroll frame rates were not measurable (hidden pages are throttled to ~1 frame/s); only load, sort, memory, DOM and page-jump numbers are reported.",
+ "aggrid": [
+  {
+   "rows": 1000000,
+   "fetch_ms": 1786,
+   "grid_build_ms": 2211,
+   "sort_val_ms": 3033,
+   "js_heap_mb": 318,
+   "dom_nodes": 347
+  },
+  {
+   "rows": 5000000,
+   "fetch_ms": 9716,
+   "grid_build_ms": 7026,
+   "sort_val_ms": 7050,
+   "js_heap_mb": 1971,
+   "dom_nodes": 347,
+   "note": "about 400 bytes per row in the JS heap; 10M rows would pass Chrome's ~4 GB per-tab heap limit"
+  }
+ ],
+ "speedydb_canvas_grid": {
+  "rows": 103802497,
+  "connect_ms": 84,
+  "first_val_sort_page_ms": 1661,
+  "sort_backend": "cpu_sort (one-time server-side sort of 100M rows, cached afterwards)",
+  "sorted_page_jump_ms": [
+   45.7,
+   10.3,
+   8.5,
+   9.3,
+   9.0
+  ],
+  "sorted_page_jump_offsets": [
+   1000000,
+   25000000,
+   50000000,
+   75000000,
+   99000000
+  ],
+  "plain_page_jump_ms": [
+   8.7,
+   9.1,
+   8.1,
+   9.4
+  ],
+  "js_heap_mb": 1.5,
+  "dom_nodes": 54
+ },
+ "live_sort_cost": {
+  "what": "GET /viewport sort=val with live rows arriving; next_page = request right after the previous one",
+  "ingest_rows_per_s": 500000,
+  "samples": [
+   {
+    "live_rows": 6700000,
+    "next_page_s": 0.036
+   },
+   {
+    "live_rows": 14500000,
+    "next_page_s": 0.089
+   },
+   {
+    "live_rows": 26250000,
+    "next_page_s": 0.123
+   }
+  ],
+  "before_sorted_key_cache": [
+   {
+    "live_rows": 17950000,
+    "next_page_s": 0.17
+   },
+   {
+    "live_rows": 25800000,
+    "next_page_s": 0.221
+   }
+  ],
+  "two_runs": {
+   "what": "after LiveRuns (main + recent runs); same hits_M server, 500,000 rows/s ingest",
+   "next_page_ms": [
+    {
+     "live_rows": 8100000,
+     "ms": 7.2
+    },
+    {
+     "live_rows": 13800000,
+     "ms": 11.0
+    },
+    {
+     "live_rows": 19600000,
+     "ms": 14.7
+    },
+    {
+     "live_rows": 25550000,
+     "ms": 13.1
+    }
+   ],
+   "poll_4_per_s": {
+    "requests": 200,
+    "p50_ms": 22.4,
+    "p95_ms": 105.8,
+    "p99_ms": 213.8,
+    "max_ms": 275.6,
+    "note": "reached the 32M live cap near the end; tail = recent->main compactions"
+   }
+  }
+ }
+}

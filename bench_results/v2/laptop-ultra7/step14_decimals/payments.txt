@@ -1,0 +1,21 @@
+ms, median of repeats       before       new    duckdb
+A net                        278.9     105.3     159.8
+A net by method              336.6     128.9     180.8
+A method, currency           473.6     213.0     317.1
+A by store                   162.2      71.1      93.9
+A by day                     221.8      73.7      54.1
+A refunds by store            27.2      23.7      36.0
+A one week                     7.8       7.3       7.0
+A counts                     133.3      32.1     114.0
+A integer sums               370.7      86.5      71.6
+B by month                   486.8     486.7     144.9
+B by customer                834.6     853.1     679.9
+B joined                     527.9     520.5      85.3
+B largest                     87.3      90.4      79.8
+= sum                         10.9      10.7      24.8
+= by customer                269.2     248.4     536.7
+= division                   311.1     317.1     129.4
+A repeats {'before': 136.8, 'new': 57.9, 'duckdb': 77.0} first runs {'before': 164.3, 'new': 60.0, 'duckdb': 102.4} before/arm {'before': 1.0, 'new': 2.36, 'duckdb': 1.78}
+B repeats {'before': 369.9, 'new': 373.9, 'duckdb': 161.0} first runs {'before': 472.4, 'new': 385.6, 'duckdb': 179.8} before/arm {'before': 1.0, 'new': 0.99, 'duckdb': 2.3}
+= repeats {'before': 97.1, 'new': 94.6, 'duckdb': 119.9} first runs {'before': 133.4, 'new': 119.6, 'duckdb': 118.1} before/arm {'before': 1.0, 'new': 1.03, 'duckdb': 0.81}
+different answers: none

@@ -1,0 +1,1 @@
+{"rows_tested":65536,"galp_mode":2,"galp_decode_ms":80.840,"galp_raw_bytes":4096,"galp_comp_bytes":1164,"galp_verified":true,"hash_agg_groups":199,"hash_agg_ms":71.659,"hash_agg_max_rel_err":0.00e0,"hash_agg_verified":true,"radix_sort_rows":4096,"radix_sort_ms":32.335,"radix_sort_verified":true}

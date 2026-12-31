@@ -1,0 +1,8 @@
+Q32  r0:    21612 ms    1083 MB  r1:    21008 ms    1073 MB  r2:    20477 ms    1076 MB  r4:    20101 ms    1076 MB
+Q33  r0:    17793 ms     986 MB  r1:    12878 ms     983 MB  r2:    14474 ms     984 MB  r4:    14416 ms     982 MB
+Q3   r0:     2314 ms     122 MB  r1:     2711 ms     122 MB  r2:     3026 ms     121 MB  r4:     2371 ms     121 MB
+Q10  r0:     9181 ms     444 MB  r1:     7314 ms     446 MB  r2:     7768 ms     446 MB  r4:     7668 ms     442 MB
+Q30  r0:     1219 ms     124 MB  r1:     1412 ms     123 MB  r2:     1085 ms     123 MB  r4:     1499 ms     124 MB
+Q31  r0:    10266 ms     424 MB  r1:    11125 ms     423 MB  r2:    10390 ms     423 MB  r4:     9965 ms     423 MB
+Q38  r0:     1218 ms      81 MB  r1:      649 ms      81 MB  r2:      670 ms      79 MB  r4:      609 ms      78 MB
+Q42  r0:      627 ms      82 MB  r1:      673 ms      85 MB  r2:      646 ms      85 MB  r4:      627 ms      82 MB

@@ -1,0 +1,7 @@
+  [                              ]   0.0%     0.0M/20M rows   0.00M/s  elapsed 0s  eta 29m59s
+  [########                      ]  26.8%     5.3M/20M rows   1.07M/s  elapsed 5s  eta 13s
+  [###############               ]  50.8%    10.2M/20M rows   1.02M/s  elapsed 10s  eta 9s
+  [######################        ]  76.6%    15.3M/20M rows   1.02M/s  elapsed 15s  eta 4s
+  [############################# ]  97.3%    19.5M/20M rows   0.97M/s  elapsed 20s  eta 0s
+{"mode": "speedydb_arrow", "rows": 20000000, "seconds": 20.4, "rows_per_s": 979229, "insert_p50_ms": 135.58, "insert_p99_ms": 675.6, "rows_per_s_by_10s": [1016000, 930000, 54000], "query_during_ingest": {"n": 79, "p50_ms": 8.37, "p99_ms": 47.42, "max_ms": 47.42}, "brush_during_ingest": {"n": 79, "p50_ms": 1.25, "p99_ms": 10.18, "max_ms": 10.18, "cached_share": 1.0, "granules_scanned_p50": 2, "server_p50_ms": 0.67, "server_p99_ms": 7.2, "stages_p50_ms": {"snapshot": 0.02, "range": 0.06, "parts": 0.0, "tail": 0.58}, "stages_p99_ms": {"snapshot": 0.12, "range": 0.57, "parts": 0.02, "tail": 6.48}}, "rss_mb_max": 2508, "rss_mb_by_10s": [95, 1893, 1528], "parts_max": 4, "parts_by_10s": [0, 2, 3], "answers": "equal", "parts_at_end": 4, "folds": 10, "merges": 4, "busy_rejections": 0, "disk_bytes": 253714164, "restart_s": 0.45, "restart_recovered_all": true}
+Wrote bench_results/v2/desktop-5700x/s4/ingest_alp/vortex_1.json

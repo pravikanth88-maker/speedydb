@@ -1,0 +1,26 @@
+# Rust build artifacts
+/target/
+
+# Generated benchmark data files (recreate with `python bench_compare.py` or `cargo run --release`)
+*.spdb
+*.spdb.tmp
+*.duckdb
+*.duckdb.wal
+*.parquet
+/data/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.spdb.tmp
+*.tokens
+
+# standalone GPU probe build
+experiments/gpu_probe/target/

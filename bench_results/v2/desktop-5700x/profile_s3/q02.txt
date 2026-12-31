@@ -1,0 +1,8 @@
+-- Q2: 15.3 ms
+SELECT COUNT(*) FROM hits WHERE "AdvEngineID" <> 0;
+
+ProjectionExec: expr=[count(Int64(1))@0 as count(*)], metrics=[output_rows=1, elapsed_compute=1.47µs, output_bytes=8.0 B, output_batches=1, expr_0_eval_time=530ns]
+  AggregateExec: mode=Final, gby=[], aggr=[count(Int64(1))], metrics=[output_rows=1, elapsed_compute=23.79µs, output_bytes=8.0 B, output_batches=1, agg_expr_0_arguments_time=11.00µs, agg_expr_0_evaluate_time=40ns, agg_expr_0_merge_time=4.75µs, output_rows_skew=0%]
+    CoalescePartitionsExec, metrics=[output_rows=16, elapsed_compute=30.61µs, output_bytes=128.0 B, output_batches=16]
+      SpbAggExec: blocks=1083, filters=1, aggregates=[CountRows], metrics=[]
+

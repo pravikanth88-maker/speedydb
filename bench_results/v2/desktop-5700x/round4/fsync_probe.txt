@@ -1,0 +1,9 @@
+/dev/sdd on /work type ext4 (rw,relatime)
+quiet append    p50  152.6 ms  p90 2062.1  max 4292.8
+quiet overwrite p50   81.4 ms  p90 1918.9  max 5362.4
+quiet append    p50  128.4 ms  p90 1653.2  max 2613.9
+quiet overwrite p50   50.1 ms  p90 1007.2  max 3053.5
+busy  append    p50   79.1 ms  p90  457.1  max 7582.8
+busy  overwrite p50   43.6 ms  p90   95.4  max 2897.8
+busy  append    p50   74.7 ms  p90  530.5  max 2412.1
+busy  overwrite p50   44.1 ms  p90  150.2  max 11754.7

@@ -1,0 +1,7 @@
+-- Q4: 21.3 ms
+SELECT AVG("UserID") FROM hits;
+
+AggregateExec: mode=Final, gby=[], aggr=[avg(hits.UserID)], metrics=[output_rows=1, elapsed_compute=26.12µs, output_bytes=8.0 B, output_batches=1, agg_expr_0_arguments_time=14.17µs, agg_expr_0_evaluate_time=290ns, agg_expr_0_merge_time=3.69µs, output_rows_skew=0%]
+  CoalescePartitionsExec, metrics=[output_rows=16, elapsed_compute=28.78µs, output_bytes=256.0 B, output_batches=16]
+    SpbAggExec: blocks=1526, filters=0, aggregates=[Avg], metrics=[]
+

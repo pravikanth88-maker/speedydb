@@ -1,0 +1,27 @@
+Q33  speedydb    6094.2 ms   duckdb    3864.2 ms   equal up to ties
+Q34  speedydb     865.2 ms   duckdb    3837.7 ms   equal
+Q35  speedydb     790.2 ms   duckdb    3800.6 ms   equal
+Q36  speedydb     315.3 ms   duckdb     394.1 ms   equal
+Q37  speedydb      13.9 ms   duckdb      26.4 ms   equal
+Q38  speedydb       9.7 ms   duckdb       6.1 ms   equal
+Q39  speedydb      34.7 ms   duckdb      10.7 ms   equal up to ties
+Q40  speedydb      94.2 ms   duckdb      63.4 ms   equal up to ties
+Q41  speedydb       7.4 ms   duckdb       6.5 ms   equal up to ties
+Q42  speedydb       6.1 ms   duckdb       5.2 ms   equal up to ties
+Q43  speedydb       7.9 ms   duckdb       6.3 ms   equal
+{
+ "queries_both_ran": 11,
+ "speedydb_errors": 0,
+ "duckdb_errors": 0,
+ "answers": {
+  "equal": 6,
+  "equal up to ties": 5,
+  "any rows valid": 0,
+  "different": 0
+ },
+ "speedydb_hot_geomean_ms": 70.19,
+ "duckdb_hot_geomean_ms": 76.47,
+ "speedydb_hot_total_ms": 8238.7,
+ "duckdb_hot_total_ms": 12021.4,
+ "speedydb_faster_on": 4
+}

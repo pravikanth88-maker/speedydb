@@ -1,0 +1,9 @@
+Q10  spb   777.2 (727-962)  vortex   863.3 (790-975)  spb/vortex 0.90  spb slower in 0 of 6
+Q13  spb   124.7 (117-129)  vortex   133.5 (117-143)  spb/vortex 0.93  spb slower in 0 of 6
+Q14  spb   302.8 (274-319)  vortex   321.4 (310-332)  spb/vortex 0.94  spb slower in 1 of 6
+Q15  spb   198.4 (194-202)  vortex   202.7 (189-211)  spb/vortex 0.98  spb slower in 1 of 6
+Q17  spb   654.0 (635-723)  vortex   711.9 (690-784)  spb/vortex 0.92  spb slower in 0 of 6
+Q18  spb   287.2 (278-316)  vortex   301.8 (297-335)  spb/vortex 0.95  spb slower in 0 of 6
+Q19  spb  1336.6 (1279-1537)  vortex  1398.6 (1355-1719)  spb/vortex 0.96  spb slower in 1 of 6
+Q26  spb    73.6 (72-90)  vortex    61.6 (58-66)  spb/vortex 1.19  spb slower in 6 of 6
+Q36  spb   248.9 (238-322)  vortex   297.6 (256-318)  spb/vortex 0.84  spb slower in 2 of 6

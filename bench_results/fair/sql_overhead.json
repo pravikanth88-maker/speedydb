@@ -1,0 +1,176 @@
+{
+ "runs": 15,
+ "statistic": "median",
+ "results": [
+  {
+   "dataset": "nyc_taxi",
+   "query": "full_scan",
+   "sql": "SELECT region_id, COUNT(*), SUM(val) FROM t WHERE ts BETWEEN 0 AND 40000 AND val >= -1000000.0 GROUP BY region_id",
+   "fast_path_used": true,
+   "kernel_ms": 4.6316,
+   "sql_fast_ms": 4.809,
+   "sql_datafusion_only_ms": 8.435,
+   "duckdb_ms": 12.8992
+  },
+  {
+   "dataset": "nyc_taxi",
+   "query": "slice_10pct",
+   "sql": "SELECT region_id, COUNT(*), SUM(val) FROM t WHERE ts BETWEEN 19358 AND 19360 AND val >= -1000000.0 GROUP BY region_id",
+   "fast_path_used": true,
+   "kernel_ms": 1.2649,
+   "sql_fast_ms": 2.398,
+   "sql_datafusion_only_ms": 2.989,
+   "duckdb_ms": 9.6045
+  },
+  {
+   "dataset": "nyc_taxi",
+   "query": "slice_1pct",
+   "sql": "SELECT region_id, COUNT(*), SUM(val) FROM t WHERE ts BETWEEN 19358 AND 19358 AND val >= -1000000.0 GROUP BY region_id",
+   "fast_path_used": true,
+   "kernel_ms": 0.2614,
+   "sql_fast_ms": 1.017,
+   "sql_datafusion_only_ms": 2.906,
+   "duckdb_ms": 5.7172
+  },
+  {
+   "dataset": "nyc_taxi",
+   "query": "high_val",
+   "sql": "SELECT region_id, COUNT(*), SUM(val) FROM t WHERE ts BETWEEN 0 AND 40000 AND val >= 100.0 GROUP BY region_id",
+   "fast_path_used": true,
+   "kernel_ms": 2.026,
+   "sql_fast_ms": 3.872,
+   "sql_datafusion_only_ms": 5.799,
+   "duckdb_ms": 6.7685
+  },
+  {
+   "dataset": "ghcn",
+   "query": "full_scan",
+   "sql": "SELECT region_id, COUNT(*), SUM(val) FROM t WHERE ts BETWEEN 0 AND 200000 AND val >= -10000.0 GROUP BY region_id",
+   "fast_path_used": true,
+   "kernel_ms": 10.3042,
+   "sql_fast_ms": 7.316,
+   "sql_datafusion_only_ms": 22.296,
+   "duckdb_ms": 38.4107
+  },
+  {
+   "dataset": "ghcn",
+   "query": "slice_10pct",
+   "sql": "SELECT region_id, COUNT(*), SUM(val) FROM t WHERE ts BETWEEN 118000 AND 118036 AND val >= -10000.0 GROUP BY region_id",
+   "fast_path_used": true,
+   "kernel_ms": 1.5597,
+   "sql_fast_ms": 2.5,
+   "sql_datafusion_only_ms": 3.683,
+   "duckdb_ms": 4.6863
+  },
+  {
+   "dataset": "ghcn",
+   "query": "slice_1pct",
+   "sql": "SELECT region_id, COUNT(*), SUM(val) FROM t WHERE ts BETWEEN 118000 AND 118003 AND val >= -10000.0 GROUP BY region_id",
+   "fast_path_used": true,
+   "kernel_ms": 0.1606,
+   "sql_fast_ms": 1.21,
+   "sql_datafusion_only_ms": 2.683,
+   "duckdb_ms": 5.3883
+  },
+  {
+   "dataset": "ghcn",
+   "query": "slice_0_1pct",
+   "sql": "SELECT region_id, COUNT(*), SUM(val) FROM t WHERE ts BETWEEN 118000 AND 118000 AND val >= -10000.0 GROUP BY region_id",
+   "fast_path_used": true,
+   "kernel_ms": 0.0465,
+   "sql_fast_ms": 1.103,
+   "sql_datafusion_only_ms": 2.564,
+   "duckdb_ms": 2.2959
+  },
+  {
+   "dataset": "ghcn",
+   "query": "high_val",
+   "sql": "SELECT region_id, COUNT(*), SUM(val) FROM t WHERE ts BETWEEN 0 AND 200000 AND val >= 400.0 GROUP BY region_id",
+   "fast_path_used": true,
+   "kernel_ms": 3.5521,
+   "sql_fast_ms": 5.685,
+   "sql_datafusion_only_ms": 10.363,
+   "duckdb_ms": 9.8198
+  },
+  {
+   "dataset": "bls",
+   "query": "full_scan",
+   "sql": "SELECT region_id, COUNT(*), SUM(val) FROM t WHERE ts BETWEEN 0 AND 40000 AND val >= -1000000.0 GROUP BY region_id",
+   "fast_path_used": true,
+   "kernel_ms": 5.6209,
+   "sql_fast_ms": 5.911,
+   "sql_datafusion_only_ms": 18.125,
+   "duckdb_ms": 21.272
+  },
+  {
+   "dataset": "bls",
+   "query": "slice_10pct",
+   "sql": "SELECT region_id, COUNT(*), SUM(val) FROM t WHERE ts BETWEEN 18262 AND 18627 AND val >= -1000000.0 GROUP BY region_id",
+   "fast_path_used": true,
+   "kernel_ms": 1.1108,
+   "sql_fast_ms": 2.376,
+   "sql_datafusion_only_ms": 3.071,
+   "duckdb_ms": 8.1544
+  },
+  {
+   "dataset": "bls",
+   "query": "slice_1pct",
+   "sql": "SELECT region_id, COUNT(*), SUM(val) FROM t WHERE ts BETWEEN 18262 AND 18293 AND val >= -1000000.0 GROUP BY region_id",
+   "fast_path_used": true,
+   "kernel_ms": 0.12,
+   "sql_fast_ms": 0.787,
+   "sql_datafusion_only_ms": 2.63,
+   "duckdb_ms": 5.7009
+  },
+  {
+   "dataset": "bls",
+   "query": "high_val",
+   "sql": "SELECT region_id, COUNT(*), SUM(val) FROM t WHERE ts BETWEEN 0 AND 40000 AND val >= 5000.0 GROUP BY region_id",
+   "fast_path_used": true,
+   "kernel_ms": 5.1453,
+   "sql_fast_ms": 6.09,
+   "sql_datafusion_only_ms": 12.364,
+   "duckdb_ms": 11.1922
+  },
+  {
+   "dataset": "hits",
+   "query": "full_scan",
+   "sql": "SELECT region_id, COUNT(*), SUM(val) FROM t WHERE ts BETWEEN 0 AND 40000 AND val >= -1000000.0 GROUP BY region_id",
+   "fast_path_used": true,
+   "kernel_ms": 45.6925,
+   "sql_fast_ms": 39.601,
+   "sql_datafusion_only_ms": 275.842,
+   "duckdb_ms": 258.0497
+  },
+  {
+   "dataset": "hits",
+   "query": "slice_10pct",
+   "sql": "SELECT region_id, COUNT(*), SUM(val) FROM t WHERE ts BETWEEN 15888 AND 15890 AND val >= -1000000.0 GROUP BY region_id",
+   "fast_path_used": true,
+   "kernel_ms": 7.8969,
+   "sql_fast_ms": 8.756,
+   "sql_datafusion_only_ms": 49.269,
+   "duckdb_ms": 30.4914
+  },
+  {
+   "dataset": "hits",
+   "query": "slice_1pct",
+   "sql": "SELECT region_id, COUNT(*), SUM(val) FROM t WHERE ts BETWEEN 15888 AND 15888 AND val >= -1000000.0 GROUP BY region_id",
+   "fast_path_used": true,
+   "kernel_ms": 5.1791,
+   "sql_fast_ms": 5.215,
+   "sql_datafusion_only_ms": 16.63,
+   "duckdb_ms": 11.2244
+  },
+  {
+   "dataset": "hits",
+   "query": "high_val",
+   "sql": "SELECT region_id, COUNT(*), SUM(val) FROM t WHERE ts BETWEEN 0 AND 40000 AND val >= 1920.0 GROUP BY region_id",
+   "fast_path_used": true,
+   "kernel_ms": 33.6567,
+   "sql_fast_ms": 33.357,
+   "sql_datafusion_only_ms": 163.85,
+   "duckdb_ms": 122.7827
+  }
+ ]
+}

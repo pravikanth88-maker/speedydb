@@ -1,0 +1,22 @@
+{
+  "speedydb": {
+    "ingest_quotes_rows_s": 1467885.746679603,
+    "ingest_trades_rows_s": 1547552.7638336846,
+    "asof_ms": 375.33662999976514,
+    "ohlc_ms": 6.2752569992881035,
+    "latest_ms": 5.19567100036511,
+    "ohlc_sql_ms": 20.885099999759404
+  },
+  "duckdb": {
+    "asof_ms": 2825.5487199994604,
+    "ohlc_ms": 35.15379300006316,
+    "latest_ms": 400.7796790001521
+  },
+  "data": {
+    "symbols": 500,
+    "quotes": 20000000,
+    "trades": 5000000,
+    "runs": 5
+  },
+  "note": "Latency is client round trip (HTTP + JSON for SpeedyDB and ClickHouse, in-process for DuckDB). SpeedyDB ingest is durable (fsync before ack); ClickHouse uses its defaults (no fsync)."
+}

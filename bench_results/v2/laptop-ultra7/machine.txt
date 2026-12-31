@@ -1,0 +1,5 @@
+Computer: laptop-ultra7 (laptop), 30 December 2026
+CPU: Intel Core Ultra 7 255U, 14 threads
+Memory: 31.5 GB; Docker Desktop (WSL 2) gets 14 CPUs and 15.4 GB
+Disk: WD PC SN5000S 1 TB NVMe SSD; repository and Docker's disk image on D:
+OS: Windows 11 Pro, plugged in

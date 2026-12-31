@@ -1,0 +1,523 @@
+{
+  "table": {
+    "name": "hits",
+    "rows": 99997497,
+    "part_rows": 99997497,
+    "tail_rows": 0,
+    "parts": 44,
+    "granules": 1544,
+    "durable": false,
+    "time": "EventDate",
+    "values": [
+      "ResolutionWidth"
+    ],
+    "groups": [
+      "RegionID"
+    ],
+    "group_counts": [
+      9040
+    ],
+    "folds": 0,
+    "merges": 0,
+    "busy_rejections": 0,
+    "columns": [
+      {
+        "name": "WatchID",
+        "type": "Int64"
+      },
+      {
+        "name": "JavaEnable",
+        "type": "Int16"
+      },
+      {
+        "name": "Title",
+        "type": "Utf8View"
+      },
+      {
+        "name": "GoodEvent",
+        "type": "Int16"
+      },
+      {
+        "name": "EventTime",
+        "type": "Int64"
+      },
+      {
+        "name": "EventDate",
+        "type": "Date32"
+      },
+      {
+        "name": "CounterID",
+        "type": "Int32"
+      },
+      {
+        "name": "ClientIP",
+        "type": "Int32"
+      },
+      {
+        "name": "RegionID",
+        "type": "Int32"
+      },
+      {
+        "name": "UserID",
+        "type": "Int64"
+      },
+      {
+        "name": "CounterClass",
+        "type": "Int16"
+      },
+      {
+        "name": "OS",
+        "type": "Int16"
+      },
+      {
+        "name": "UserAgent",
+        "type": "Int16"
+      },
+      {
+        "name": "URL",
+        "type": "Utf8View"
+      },
+      {
+        "name": "Referer",
+        "type": "Utf8View"
+      },
+      {
+        "name": "IsRefresh",
+        "type": "Int16"
+      },
+      {
+        "name": "RefererCategoryID",
+        "type": "Int16"
+      },
+      {
+        "name": "RefererRegionID",
+        "type": "Int32"
+      },
+      {
+        "name": "URLCategoryID",
+        "type": "Int16"
+      },
+      {
+        "name": "URLRegionID",
+        "type": "Int32"
+      },
+      {
+        "name": "ResolutionWidth",
+        "type": "Int16"
+      },
+      {
+        "name": "ResolutionHeight",
+        "type": "Int16"
+      },
+      {
+        "name": "ResolutionDepth",
+        "type": "Int16"
+      },
+      {
+        "name": "FlashMajor",
+        "type": "Int16"
+      },
+      {
+        "name": "FlashMinor",
+        "type": "Int16"
+      },
+      {
+        "name": "FlashMinor2",
+        "type": "Utf8View"
+      },
+      {
+        "name": "NetMajor",
+        "type": "Int16"
+      },
+      {
+        "name": "NetMinor",
+        "type": "Int16"
+      },
+      {
+        "name": "UserAgentMajor",
+        "type": "Int16"
+      },
+      {
+        "name": "UserAgentMinor",
+        "type": "Utf8View"
+      },
+      {
+        "name": "CookieEnable",
+        "type": "Int16"
+      },
+      {
+        "name": "JavascriptEnable",
+        "type": "Int16"
+      },
+      {
+        "name": "IsMobile",
+        "type": "Int16"
+      },
+      {
+        "name": "MobilePhone",
+        "type": "Int16"
+      },
+      {
+        "name": "MobilePhoneModel",
+        "type": "Utf8View"
+      },
+      {
+        "name": "Params",
+        "type": "Utf8View"
+      },
+      {
+        "name": "IPNetworkID",
+        "type": "Int32"
+      },
+      {
+        "name": "TraficSourceID",
+        "type": "Int16"
+      },
+      {
+        "name": "SearchEngineID",
+        "type": "Int16"
+      },
+      {
+        "name": "SearchPhrase",
+        "type": "Utf8View"
+      },
+      {
+        "name": "AdvEngineID",
+        "type": "Int16"
+      },
+      {
+        "name": "IsArtifical",
+        "type": "Int16"
+      },
+      {
+        "name": "WindowClientWidth",
+        "type": "Int16"
+      },
+      {
+        "name": "WindowClientHeight",
+        "type": "Int16"
+      },
+      {
+        "name": "ClientTimeZone",
+        "type": "Int16"
+      },
+      {
+        "name": "ClientEventTime",
+        "type": "Int64"
+      },
+      {
+        "name": "SilverlightVersion1",
+        "type": "Int16"
+      },
+      {
+        "name": "SilverlightVersion2",
+        "type": "Int16"
+      },
+      {
+        "name": "SilverlightVersion3",
+        "type": "Int32"
+      },
+      {
+        "name": "SilverlightVersion4",
+        "type": "Int16"
+      },
+      {
+        "name": "PageCharset",
+        "type": "Utf8View"
+      },
+      {
+        "name": "CodeVersion",
+        "type": "Int32"
+      },
+      {
+        "name": "IsLink",
+        "type": "Int16"
+      },
+      {
+        "name": "IsDownload",
+        "type": "Int16"
+      },
+      {
+        "name": "IsNotBounce",
+        "type": "Int16"
+      },
+      {
+        "name": "FUniqID",
+        "type": "Int64"
+      },
+      {
+        "name": "OriginalURL",
+        "type": "Utf8View"
+      },
+      {
+        "name": "HID",
+        "type": "Int32"
+      },
+      {
+        "name": "IsOldCounter",
+        "type": "Int16"
+      },
+      {
+        "name": "IsEvent",
+        "type": "Int16"
+      },
+      {
+        "name": "IsParameter",
+        "type": "Int16"
+      },
+      {
+        "name": "DontCountHits",
+        "type": "Int16"
+      },
+      {
+        "name": "WithHash",
+        "type": "Int16"
+      },
+      {
+        "name": "HitColor",
+        "type": "Utf8View"
+      },
+      {
+        "name": "LocalEventTime",
+        "type": "Int64"
+      },
+      {
+        "name": "Age",
+        "type": "Int16"
+      },
+      {
+        "name": "Sex",
+        "type": "Int16"
+      },
+      {
+        "name": "Income",
+        "type": "Int16"
+      },
+      {
+        "name": "Interests",
+        "type": "Int16"
+      },
+      {
+        "name": "Robotness",
+        "type": "Int16"
+      },
+      {
+        "name": "RemoteIP",
+        "type": "Int32"
+      },
+      {
+        "name": "WindowName",
+        "type": "Int32"
+      },
+      {
+        "name": "OpenerName",
+        "type": "Int32"
+      },
+      {
+        "name": "HistoryLength",
+        "type": "Int16"
+      },
+      {
+        "name": "BrowserLanguage",
+        "type": "Utf8View"
+      },
+      {
+        "name": "BrowserCountry",
+        "type": "Utf8View"
+      },
+      {
+        "name": "SocialNetwork",
+        "type": "Utf8View"
+      },
+      {
+        "name": "SocialAction",
+        "type": "Utf8View"
+      },
+      {
+        "name": "HTTPError",
+        "type": "Int16"
+      },
+      {
+        "name": "SendTiming",
+        "type": "Int32"
+      },
+      {
+        "name": "DNSTiming",
+        "type": "Int32"
+      },
+      {
+        "name": "ConnectTiming",
+        "type": "Int32"
+      },
+      {
+        "name": "ResponseStartTiming",
+        "type": "Int32"
+      },
+      {
+        "name": "ResponseEndTiming",
+        "type": "Int32"
+      },
+      {
+        "name": "FetchTiming",
+        "type": "Int32"
+      },
+      {
+        "name": "SocialSourceNetworkID",
+        "type": "Int16"
+      },
+      {
+        "name": "SocialSourcePage",
+        "type": "Utf8View"
+      },
+      {
+        "name": "ParamPrice",
+        "type": "Int64"
+      },
+      {
+        "name": "ParamOrderID",
+        "type": "Utf8View"
+      },
+      {
+        "name": "ParamCurrency",
+        "type": "Utf8View"
+      },
+      {
+        "name": "ParamCurrencyID",
+        "type": "Int16"
+      },
+      {
+        "name": "OpenstatServiceName",
+        "type": "Utf8View"
+      },
+      {
+        "name": "OpenstatCampaignID",
+        "type": "Utf8View"
+      },
+      {
+        "name": "OpenstatAdID",
+        "type": "Utf8View"
+      },
+      {
+        "name": "OpenstatSourceID",
+        "type": "Utf8View"
+      },
+      {
+        "name": "UTMSource",
+        "type": "Utf8View"
+      },
+      {
+        "name": "UTMMedium",
+        "type": "Utf8View"
+      },
+      {
+        "name": "UTMCampaign",
+        "type": "Utf8View"
+      },
+      {
+        "name": "UTMContent",
+        "type": "Utf8View"
+      },
+      {
+        "name": "UTMTerm",
+        "type": "Utf8View"
+      },
+      {
+        "name": "FromTag",
+        "type": "Utf8View"
+      },
+      {
+        "name": "HasGCLID",
+        "type": "Int16"
+      },
+      {
+        "name": "RefererHash",
+        "type": "Int64"
+      },
+      {
+        "name": "URLHash",
+        "type": "Int64"
+      },
+      {
+        "name": "CLID",
+        "type": "Int32"
+      }
+    ]
+  },
+  "server_start_s": 2.41,
+  "runs": 7,
+  "results": [
+    {
+      "name": "full_scan",
+      "general_agg_ms": 621.218,
+      "server_ms": 881.06,
+      "granules_from_totals": 16,
+      "granules_scanned": 1528,
+      "spdb4_sql_ms": 600.746,
+      "general_sql_index_ms": 101.107,
+      "general_sql_datafusion_ms": 721.18,
+      "cells": 37911,
+      "answers": "equal"
+    },
+    {
+      "name": "slice_10pct",
+      "general_agg_ms": 182.27,
+      "server_ms": 165.625,
+      "granules_from_totals": 0,
+      "granules_scanned": 1259,
+      "spdb4_sql_ms": 84.125,
+      "general_sql_index_ms": 227.851,
+      "general_sql_datafusion_ms": 220.249,
+      "cells": 4628,
+      "answers": "equal"
+    },
+    {
+      "name": "slice_1pct",
+      "general_agg_ms": 83.159,
+      "server_ms": 73.516,
+      "granules_from_totals": 0,
+      "granules_scanned": 556,
+      "spdb4_sql_ms": 32.122,
+      "general_sql_index_ms": 123.519,
+      "general_sql_datafusion_ms": 88.435,
+      "cells": 3325,
+      "answers": "equal"
+    },
+    {
+      "name": "high_val",
+      "general_agg_ms": 267.511,
+      "server_ms": 237.14,
+      "granules_from_totals": 0,
+      "granules_scanned": 1544,
+      "spdb4_sql_ms": 248.448,
+      "general_sql_index_ms": 208.75,
+      "general_sql_datafusion_ms": 337.141,
+      "cells": 18698,
+      "answers": "equal"
+    },
+    {
+      "name": "cube_year_band",
+      "general_agg_ms": 784.755,
+      "server_ms": 723.14,
+      "granules_from_totals": 16,
+      "granules_scanned": 1528,
+      "spdb4_sql_ms": 632.694,
+      "general_sql_index_ms": 103.106,
+      "general_sql_datafusion_ms": 899.621,
+      "cells": 40144,
+      "answers": "equal"
+    },
+    {
+      "name": "cube_reg_none",
+      "general_agg_ms": 40.222,
+      "server_ms": 33.445,
+      "granules_from_totals": 1544,
+      "granules_scanned": 0,
+      "spdb4_sql_ms": 3.42,
+      "general_sql_index_ms": 102.52,
+      "general_sql_datafusion_ms": 108.341,
+      "cells": 9040,
+      "answers": "equal"
+    }
+  ],
+  "method": "client round trip over HTTP (JSON), median; answers rolled up to RegionID % 64 and checked against the 4-column table"
+}

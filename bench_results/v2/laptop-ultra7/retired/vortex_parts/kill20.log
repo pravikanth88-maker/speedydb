@@ -1,0 +1,22 @@
+iter 1/20: 0 rows recovered and checked (0 parts, 0 tail rows at start); 82 batches acknowledged so far
+iter 2/20: 3570 rows recovered and checked (1 parts, 1155 tail rows at start); 284 batches acknowledged so far
+iter 3/20: 41328 rows recovered and checked (3 parts, 0 tail rows at start); 454 batches acknowledged so far
+iter 4/20: 57582 rows recovered and checked (2 parts, 10509 tail rows at start); 580 batches acknowledged so far
+iter 5/20: 86030 rows recovered and checked (5 parts, 0 tail rows at start); 653 batches acknowledged so far
+iter 6/20: 91517 rows recovered and checked (4 parts, 0 tail rows at start); 848 batches acknowledged so far
+iter 7/20: 123171 rows recovered and checked (5 parts, 0 tail rows at start); 994 batches acknowledged so far
+iter 8/20: 140169 rows recovered and checked (2 parts, 7268 tail rows at start); 1085 batches acknowledged so far
+iter 9/20: 154383 rows recovered and checked (4 parts, 0 tail rows at start); 1234 batches acknowledged so far
+iter 10/20: 180558 rows recovered and checked (4 parts, 1311 tail rows at start); 1315 batches acknowledged so far
+iter 11/20: 188225 rows recovered and checked (6 parts, 0 tail rows at start); 1335 batches acknowledged so far
+iter 12/20: 191291 rows recovered and checked (7 parts, 0 tail rows at start); 1476 batches acknowledged so far
+iter 13/20: 223738 rows recovered and checked (6 parts, 0 tail rows at start); 1674 batches acknowledged so far
+iter 14/20: 243638 rows recovered and checked (4 parts, 0 tail rows at start); 1711 batches acknowledged so far
+iter 15/20: 251979 rows recovered and checked (5 parts, 0 tail rows at start); 2024 batches acknowledged so far
+iter 16/20: 300580 rows recovered and checked (6 parts, 0 tail rows at start); 2129 batches acknowledged so far
+iter 17/20: 315175 rows recovered and checked (6 parts, 1785 tail rows at start); 2223 batches acknowledged so far
+iter 18/20: 325530 rows recovered and checked (7 parts, 0 tail rows at start); 2243 batches acknowledged so far
+iter 19/20: 329058 rows recovered and checked (8 parts, 0 tail rows at start); 2625 batches acknowledged so far
+iter 20/20: 392551 rows recovered and checked (7 parts, 0 tail rows at start); 2926 batches acknowledged so far
+part files: ['.vortex']
+PASS: 20 kills, 2926 acknowledged batches, 438230 rows in 9 parts + 0 tail rows, all present and whole (seen during runs: 137 folds, 30 merges)

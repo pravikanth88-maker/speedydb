@@ -1,0 +1,6 @@
+vortex     exit=0   22.8 s  3105053189 bytes
+spb_old    exit=0   34.2 s  3122108205 bytes
+spb_new    exit=0   24.8 s  3125372561 bytes
+vortex     exit=0   23.5 s  3115240463 bytes
+spb_old    exit=0   33.7 s  3121585034 bytes
+spb_new    exit=0   25.6 s  3125253522 bytes

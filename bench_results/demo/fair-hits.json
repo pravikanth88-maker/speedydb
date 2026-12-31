@@ -1,0 +1,88 @@
+{
+  "rows": 99997497,
+  "host": "b547cdefc4e7",
+  "note": "SpeedyDB over HTTP loopback incl. JSON; DuckDB in-process. Same work and same answers per row.",
+  "duckdb_version": "2.0.1",
+  "results": {
+    "viewport_page": {
+      "speedydb": {
+        "p50_ms": 0.471,
+        "p95_ms": 0.62,
+        "iters": 20
+      },
+      "duckdb": {
+        "p50_ms": 2.398,
+        "p95_ms": 2.645,
+        "iters": 20
+      },
+      "duckdb_limit_offset_for_reference": {
+        "p50_ms": 3.117,
+        "p95_ms": 3.566,
+        "iters": 20
+      }
+    },
+    "sorted_page": {
+      "speedydb": {
+        "p50_ms": 0.743,
+        "p95_ms": 0.938,
+        "iters": 20
+      },
+      "speedydb_first_sort_ms": 1844.451,
+      "speedydb_sort_backend": "cpu_sort",
+      "duckdb": {
+        "p50_ms": 954.33,
+        "p95_ms": 1444.063,
+        "iters": 5
+      }
+    },
+    "find_ids": {
+      "speedydb": {
+        "p50_ms": 0.48,
+        "p95_ms": 0.842,
+        "iters": 20
+      },
+      "duckdb": {
+        "p50_ms": 2.479,
+        "p95_ms": 3.861,
+        "iters": 20
+      }
+    },
+    "brush_uncached": {
+      "speedydb": {
+        "p50_ms": 58.931,
+        "p95_ms": 65.221,
+        "iters": 20
+      },
+      "duckdb": {
+        "p50_ms": 90.734,
+        "p95_ms": 104.482,
+        "iters": 20
+      },
+      "speedydb_cached_repeat": {
+        "p50_ms": 0.569,
+        "p95_ms": 0.748,
+        "iters": 20
+      }
+    },
+    "region_agg_sql": {
+      "speedydb": {
+        "p50_ms": 4.453,
+        "p95_ms": 4.798,
+        "iters": 20
+      },
+      "duckdb": {
+        "p50_ms": 148.616,
+        "p95_ms": 179.235,
+        "iters": 20
+      },
+      "speedydb_fast_path": 1
+    }
+  },
+  "answers_match": {
+    "viewport_page": true,
+    "sorted_page": true,
+    "find_ids": true,
+    "brush": true,
+    "region_agg_sql": true
+  }
+}

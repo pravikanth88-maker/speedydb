@@ -1,0 +1,18 @@
+ms, median of repeats        all       new   new_acd
+1a                          19.6      14.8      13.9
+1c                          13.6      10.6      10.2
+6f                         359.5     255.7     254.3
+8b                         160.2     102.7     102.7
+8d                         198.7     129.1     130.6
+12a                        144.2      56.6      55.4
+12b                         53.8      34.4      34.5
+12c                        159.0      69.0      71.5
+17d                        172.7     162.5     161.7
+19d                        506.9     381.3     383.4
+22c                        261.5     131.5     124.8
+25b                        242.2     181.6     180.3
+repeats: geomean ms {'all': 128.8, 'new': 82.9, 'new_acd': 82.0} sum s {'all': 2.29, 'new': 1.53, 'new_acd': 1.52} | off / arm {}
+first runs: geomean ms {'all': 154.4, 'new': 95.8, 'new_acd': 98.1} sum s {'all': 2.47, 'new': 1.55, 'new_acd': 1.56} | off / arm {}
+new/all: geomean 0.643, over 1.1x slower none
+new_acd/new: geomean 0.989
+queries counted 12 of 12 | answers unlike DuckDB's: none | failed: none

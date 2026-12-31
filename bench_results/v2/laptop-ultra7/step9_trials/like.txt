@@ -1,0 +1,11 @@
+start                  off   1294.6  on    216.7   5.97x   first    1333     759
+start, common          off   1154.1  on    231.1   4.99x   first    1186     214
+end                    off   1230.8  on    191.6   6.42x   first    1154     191
+start and end          off   2199.9  on    219.2  10.04x   first    2472    1135
+two texts              off   1733.4  on    941.2   1.84x   first    1696     878
+two texts, common      off   1829.7  on    707.2   2.59x   first    1870     682
+not like               off   2355.3  on    924.9   2.55x   first    2515    1360
+equal                  off   1048.3  on    153.8   6.82x   first    1050     154
+not equal              off    632.2  on    229.3   2.76x   first     637     334
+with groups            off   2949.3  on    634.9   4.65x   first    2854     862
+geomean 4.28x | answers differ: none

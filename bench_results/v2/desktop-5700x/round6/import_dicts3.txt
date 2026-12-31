@@ -1,0 +1,18 @@
+old      exit=0   25.6 s  table 3123064531 bytes  dicts 481645888 bytes
+cpu 235.248 user 34.806 sys
+new3     exit=0   27.7 s  table 3133703302 bytes  dicts 489088755 bytes
+cpu 273.808 user 37.228 sys
+new2     exit=0   25.0 s  table 3164757064 bytes  dicts 523670965 bytes
+cpu 255.463 user 37.625 sys
+old      exit=0   25.0 s  table 3122241220 bytes  dicts 481724465 bytes
+cpu 238.422 user 34.446 sys
+new3     exit=0   27.0 s  table 3128712646 bytes  dicts 489390771 bytes
+cpu 276.921 user 36.492 sys
+new2     exit=0   25.0 s  table 3171833075 bytes  dicts 524608544 bytes
+cpu 254.937 user 38.211 sys
+old      exit=0   24.9 s  table 3124747769 bytes  dicts 481812390 bytes
+cpu 241.959 user 33.448 sys
+new3     exit=0   25.3 s  table 3139516377 bytes  dicts 492539270 bytes
+cpu 272.193 user 36.267 sys
+new2     exit=0   24.6 s  table 3167643253 bytes  dicts 524048482 bytes
+cpu 254.308 user 37.516 sys

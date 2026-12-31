@@ -1,0 +1,1188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>SpeedyDB v0.4 — WebGPU OLAP Cube + Epoch Cache + Virtual Grid</title>
+<style>
+  :root {
+    --bg: #090d14;
+    --panel: #111827;
+    --panel2: #0f172a;
+    --border: #1e293b;
+    --accent: #38bdf8;
+    --accent2: #22c55e;
+    --warn: #f59e0b;
+    --purple: #a78bfa;
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-height: 100vh;
+  }
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 10px;
+  }
+  h1 { font-size: 1.2rem; font-weight: 700; letter-spacing: -0.02em; }
+  h1 span { color: var(--accent); }
+  .badge {
+    font-size: 0.76rem;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--panel2);
+    border: 1px solid var(--border);
+    color: var(--muted);
+  }
+  .badge.ok { color: var(--accent2); border-color: #14532d; background: #052e16; }
+  .panel {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 14px;
+  }
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+  }
+  button, label.btn {
+    background: var(--accent);
+    color: #04121f;
+    border: none;
+    padding: 7px 12px;
+    border-radius: 7px;
+    font-weight: 600;
+    font-size: 0.8rem;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  button.secondary, label.btn.secondary { background: #1e293b; color: var(--text); }
+  button.purple { background: #312e81; color: #e0e7ff; }
+  input[type="file"] { display: none; }
+  .ctrl-group {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    font-size: 0.74rem;
+    color: var(--muted);
+    min-width: 145px;
+  }
+  .ctrl-group strong { color: var(--text); font-variant-numeric: tabular-nums; }
+  input[type="range"] { accent-color: var(--accent); cursor: pointer; }
+  select {
+    background: var(--panel2);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 5px 8px;
+    font-size: 0.8rem;
+  }
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+    gap: 9px;
+  }
+  .stat {
+    background: var(--panel2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 9px 11px;
+  }
+  .stat .label { font-size: 0.68rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+  .stat .val { font-size: 1.15rem; font-weight: 700; margin-top: 2px; font-variant-numeric: tabular-nums; color: var(--accent); }
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1.25fr 1fr;
+    gap: 12px;
+  }
+  @media (max-width: 1000px) { .grid-2 { grid-template-columns: 1fr; } }
+  h2 { font-size: 0.84rem; color: var(--muted); margin-bottom: 8px; font-weight: 600; display: flex; justify-content: space-between; align-items: center; }
+  canvas { width: 100%; display: block; border-radius: 6px; background: #070a10; }
+  #gridViewport {
+    height: 290px;
+    overflow-y: auto;
+    position: relative;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: #070a10;
+  }
+  #gridSpacer { width: 100%; }
+  #gridCanvas {
+    position: sticky;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 290px;
+    pointer-events: none;
+  }
+  #pivotWrap { overflow-x: auto; max-height: 310px; }
+  table.pivot {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.76rem;
+    font-variant-numeric: tabular-nums;
+  }
+  table.pivot th, table.pivot td {
+    padding: 5px 8px;
+    border: 1px solid #1e293b;
+    text-align: right;
+    white-space: nowrap;
+  }
+  table.pivot th { background: #162033; color: var(--accent); position: sticky; top: 0; z-index: 2; }
+  table.pivot th.rowh, table.pivot td.rowh { text-align: left; color: var(--text); font-weight: 600; background: #0f172a; }
+  table.pivot tr.total td { background: #162033; color: var(--accent2); font-weight: 700; }
+  table.pivot td.rtot { background: #0f172a; color: var(--accent2); font-weight: 600; }
+  #benchOut {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.78rem;
+    white-space: pre-wrap;
+    color: #cbd5e1;
+    line-height: 1.45;
+  }
+</style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1><span>SpeedyDB v0.4</span> — WebGPU OLAP Cube + Epoch Cache + Zero-DOM Grid</h1>
+      <div style="font-size:0.76rem;color:var(--muted);margin-top:2px;">
+        Pinned VRAM columns &rarr; GPU Zone-Map Skipping &rarr; 2D Pivot Cube Shader &rarr; In-Process Redis-Style LRU Cache
+      </div>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center;">
+      <span id="epochBadge" class="badge">Epoch: 1</span>
+      <span id="gpuBadge" class="badge">Checking WebGPU...</span>
+    </div>
+  </header>
+
+  <div class="panel controls">
+    <label class="btn" for="spdbFile">Load .spdb</label>
+    <input id="spdbFile" type="file" accept=".spdb" />
+    <button id="gen2m" class="secondary">Gen 2M</button>
+    <button id="runBench" class="secondary">Run Bench (GPU vs CPU check)</button>
+    <button id="bumpEpoch" class="purple" title="Simulates streaming ingest invalidating the epoch cache">Simulate Ingest (Bump Epoch)</button>
+
+    <div class="ctrl-group">
+      <span>Time Start: <strong id="tsLoLabel">10000</strong></span>
+      <input id="tsLo" type="range" min="10000" max="19999" value="10000" />
+    </div>
+    <div class="ctrl-group">
+      <span>Time End: <strong id="tsHiLabel">20000</strong></span>
+      <input id="tsHi" type="range" min="10000" max="20000" value="20000" />
+    </div>
+    <div class="ctrl-group">
+      <span>Min Value: <strong id="valMinLabel">120.0</strong></span>
+      <input id="valMin" type="range" min="80" max="240" value="120" step="1" />
+    </div>
+    <div class="ctrl-group" style="min-width:120px;">
+      <span>Row Dim</span>
+      <select id="rowDim">
+        <option value="band8">Region Band (8)</option>
+        <option value="year10">Time Bucket (10)</option>
+        <option value="region16">Region mod 16 (r &amp; 15)</option>
+      </select>
+    </div>
+    <div class="ctrl-group" style="min-width:120px;">
+      <span>Col Dim</span>
+      <select id="colDim">
+        <option value="year8">Time Bucket (8)</option>
+        <option value="band4">Region Quarter (r &gt;&gt; 4)</option>
+        <option value="none">None (1D)</option>
+      </select>
+    </div>
+    <div class="ctrl-group" style="min-width:105px;">
+      <span>Measure</span>
+      <select id="measure">
+        <option value="sum">SUM(val)</option>
+        <option value="count">COUNT(*)</option>
+        <option value="avg">AVG(val)</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><div class="label">Rows Pinned</div><div class="val" id="statRows">-</div></div>
+    <div class="stat"><div class="label">Matched Rows</div><div class="val" id="statMatched">-</div></div>
+    <div class="stat"><div class="label">Last Latency</div><div class="val" id="statGpuMs">-</div></div>
+    <div class="stat"><div class="label">Cache Hits / Miss</div><div class="val" id="statCache" style="color:var(--purple)">0 / 0</div></div>
+    <div class="stat"><div class="label">Zones Active</div><div class="val" id="statZones" style="color:var(--accent2)">-</div></div>
+    <div class="stat"><div class="label">Last Source</div><div class="val" id="statSource" style="color:var(--warn)">-</div></div>
+  </div>
+
+  <div id="benchOut" class="panel" style="display:none;"></div>
+
+  <div class="panel">
+    <h2>
+      <span>Multidimensional OLAP Pivot Cube (GPU-Computed, Zero Raw Rows in JS)</span>
+      <span id="pivotMeta" style="font-size:0.74rem;color:var(--accent);font-weight:400;"></span>
+    </h2>
+    <div id="pivotWrap"><table class="pivot" id="pivotTable"></table></div>
+  </div>
+
+  <div class="grid-2">
+    <div class="panel">
+      <h2>GROUP BY Region (64 Bins) — GPU Zone-Skipped Output</h2>
+      <canvas id="chartCanvas" width="760" height="290"></canvas>
+    </div>
+    <div class="panel">
+      <h2>Zero-DOM Canvas Virtual Grid (All Rows @ 60fps)</h2>
+      <div id="gridViewport">
+        <canvas id="gridCanvas" width="560" height="290"></canvas>
+        <div id="gridSpacer"></div>
+      </div>
+    </div>
+  </div>
+
+<script>
+// ---------------------------------------------------------------------------
+// WGSL kernels — verbatim copies of src/shader.wgsl and src/reduce.wgsl
+// (tests/test_shader_sync.py fails if they drift apart).
+// Pass 1: one workgroup per active 8,192-row granule -> private partial block (exact
+//         64-bit fixed-point integer sums, no global atomics, no overflow).
+// Pass 2: reduce partial blocks -> 192 bins (64 regions + 128 cube cells).
+// ---------------------------------------------------------------------------
+const WGSL_CUBE_SHADER = `// SpeedyDB v0.5 — zone-skipped FILTER + GROUP BY region + 2D cube (portable WGSL)
+// KEEP IN SYNC with the copy embedded in webgpu_proto.html (tests/test_shader_sync.py checks it).
+//
+// v0.5 correctness fixes vs v0.4:
+//  * SUM is exact 96-bit signed two's-complement fixed-point integer arithmetic
+//    (lo: u32, mid: u32, hi: u32) using direct IEEE-754 bit extraction (no float
+//    multiplication or floor(v * 2^k) driver rounding!).
+//  * Handles mixed-magnitude datasets like BLS (-7,202..181M, min nonzero 0.1) with
+//    zero truncation error (94 magnitude bits => k=43 on BLS).
+//  * When s < 0 (extreme dynamic range), right-shifts with round-to-nearest to avoid
+//    systematic one-sided floor drift.
+//  * Explicit double-carry handling when mid == 0xFFFFFFFFu and lo carries 1.
+//  * No global atomics: each workgroup writes its own partial block (PSTRIDE = 768);
+//    reduce.wgsl sums blocks with exact 96-bit carries.
+
+const GRANULE: u32 = 8192u;
+// Partial block per workgroup:
+//   reg:  counts[64] | lo[64] | mid[64] | hi[64]       (256 words)
+//   cube: counts[128] | lo[128] | mid[128] | hi[128]   (512 words)
+const PSTRIDE: u32 = 768u;
+
+struct Params {
+    row_count: u32,     // rows in this chunk
+    ts_lo: u32,
+    ts_hi: u32,
+    val_min_bits: u32,
+    row_dim: u32,       // 0=band8 (r>>3), 1=year10 (time bucket), 2=region mod 16 (r&15)
+    col_dim: u32,       // 0=year8 (time bucket), 1=band4 (r>>4), 2=none
+    active_count: u32,  // active granules in this chunk
+    partial_base: u32,  // first partial slot for this chunk
+    ts_origin: u32,
+    row_bucket_width: u32,
+    col_bucket_width: u32,
+    scale_exp: i32,     // signed exponent k for fixed-point unit 2^-k
+}
+
+@group(0) @binding(0) var<uniform> params: Params;
+@group(0) @binding(1) var<storage, read> timestamps: array<u32>;
+@group(0) @binding(2) var<storage, read> regions: array<u32>;
+@group(0) @binding(3) var<storage, read> values: array<f32>;
+@group(0) @binding(4) var<storage, read> active_zones: array<u32>;
+@group(0) @binding(5) var<storage, read_write> partials: array<u32>;
+
+var<workgroup> wg_reg_c: array<atomic<u32>, 64>;
+var<workgroup> wg_reg_lo: array<atomic<u32>, 64>;
+var<workgroup> wg_reg_mid: array<atomic<u32>, 64>;
+var<workgroup> wg_reg_hi: array<atomic<u32>, 64>;
+var<workgroup> wg_cube_c: array<atomic<u32>, 128>;
+var<workgroup> wg_cube_lo: array<atomic<u32>, 128>;
+var<workgroup> wg_cube_mid: array<atomic<u32>, 128>;
+var<workgroup> wg_cube_hi: array<atomic<u32>, 128>;
+
+// Convert finite f32 directly into signed 96-bit two's-complement (lo, mid, hi) in units of 2^-k.
+fn to_fixed96(v: f32, k: i32) -> vec3<u32> {
+    let bits = bitcast<u32>(v);
+    let sign = bits >> 31u;
+    let exp_bits = (bits >> 23u) & 0xFFu;
+    // Skip zero, subnormals (exp_bits == 0), and non-finite values (exp_bits == 255).
+    if (exp_bits == 0u || exp_bits == 255u) {
+        return vec3<u32>(0u, 0u, 0u);
+    }
+    let mant = (bits & 0x7FFFFFu) | 0x800000u; // 24-bit integer significand
+    let s = i32(exp_bits) - 150 + k;
+
+    var lo = 0u;
+    var mid = 0u;
+    var hi = 0u;
+
+    if (s >= 0) {
+        let sh = u32(s);
+        if (sh < 32u) {
+            lo = mant << sh;
+            if (sh > 0u) {
+                mid = mant >> (32u - sh);
+            }
+        } else if (sh < 64u) {
+            let sh2 = sh - 32u;
+            mid = mant << sh2;
+            if (sh2 > 0u) {
+                hi = mant >> (32u - sh2);
+            }
+        } else if (sh < 96u) {
+            let sh3 = sh - 64u;
+            hi = mant << sh3;
+        }
+    } else {
+        let r = u32(-s);
+        if (r < 25u) {
+            let half = 1u << (r - 1u);
+            lo = (mant + half) >> r;
+        }
+    }
+
+    if (sign == 1u && (lo | mid | hi) != 0u) {
+        // Two's-complement negation of 96-bit unsigned magnitude.
+        let nlo = (~lo) + 1u;
+        let c1 = select(0u, 1u, nlo == 0u);
+        let nmid = (~mid) + c1;
+        let c2 = select(0u, 1u, c1 == 1u && nmid == 0u);
+        let nhi = (~hi) + c2;
+        return vec3<u32>(nlo, nmid, nhi);
+    }
+    return vec3<u32>(lo, mid, hi);
+}
+
+// 96-bit atomic add with explicit double-carry handling.
+fn add_reg96(i: u32, q: vec3<u32>) {
+    let old_lo = atomicAdd(&wg_reg_lo[i], q.x);
+    let c1 = select(0u, 1u, old_lo + q.x < old_lo);
+    let mid_sum = q.y + c1;
+    let c2a = select(0u, 1u, mid_sum < q.y);
+    let old_mid = atomicAdd(&wg_reg_mid[i], mid_sum);
+    let c2b = select(0u, 1u, old_mid + mid_sum < old_mid);
+    atomicAdd(&wg_reg_hi[i], q.z + c2a + c2b);
+}
+
+fn add_cube96(i: u32, q: vec3<u32>) {
+    let old_lo = atomicAdd(&wg_cube_lo[i], q.x);
+    let c1 = select(0u, 1u, old_lo + q.x < old_lo);
+    let mid_sum = q.y + c1;
+    let c2a = select(0u, 1u, mid_sum < q.y);
+    let old_mid = atomicAdd(&wg_cube_mid[i], mid_sum);
+    let c2b = select(0u, 1u, old_mid + mid_sum < old_mid);
+    atomicAdd(&wg_cube_hi[i], q.z + c2a + c2b);
+}
+
+fn time_bucket(ts: u32, width: u32, max_idx: u32) -> u32 {
+    if (ts < params.ts_origin) {
+        return 0u;
+    }
+    return min((ts - params.ts_origin) / width, max_idx);
+}
+
+@compute @workgroup_size(256)
+fn filter_groupby_region(
+    @builtin(workgroup_id) wgid: vec3<u32>,
+    @builtin(num_workgroups) nwg: vec3<u32>,
+    @builtin(local_invocation_index) lid: u32,
+) {
+    if (lid < 64u) {
+        atomicStore(&wg_reg_c[lid], 0u);
+        atomicStore(&wg_reg_lo[lid], 0u);
+        atomicStore(&wg_reg_mid[lid], 0u);
+        atomicStore(&wg_reg_hi[lid], 0u);
+    }
+    if (lid < 128u) {
+        atomicStore(&wg_cube_c[lid], 0u);
+        atomicStore(&wg_cube_lo[lid], 0u);
+        atomicStore(&wg_cube_mid[lid], 0u);
+        atomicStore(&wg_cube_hi[lid], 0u);
+    }
+    workgroupBarrier();
+
+    let wg_idx = wgid.x + wgid.y * nwg.x;
+    let val_threshold = bitcast<f32>(params.val_min_bits);
+    let k = params.scale_exp;
+    if (wg_idx < params.active_count) {
+        let z = active_zones[wg_idx];
+        let g_start = z * GRANULE;
+        let g_end = min(g_start + GRANULE, params.row_count);
+
+        var i = g_start + lid;
+        loop {
+            if (i >= g_end) {
+                break;
+            }
+            let ts = timestamps[i];
+            let v = values[i];
+            if (ts >= params.ts_lo && ts <= params.ts_hi && v >= val_threshold) {
+                let r = regions[i] & 63u;
+                let q = to_fixed96(v, k);
+                atomicAdd(&wg_reg_c[r], 1u);
+                add_reg96(r, q);
+
+                var rd = 0u;
+                if (params.row_dim == 0u) { rd = r >> 3u; }
+                else if (params.row_dim == 1u) { rd = time_bucket(ts, params.row_bucket_width, 9u); }
+                else { rd = r & 15u; }
+
+                var cd = 0u;
+                if (params.col_dim == 0u) { cd = time_bucket(ts, params.col_bucket_width, 7u); }
+                else if (params.col_dim == 1u) { cd = r >> 4u; }
+
+                let cell = (rd << 3u) + cd;
+                atomicAdd(&wg_cube_c[cell], 1u);
+                add_cube96(cell, q);
+            }
+            i = i + 256u;
+        }
+    }
+
+    workgroupBarrier();
+
+    if (wg_idx < params.active_count) {
+        let base = (params.partial_base + wg_idx) * PSTRIDE;
+        if (lid < 64u) {
+            partials[base + lid] = atomicLoad(&wg_reg_c[lid]);
+            partials[base + 64u + lid] = atomicLoad(&wg_reg_lo[lid]);
+            partials[base + 128u + lid] = atomicLoad(&wg_reg_mid[lid]);
+            partials[base + 192u + lid] = atomicLoad(&wg_reg_hi[lid]);
+        }
+        if (lid < 128u) {
+            partials[base + 256u + lid] = atomicLoad(&wg_cube_c[lid]);
+            partials[base + 384u + lid] = atomicLoad(&wg_cube_lo[lid]);
+            partials[base + 512u + lid] = atomicLoad(&wg_cube_mid[lid]);
+            partials[base + 640u + lid] = atomicLoad(&wg_cube_hi[lid]);
+        }
+    }
+}
+`;
+
+const WGSL_REDUCE_SHADER = `// SpeedyDB v0.5 — second pass: reduce per-workgroup partial blocks into final bins.
+// KEEP IN SYNC with the copy embedded in webgpu_proto.html (tests/test_shader_sync.py checks it).
+//
+// One workgroup per output bin (64 region bins + 128 cube cells = 192).
+// Counts are 64-bit (lo, hi); fixed-point sums are signed 96-bit two's-complement
+// (lo, mid, hi) added with explicit double-carry handling: exact & deterministic.
+// Output per bin (5 x u32): count_lo, count_hi, sum_lo, sum_mid, sum_hi.
+
+const PSTRIDE: u32 = 768u; // must match shader.wgsl
+
+struct ReduceParams {
+    total_partials: u32,
+    _p0: u32,
+    _p1: u32,
+    _p2: u32,
+}
+
+@group(0) @binding(0) var<uniform> rp: ReduceParams;
+@group(0) @binding(1) var<storage, read> partials: array<u32>;
+@group(0) @binding(2) var<storage, read_write> out_bins: array<u32>;
+
+var<workgroup> sh_c: array<vec2<u32>, 256>;
+var<workgroup> sh_s: array<vec3<u32>, 256>;
+
+fn add64(a: vec2<u32>, b: vec2<u32>) -> vec2<u32> {
+    let lo = a.x + b.x;
+    let carry = select(0u, 1u, lo < a.x);
+    return vec2<u32>(lo, a.y + b.y + carry);
+}
+
+fn add96(a: vec3<u32>, b: vec3<u32>) -> vec3<u32> {
+    let lo = a.x + b.x;
+    let c1 = select(0u, 1u, lo < a.x);
+    let mid_t = a.y + b.y;
+    let c2a = select(0u, 1u, mid_t < a.y);
+    let mid = mid_t + c1;
+    let c2b = select(0u, 1u, mid < mid_t);
+    let hi = a.z + b.z + c2a + c2b;
+    return vec3<u32>(lo, mid, hi);
+}
+
+@compute @workgroup_size(256)
+fn reduce_partials(
+    @builtin(workgroup_id) wgid: vec3<u32>,
+    @builtin(local_invocation_index) lid: u32,
+) {
+    let bin = wgid.x;
+    var count_off = 0u;
+    var lo_off = 0u;
+    var mid_off = 0u;
+    var hi_off = 0u;
+    if (bin < 64u) {
+        count_off = bin;
+        lo_off = 64u + bin;
+        mid_off = 128u + bin;
+        hi_off = 192u + bin;
+    } else {
+        let cb = bin - 64u;
+        count_off = 256u + cb;
+        lo_off = 384u + cb;
+        mid_off = 512u + cb;
+        hi_off = 640u + cb;
+    }
+
+    var c = vec2<u32>(0u, 0u);
+    var s = vec3<u32>(0u, 0u, 0u);
+    var p = lid;
+    loop {
+        if (p >= rp.total_partials) {
+            break;
+        }
+        let base = p * PSTRIDE;
+        c = add64(c, vec2<u32>(partials[base + count_off], 0u));
+        s = add96(s, vec3<u32>(partials[base + lo_off], partials[base + mid_off], partials[base + hi_off]));
+        p = p + 256u;
+    }
+
+    sh_c[lid] = c;
+    sh_s[lid] = s;
+    workgroupBarrier();
+
+    for (var stride = 128u; stride > 0u; stride = stride >> 1u) {
+        if (lid < stride) {
+            sh_c[lid] = add64(sh_c[lid], sh_c[lid + stride]);
+            sh_s[lid] = add96(sh_s[lid], sh_s[lid + stride]);
+        }
+        workgroupBarrier();
+    }
+
+    if (lid == 0u) {
+        out_bins[bin * 5u + 0u] = sh_c[0].x;
+        out_bins[bin * 5u + 1u] = sh_c[0].y;
+        out_bins[bin * 5u + 2u] = sh_s[0].x;
+        out_bins[bin * 5u + 3u] = sh_s[0].y;
+        out_bins[bin * 5u + 4u] = sh_s[0].z;
+    }
+}
+`;
+
+// ---------------------------------------------------------------------------
+// In-process epoch-versioned LRU cache
+// Keyed by (epoch, tsLo, tsHi, valMin, rowDim, colDim) -> compact result
+// ---------------------------------------------------------------------------
+class EpochLRUCache {
+  constructor(maxEntries = 256) {
+    this.max = maxEntries;
+    this.map = new Map();
+    this.hits = 0;
+    this.misses = 0;
+  }
+  get(key) {
+    if (!this.map.has(key)) { this.misses++; return null; }
+    const val = this.map.get(key);
+    this.map.delete(key);
+    this.map.set(key, val); // promote to MRU
+    this.hits++;
+    return val;
+  }
+  set(key, val) {
+    if (this.map.has(key)) this.map.delete(key);
+    else if (this.map.size >= this.max) {
+      this.map.delete(this.map.keys().next().value);
+    }
+    this.map.set(key, val);
+  }
+  clear() {
+    this.map.clear();
+  }
+}
+
+const GRANULE = 8192;
+const PSTRIDE = 768;           // u32 words per partial block (matches the shaders)
+const OUT_BINS = 64 + 128;
+const OUT_BYTES = OUT_BINS * 20; // 5 x u32 per bin: count_lo, count_hi, sum_lo, sum_mid, sum_hi
+const ROW_H = 22;
+const HEADER_H = 28;
+const $ = (id) => document.getElementById(id);
+
+const state = {
+  device: null,
+  limits: null,
+  pipeline: null,
+  reducePipeline: null,
+  bindGroup: null,
+  reduceBindGroup: null,
+  gpuBuffers: [],               // everything to destroy when a new dataset is pinned
+  paramsBuf: null,
+  reduceParamsBuf: null,
+  activeZonesBuf: null,
+  outBuf: null,
+  readBuf: null,
+  n: 0,
+  ts: null, series: null, region: null, val: null,
+  zones: null, // Uint32Array of [ts_min, ts_max, val_min_bits, val_max_bits, row_start, row_count, ...] (8 u32 per zone)
+  zoneCount: 0,
+  tsMin: 0, tsMax: 0,
+  activeZoneScratch: null,
+  epoch: 1,
+  cache: new EpochLRUCache(256),
+  lastResult: null,
+  busy: false,
+  pending: false,
+};
+
+function rowDimCode(v) { return v === "band8" ? 0 : v === "year10" ? 1 : 2; }
+function colDimCode(v) { return v === "year8" ? 0 : v === "band4" ? 1 : 2; }
+
+// Time buckets spread evenly over the data's [tsMin, tsMax] (same rule as CubeSpec::for_range).
+function bucketWidth(parts) {
+  return Math.max(1, Math.ceil((state.tsMax - state.tsMin + 1) / parts));
+}
+function dayRange(i, parts) {
+  const w = bucketWidth(parts);
+  const lo = state.tsMin + i * w;
+  const hi = i === parts - 1 ? state.tsMax : Math.min(state.tsMax, lo + w - 1);
+  return `${lo}–${hi}`;
+}
+function rowLabels(v) {
+  if (v === "band8") return Array.from({ length: 8 }, (_, i) => `Reg ${i * 8}–${i * 8 + 7}`);
+  if (v === "year10") return Array.from({ length: 10 }, (_, i) => `Days ${dayRange(i, 10)}`);
+  return Array.from({ length: 16 }, (_, i) => `Reg ≡ ${i} (mod 16)`);
+}
+function colLabels(v) {
+  if (v === "year8") return Array.from({ length: 8 }, (_, i) => `D ${dayRange(i, 8)}`);
+  if (v === "band4") return ["Reg 0–15", "Reg 16–31", "Reg 32–47", "Reg 48–63"];
+  return ["Total"];
+}
+
+function pruneZones(tsLo, tsHi, valMin) {
+  const z = state.zones;
+  const out = state.activeZoneScratch;
+  const dv = new DataView(z.buffer, z.byteOffset, z.byteLength);
+  let k = 0, sumBound = 0, rows = 0;
+  for (let i = 0; i < state.zoneCount; i++) {
+    const base = i * 8;
+    const tsMin = z[base];
+    const tsMax = z[base + 1];
+    const vMin = dv.getFloat32((base + 2) * 4, true);
+    const vMax = dv.getFloat32((base + 3) * 4, true);
+    if (tsMax >= tsLo && tsMin <= tsHi && vMax >= valMin) {
+      out[k++] = i;
+      const gRows = z[base + 5];
+      rows += gRows;
+      let gMax = 0;
+      if (isFinite(vMin)) gMax = Math.max(gMax, Math.abs(vMin));
+      if (isFinite(vMax)) gMax = Math.max(gMax, Math.abs(vMax));
+      sumBound += gMax * gRows;
+    }
+  }
+  return { count: k, sumBound, rows };
+}
+
+// Largest k with sumBound * 2^k <= 2^94 (same 96-bit rule as gpu_engine.rs).
+function fixedPointExponent(sumBound) {
+  if (!(sumBound > 0)) return 0;
+  if (!isFinite(sumBound)) return -120;
+  return Math.max(-120, Math.min(120, Math.floor(94 - Math.log2(sumBound))));
+}
+
+function buildZonesJS(ts, val, n) {
+  const zc = Math.ceil(n / GRANULE);
+  const zones = new Uint32Array(zc * 8);
+  const dv = new DataView(zones.buffer);
+  for (let z = 0; z < zc; z++) {
+    const s = z * GRANULE;
+    const e = Math.min(s + GRANULE, n);
+    let tMin = 0xffffffff, tMax = 0, vMin = Infinity, vMax = -Infinity;
+    for (let i = s; i < e; i++) {
+      const t = ts[i]; if (t < tMin) tMin = t; if (t > tMax) tMax = t;
+      const v = val[i]; if (v < vMin) vMin = v; if (v > vMax) vMax = v;
+    }
+    const b = z * 8;
+    zones[b] = tMin;
+    zones[b + 1] = tMax;
+    dv.setFloat32((b + 2) * 4, vMin, true);
+    dv.setFloat32((b + 3) * 4, vMax, true);
+    zones[b + 4] = s;
+    zones[b + 5] = e - s;
+  }
+  return { zones, zc };
+}
+
+async function initWebGPU() {
+  const badge = $("gpuBadge");
+  if (!navigator.gpu) { badge.textContent = "WebGPU unavailable"; return false; }
+  const adapter = await navigator.gpu.requestAdapter({ powerPreference: "high-performance" });
+  if (!adapter) { badge.textContent = "No GPU adapter"; return false; }
+  // Ask for the adapter's real limits; the defaults cap a column at 128 MiB (33.5M rows).
+  state.device = await adapter.requestDevice({
+    requiredLimits: {
+      maxStorageBufferBindingSize: adapter.limits.maxStorageBufferBindingSize,
+      maxBufferSize: adapter.limits.maxBufferSize,
+    },
+  });
+  state.limits = state.device.limits;
+  state.device.lost.then((info) => {
+    badge.textContent = `GPU device lost: ${info.message || info.reason} — reload the page`;
+    badge.classList.remove("ok");
+    state.device = null;
+  });
+  const info = adapter.info || {};
+  badge.textContent = `WebGPU Ready: ${info.description || info.vendor || "GPU"}`;
+  badge.classList.add("ok");
+
+  state.pipeline = state.device.createComputePipeline({
+    layout: "auto",
+    compute: { module: state.device.createShaderModule({ code: WGSL_CUBE_SHADER }), entryPoint: "filter_groupby_region" },
+  });
+  state.reducePipeline = state.device.createComputePipeline({
+    layout: "auto",
+    compute: { module: state.device.createShaderModule({ code: WGSL_REDUCE_SHADER }), entryPoint: "reduce_partials" },
+  });
+  return true;
+}
+
+function track(buf) { state.gpuBuffers.push(buf); return buf; }
+
+function makeBuf(data, usage) {
+  const buf = track(state.device.createBuffer({
+    size: Math.max(4, data.byteLength),
+    usage: usage | GPUBufferUsage.COPY_DST,
+    mappedAtCreation: true,
+  }));
+  new Uint8Array(buf.getMappedRange()).set(new Uint8Array(data.buffer, data.byteOffset, data.byteLength));
+  buf.unmap();
+  return buf;
+}
+
+function pinDataset(n, ts, series, region, val, zones, zc, skipQuery = false) {
+  // A column must fit one storage binding (no chunking in the browser yet).
+  if (state.device) {
+    const maxBind = Math.min(state.limits.maxStorageBufferBindingSize, state.limits.maxBufferSize);
+    const needed = Math.max(n * 4, zc * PSTRIDE * 4);
+    if (needed > maxBind) {
+      alert(`This GPU allows ${(maxBind / 1048576).toFixed(0)} MiB per buffer; ${n.toLocaleString()} rows need ${(needed / 1048576).toFixed(0)} MiB. ` +
+            `Use the native engine (it splits columns into chunks) or a smaller file.`);
+      return;
+    }
+  }
+
+  state.n = n;
+  state.ts = ts; state.series = series; state.region = region; state.val = val;
+  state.zones = zones; state.zoneCount = zc;
+  let tMin = 0xffffffff, tMax = 0;
+  for (let i = 0; i < zc; i++) { tMin = Math.min(tMin, zones[i * 8]); tMax = Math.max(tMax, zones[i * 8 + 1]); }
+  state.tsMin = zc ? tMin : 0; state.tsMax = zc ? tMax : 0;
+  state.activeZoneScratch = new Uint32Array(Math.max(1, zc));
+  state.cache.clear();
+  $("statRows").textContent = n.toLocaleString();
+  $("gridSpacer").style.height = `${Math.min(n * ROW_H, 16_000_000)}px`;
+  for (const [id, lo, hi] of [["tsLo", state.tsMin, state.tsMax], ["tsHi", state.tsMin, state.tsMax]]) {
+    $(id).min = lo; $(id).max = hi;
+  }
+  $("tsLo").value = state.tsMin; $("tsHi").value = state.tsMax;
+
+  if (state.device) {
+    const dev = state.device;
+    for (const b of state.gpuBuffers) b.destroy();   // free the previous dataset's VRAM
+    state.gpuBuffers = [];
+    const tsBuf = makeBuf(ts, GPUBufferUsage.STORAGE);
+    const regBuf = makeBuf(region, GPUBufferUsage.STORAGE);
+    const valBuf = makeBuf(val, GPUBufferUsage.STORAGE);
+    state.paramsBuf = track(dev.createBuffer({ size: 48, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST }));
+    state.reduceParamsBuf = track(dev.createBuffer({ size: 16, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST }));
+    state.activeZonesBuf = track(dev.createBuffer({ size: Math.max(4, zc * 4), usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST }));
+    const partialsBuf = track(dev.createBuffer({ size: Math.max(1, zc) * PSTRIDE * 4, usage: GPUBufferUsage.STORAGE }));
+    state.outBuf = track(dev.createBuffer({ size: OUT_BYTES, usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_SRC }));
+    state.readBuf = track(dev.createBuffer({ size: OUT_BYTES, usage: GPUBufferUsage.MAP_READ | GPUBufferUsage.COPY_DST }));
+
+    state.bindGroup = dev.createBindGroup({
+      layout: state.pipeline.getBindGroupLayout(0),
+      entries: [
+        { binding: 0, resource: { buffer: state.paramsBuf } },
+        { binding: 1, resource: { buffer: tsBuf } },
+        { binding: 2, resource: { buffer: regBuf } },
+        { binding: 3, resource: { buffer: valBuf } },
+        { binding: 4, resource: { buffer: state.activeZonesBuf } },
+        { binding: 5, resource: { buffer: partialsBuf } },
+      ],
+    });
+    state.reduceBindGroup = dev.createBindGroup({
+      layout: state.reducePipeline.getBindGroupLayout(0),
+      entries: [
+        { binding: 0, resource: { buffer: state.reduceParamsBuf } },
+        { binding: 1, resource: { buffer: partialsBuf } },
+        { binding: 2, resource: { buffer: state.outBuf } },
+      ],
+    });
+  }
+
+  drawGrid();
+  if (!skipQuery) runQuery();
+}
+
+function parseSpdbBuffer(buf, skipQuery = false) {
+  const dv = new DataView(buf);
+  if (buf.byteLength < 24 || String.fromCharCode(...new Uint8Array(buf, 0, 8)) !== "SPDB0001") {
+    alert("Expected an SPDB0001 file"); return;
+  }
+  const n = Number(dv.getBigUint64(8, true));
+  const zc = dv.getUint32(20, true);
+  const body = 24 + zc * 32 + n * 16;
+  if (zc !== Math.ceil(n / GRANULE) || (buf.byteLength !== body && buf.byteLength !== body + 16)) {
+    alert(`Corrupt or truncated .spdb: header says ${n.toLocaleString()} rows / ${zc} zones, file is ${buf.byteLength} bytes`);
+    return;
+  }
+  const zones = new Uint32Array(buf, 24, zc * 8);
+  let off = 24 + zc * 32;
+  const ts = new Uint32Array(buf, off, n); off += n * 4;
+  const series = new Uint32Array(buf, off, n); off += n * 4;
+  const region = new Uint32Array(buf, off, n); off += n * 4;
+  const val = new Float32Array(buf, off, n);
+  for (let i = 0; i < n; i++) if (region[i] >= 64) { alert(`region_id ${region[i]} >= 64 is not supported`); return; }
+  pinDataset(n, ts, series, region, val, zones, zc, skipQuery);
+}
+
+function generate(n) {
+  const ts = new Uint32Array(n), series = new Uint32Array(n), region = new Uint32Array(n), val = new Float32Array(n);
+  let seed = 0x5eedcafe;
+  for (let i = 0; i < n; i++) {
+    seed ^= seed << 13; seed ^= seed >>> 17; seed ^= seed << 5;
+    const noise = (seed >>> 0) / 4294967295;
+    const day = 10000 + Math.floor((i * 10000) / n);
+    const s = i % 50000;
+    const r = s & 63;
+    ts[i] = day; series[i] = s; region[i] = r;
+    val[i] = 100 + r * 1.5 + (day - 10000) * 0.005 + (noise - 0.5) * 40;
+  }
+  const { zones, zc } = buildZonesJS(ts, val, n);
+  pinDataset(n, ts, series, region, val, zones, zc);
+}
+
+function emptyResult(ms) {
+  return {
+    ms, activeCount: 0, total: 0,
+    regCounts: new Float64Array(64), regSums: new Float64Array(64),
+    cubeCounts: new Float64Array(128), cubeSums: new Float64Array(128),
+  };
+}
+
+async function dispatchGpu(tsLo, tsHi, valMin, rd, cd) {
+  const t0 = performance.now();
+  const { count: activeCount, sumBound } = pruneZones(tsLo, tsHi, valMin);
+  if (activeCount === 0) return emptyResult(performance.now() - t0);
+
+  const k = fixedPointExponent(sumBound);
+  const dev = state.device;
+  const p = new ArrayBuffer(48);
+  const pdv = new DataView(p);
+  pdv.setUint32(0, state.n, true);
+  pdv.setUint32(4, tsLo, true);
+  pdv.setUint32(8, tsHi, true);
+  pdv.setFloat32(12, valMin, true);
+  pdv.setUint32(16, rd, true);
+  pdv.setUint32(20, cd, true);
+  pdv.setUint32(24, activeCount, true);
+  pdv.setUint32(28, 0, true);                    // partial_base
+  pdv.setUint32(32, state.tsMin, true);          // ts_origin
+  pdv.setUint32(36, bucketWidth(10), true);      // row bucket width
+  pdv.setUint32(40, bucketWidth(8), true);       // col bucket width
+  pdv.setInt32(44, k, true);                     // signed exponent k for 2^-k
+
+  const rp = new Uint32Array([activeCount, 0, 0, 0]);
+  dev.queue.writeBuffer(state.paramsBuf, 0, p);
+  dev.queue.writeBuffer(state.reduceParamsBuf, 0, rp);
+  dev.queue.writeBuffer(state.activeZonesBuf, 0, state.activeZoneScratch, 0, activeCount);
+
+  const maxDim = state.limits.maxComputeWorkgroupsPerDimension;
+  const x = Math.min(activeCount, maxDim), y = Math.ceil(activeCount / x);
+  const enc = dev.createCommandEncoder();
+  const pass = enc.beginComputePass();
+  pass.setPipeline(state.pipeline);
+  pass.setBindGroup(0, state.bindGroup);
+  pass.dispatchWorkgroups(x, y);
+  pass.setPipeline(state.reducePipeline);
+  pass.setBindGroup(0, state.reduceBindGroup);
+  pass.dispatchWorkgroups(OUT_BINS);
+  pass.end();
+  enc.copyBufferToBuffer(state.outBuf, 0, state.readBuf, 0, OUT_BYTES);
+  dev.queue.submit([enc.finish()]);
+
+  await state.readBuf.mapAsync(GPUMapMode.READ);
+  const w = new Uint32Array(state.readBuf.getMappedRange().slice(0));
+  state.readBuf.unmap();
+
+  const invScale = Math.pow(2, -k);
+  const res = emptyResult(0);
+  const TWO32 = 4294967296;
+  const TWO64 = 18446744073709551616;
+  for (let b = 0; b < OUT_BINS; b++) {
+    const off = b * 5;
+    const count = w[off] + w[off + 1] * TWO32;
+    const hiSigned = w[off + 4] | 0; // two's-complement high 32 bits of 96-bit sum
+    const sum = (hiSigned * TWO64 + w[off + 3] * TWO32 + w[off + 2]) * invScale;
+    if (b < 64) { res.regCounts[b] = count; res.regSums[b] = sum; }
+    else { res.cubeCounts[b - 64] = count; res.cubeSums[b - 64] = sum; }
+  }
+  res.ms = performance.now() - t0;
+  res.activeCount = activeCount;
+  for (let i = 0; i < 64; i++) res.total += res.regCounts[i];
+  return res;
+}
+
+function updateStats(res, ms, source) {
+  $("statMatched").textContent = res.total.toLocaleString();
+  $("statGpuMs").textContent = `${ms.toFixed(2)} ms`;
+  $("statCache").textContent = `${state.cache.hits} / ${state.cache.misses}`;
+  const pct = state.zoneCount ? ((1 - res.activeCount / state.zoneCount) * 100).toFixed(0) : 0;
+  $("statZones").textContent = `${res.activeCount}/${state.zoneCount} (${pct}% skip)`;
+  $("statSource").textContent = source;
+}
+
+async function runQuery() {
+  if (!state.n || !state.device) return;
+  const tsLo = +$("tsLo").value, tsHi = +$("tsHi").value, valMin = +$("valMin").value;
+  const rowDimV = $("rowDim").value, colDimV = $("colDim").value;
+  $("tsLoLabel").textContent = tsLo;
+  $("tsHiLabel").textContent = tsHi;
+  $("valMinLabel").textContent = valMin.toFixed(1);
+
+  const key = `${state.epoch}|${tsLo}|${tsHi}|${valMin}|${rowDimV}|${colDimV}`;
+  const tCache = performance.now();
+  const cached = state.cache.get(key);
+  if (cached) {
+    const hitMs = performance.now() - tCache;
+    state.lastResult = cached;
+    updateStats(cached, hitMs, "LRU CACHE HIT");
+    drawChart();
+    renderPivot();
+    return;
+  }
+
+  if (state.busy) { state.pending = true; return; }
+  state.busy = true;
+  try {
+    const res = await dispatchGpu(tsLo, tsHi, valMin, rowDimCode(rowDimV), colDimCode(colDimV));
+    state.cache.set(key, res);
+    state.lastResult = res;
+    updateStats(res, res.ms, "GPU ZONE-SKIP");
+    drawChart();
+    renderPivot();
+  } finally {
+    state.busy = false;
+    if (state.pending) { state.pending = false; runQuery(); }
+  }
+}
+
+function fmtMeasure(val, m) {
+  if (m === "count") return Math.round(val).toLocaleString();
+  if (m === "avg") return val.toFixed(2);
+  const a = Math.abs(val);
+  if (a >= 1e9) return (val / 1e9).toFixed(2) + "B";
+  if (a >= 1e6) return (val / 1e6).toFixed(2) + "M";
+  if (a >= 1e3) return (val / 1e3).toFixed(1) + "K";
+  return val.toFixed(0);
+}
+
+function renderPivot() {
+  const res = state.lastResult;
+  if (!res) return;
+  const rLabels = rowLabels($("rowDim").value);
+  const cLabels = colLabels($("colDim").value);
+  const m = $("measure").value;
+
+  const mat = [];
+  let maxCell = 1;
+  const colC = new Float64Array(cLabels.length);
+  const colS = new Float64Array(cLabels.length);
+
+  for (let r = 0; r < rLabels.length; r++) {
+    const row = [];
+    for (let c = 0; c < cLabels.length; c++) {
+      const idx = (r << 3) + c;
+      const cnt = res.cubeCounts[idx];
+      const sum = res.cubeSums[idx];
+      colC[c] += cnt; colS[c] += sum;
+      const v = m === "count" ? cnt : m === "avg" ? (cnt ? sum / cnt : 0) : sum;
+      if (Math.abs(v) > maxCell) maxCell = Math.abs(v);
+      row.push({ v, cnt, sum });
+    }
+    mat.push(row);
+  }
+
+  let html = `<thead><tr><th class="rowh">${$("rowDim").selectedOptions[0].text}</th>`;
+  cLabels.forEach((l) => (html += `<th>${l}</th>`));
+  html += `<th>Row Total</th></tr></thead><tbody>`;
+
+  let gC = 0, gS = 0;
+  for (let r = 0; r < rLabels.length; r++) {
+    let rC = 0, rS = 0;
+    html += `<tr><td class="rowh">${rLabels[r]}</td>`;
+    for (let c = 0; c < cLabels.length; c++) {
+      const cell = mat[r][c];
+      rC += cell.cnt; rS += cell.sum;
+      const alpha = (Math.abs(cell.v) / maxCell) * 0.55;
+      html += `<td style="background:rgba(56,189,248,${alpha.toFixed(3)})">${fmtMeasure(cell.v, m)}</td>`;
+    }
+    gC += rC; gS += rS;
+    const rv = m === "count" ? rC : m === "avg" ? (rC ? rS / rC : 0) : rS;
+    html += `<td class="rtot">${fmtMeasure(rv, m)}</td></tr>`;
+  }
+
+  html += `<tr class="total"><td class="rowh">Column Total</td>`;
+  for (let c = 0; c < cLabels.length; c++) {
+    const cv = m === "count" ? colC[c] : m === "avg" ? (colC[c] ? colS[c] / colC[c] : 0) : colS[c];
+    html += `<td>${fmtMeasure(cv, m)}</td>`;
+  }
+  const gv = m === "count" ? gC : m === "avg" ? (gC ? gS / gC : 0) : gS;
+  html += `<td>${fmtMeasure(gv, m)}</td></tr></tbody>`;
+  $("pivotTable").innerHTML = html;
+  $("pivotMeta").textContent = `${rLabels.length}×${cLabels.length} cube · ${res.total.toLocaleString()} rows aggregated on GPU`;
+}
+
+function drawChart() {
+  const res = state.lastResult;
+  if (!res) return;
+  const c = $("chartCanvas"), ctx = c.getContext("2d");
+  const W = c.width, H = c.height;
+  ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = "#070a10"; ctx.fillRect(0, 0, W, H);
+
+  let maxC = 1;
+  for (let i = 0; i < 64; i++) if (res.regCounts[i] > maxC) maxC = res.regCounts[i];
+  const padL = 48, padB = 26, padT = 16, padR = 12;
+  const cw = W - padL - padR, ch = H - padT - padB, bw = cw / 64;
+
+  ctx.strokeStyle = "#1e293b";
+  for (let g = 0; g <= 4; g++) {
+    const y = padT + (ch * g) / 4;
+    ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(W - padR, y); ctx.stroke();
+    ctx.fillStyle = "#64748b"; ctx.font = "10px system-ui";
+    ctx.fillText(Math.round(maxC * (1 - g / 4)).toLocaleString(), 4, y + 3);
+  }
+  for (let i = 0; i < 64; i++) {
+    const h = (res.regCounts[i] / maxC) * ch;
+    ctx.fillStyle = i % 2 === 0 ? "#38bdf8" : "#0ea5e9";
+    ctx.fillRect(padL + i * bw + 1, padT + ch - h, Math.max(bw - 2, 1), h);
+  }
+  ctx.fillStyle = "#94a3b8"; ctx.font = "11px system-ui";
+  ctx.fillText("Region ID (0 → 63)", W / 2 - 48, H - 7);
+}
+
+function drawGrid() {
+  const vp = $("gridViewport"), c = $("gridCanvas"), ctx = c.getContext("2d");
+  const W = c.width, H = c.height;
+  ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = "#070a10"; ctx.fillRect(0, 0, W, H);
+  if (!state.n) return;
+
+  const maxScroll = Math.max(1, vp.scrollHeight - vp.clientHeight);
+  const ratio = vp.scrollTop / maxScroll;
+  const visibleRows = Math.floor((H - HEADER_H) / ROW_H);
+  const startRow = Math.min(Math.max(0, state.n - visibleRows), Math.floor(ratio * (state.n - visibleRows)));
+
+  ctx.fillStyle = "#162033"; ctx.fillRect(0, 0, W, HEADER_H);
+  ctx.fillStyle = "#38bdf8"; ctx.font = "bold 12px monospace";
+  const cols = [10, 115, 220, 330, 425];
+  ["ROW #", "TS_DAY", "SERIES_ID", "REGION", "VALUE"].forEach((t, i) => ctx.fillText(t, cols[i], 18));
+
+  ctx.font = "12px monospace";
+  for (let r = 0; r < visibleRows; r++) {
+    const idx = startRow + r; if (idx >= state.n) break;
+    const y = HEADER_H + r * ROW_H;
+    if (r % 2 === 1) { ctx.fillStyle = "#0f1624"; ctx.fillRect(0, y, W, ROW_H); }
+    ctx.fillStyle = "#64748b"; ctx.fillText(idx.toLocaleString(), cols[0], y + 15);
+    ctx.fillStyle = "#e2e8f0"; ctx.fillText(state.ts[idx], cols[1], y + 15);
+    ctx.fillStyle = "#94a3b8"; ctx.fillText(state.series[idx], cols[2], y + 15);
+    ctx.fillStyle = "#22c55e"; ctx.fillText(state.region[idx], cols[3], y + 15);
+    ctx.fillStyle = "#38bdf8"; ctx.fillText(state.val[idx].toFixed(2), cols[4], y + 15);
+  }
+}
+
+// CPU reference for the same query (used by the bench to prove GPU == CPU).
+function cpuReference(tsLo, tsHi, valMin) {
+  const counts = new Float64Array(64), sums = new Float64Array(64);
+  const { ts, val, region, n } = state;
+  for (let i = 0; i < n; i++) {
+    const t = ts[i], v = val[i];
+    if (t >= tsLo && t <= tsHi && v >= valMin) { counts[region[i]]++; sums[region[i]] += v; }
+  }
+  return { counts, sums };
+}
+
+async function runV2Bench() {
+  const out = $("benchOut");
+  out.style.display = "block";
+  if (!state.device || !state.bindGroup) { out.textContent = "WebGPU unavailable."; return; }
+  if (state.busy) { setTimeout(runV2Bench, 60); return; }
+  state.busy = true;
+  const med = (a) => { const s = [...a].sort((x, y) => x - y); return s[Math.floor(s.length / 2)]; };
+  const lines = [`SpeedyDB v0.4 WebGPU Zone-Skip + Cube — ${state.n.toLocaleString()} rows (${$("gpuBadge").textContent})`];
+  const span = state.tsMax - state.tsMin;
+  const mid = state.tsMin + Math.floor(span / 2);
+
+  try {
+    const rd = rowDimCode($("rowDim").value), cd = colDimCode($("colDim").value);
+    for (const [label, lo, hi, vmin] of [
+      ["Query A (Full Scan + 2D Cube)", state.tsMin, state.tsMax, 120.0],
+      ["Query B (10% Slice + Zone-Skip + 2D Cube)", mid, mid + Math.floor(span / 10), 120.0],
+      ["Query C (1% Slice + Zone-Skip + 2D Cube)", mid, mid + Math.floor(span / 100), 120.0],
+    ]) {
+      await dispatchGpu(lo, hi, vmin, rd, cd); // warmup
+      const samples = [];
+      let last = null;
+      for (let k = 0; k < 7; k++) { last = await dispatchGpu(lo, hi, vmin, rd, cd); samples.push(last.ms); }
+      const m = med(samples);
+      const skip = ((1 - last.activeCount / state.zoneCount) * 100).toFixed(1);
+      const ref = cpuReference(lo, hi, vmin);
+      let countsOk = true, maxRel = 0;
+      for (let r = 0; r < 64; r++) {
+        if (ref.counts[r] !== last.regCounts[r]) countsOk = false;
+        maxRel = Math.max(maxRel, Math.abs(ref.sums[r] - last.regSums[r]) / Math.max(1, Math.abs(ref.sums[r])));
+      }
+      lines.push(`${label}: ${m.toFixed(2)} ms (incl. readback) | zones: ${last.activeCount}/${state.zoneCount} (${skip}% skipped) | matched: ${last.total.toLocaleString()} | vs CPU: counts ${countsOk ? "identical" : "DIFFER"}, max SUM rel err ${maxRel.toExponential(1)}`);
+      if (label.startsWith("Query A")) { state.lastResult = last; updateStats(last, m, "GPU ZONE-SKIP"); }
+    }
+    out.textContent = lines.join("\n");
+    drawChart();
+    renderPivot();
+  } catch (e) {
+    out.textContent = `Benchmark error: ${e}`;
+  } finally {
+    state.busy = false;
+  }
+}
+
+$("spdbFile").addEventListener("change", (e) => {
+  const f = e.target.files[0]; if (!f) return;
+  const r = new FileReader(); r.onload = () => parseSpdbBuffer(r.result); r.readAsArrayBuffer(f);
+});
+$("gen2m").addEventListener("click", () => generate(2_000_000));
+$("runBench").addEventListener("click", () => runV2Bench());
+$("bumpEpoch").addEventListener("click", () => {
+  state.epoch++;
+  state.cache.clear();
+  $("epochBadge").textContent = `Epoch: ${state.epoch}`;
+  runQuery();
+});
+["tsLo", "tsHi", "valMin", "rowDim", "colDim"].forEach((id) => $(id).addEventListener("input", () => runQuery()));
+$("measure").addEventListener("change", () => renderPivot());
+$("gridViewport").addEventListener("scroll", () => requestAnimationFrame(drawGrid));
+
+(async () => {
+  await initWebGPU();
+  if (location.protocol.startsWith("http")) {
+    try {
+      const resp = await fetch("./data_bls.spdb");
+      if (resp.ok) {
+        parseSpdbBuffer(await resp.arrayBuffer(), true);
+        await runV2Bench();
+        return;
+      }
+    } catch (_) {}
+  }
+  generate(2_000_000);
+})();
+</script>
+</body>
+</html>

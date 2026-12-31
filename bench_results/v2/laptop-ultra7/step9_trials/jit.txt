@@ -1,0 +1,9 @@
+one sum of products    off    684.6  on    282.1   2.43x   first     574     251
+several sums           off    831.9  on    793.0   1.05x   first     884     886
+4 groups (TPC-H Q1)    off   1402.5  on    973.1   1.44x   first    1416    1003
+CASE                   off    897.4  on    373.8   2.40x   first     958     401
+whole numbers          off    342.1  on    214.5   1.60x   first     327     240
+filter keeping few     off     42.5  on     41.2   1.03x   first      40      42
+100,000 groups         off   1386.9  on   1369.4   1.01x   first    1334    1351
+15M groups             off   1808.1  on   1437.6   1.26x   first    1798    1505
+geomean 1.44x | answers differ: none

@@ -1,0 +1,159 @@
+{
+ "benchmark": "clickbench-43",
+ "machine": "b5d40d44d1dd",
+ "platform": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.36",
+ "python": "3.11.2",
+ "cpu_count": 16,
+ "threads": "each engine's default (all cores)",
+ "duckdb_version": null,
+ "duckdb_layout": "parquet as given",
+ "cold_first_runs": false,
+ "results": [
+  {
+   "q": 22,
+   "sql": "SELECT \"SearchPhrase\", MIN(\"URL\"), COUNT(*) AS c FROM hits WHERE \"URL\" LIKE '%google%' AND \"SearchPhrase\" <> '' GROUP BY \"SearchPhrase\" ORDER BY c DESC LIMIT 10;",
+   "speedydb_peak_rss_mb": 2578.54296875,
+   "speedydb_first_ms": 38124.8963,
+   "speedydb_hot_ms": 1340.3753,
+   "speedydb_explain": {
+    "path": "DataFusion",
+    "index_answers": [],
+    "ms_plan_and_index": 0.624,
+    "ms_execute": 1331.875,
+    "dash_bytes_read": 0,
+    "block_cache_hits": 0,
+    "block_cache_misses": 0,
+    "granules_skipped": 0,
+    "physical_plan": "ProjectionExec: expr=[speedydb_text(SearchPhrase@0) as SearchPhrase, min(hits.URL)@1 as min(hits.URL), c@2 as c], metrics=[output_rows=10, elapsed_compute=2.03ms, output_bytes=216.2 KB, output_batches=1, expr_0_eval_time=2.03ms, expr_1_eval_time=445ns, expr_2_eval_time=215ns]\n  RepartitionExec: partitioning=RoundRobinBatch(16), input_partitions=1, maintains_sort_order=true, metrics=[output_rows=10, elapsed_compute=11.32\u00b5s, output_bytes=232.0 KB, output_batches=1, spill_count=0, spilled_bytes=0.0 B, spilled_rows=0, fetch_time=1.33s, repartition_time=1ns, send_time=6.16\u00b5s, output_rows_skew=100%]\n    SortPreservingMergeExec: [c@2 DESC], fetch=10, metrics=[output_rows=10, elapsed_compute=21.09\u00b5s, output_bytes=36.7 KB, output_batches=1]\n      ProjectionExec: expr=[SearchPhrase#code@0 as SearchPhrase, min(hits.URL)@1 as min(hits.URL), count(Int64(1))@2 as c], metrics=[output_rows=62, elapsed_compute=12.94\u00b5s, output_bytes=69.2 KB, output_batches=15, expr_0_eval_time=1.68\u00b5s, expr_1_eval_time=791ns, expr_2_eval_time=741ns]\n        SortExec: TopK(fetch=10), expr=[count(Int64(1))@2 DESC], preserve_partitioning=[true], filter=[count(Int64(1))@2 IS NULL OR count(Int64(1))@2 > 2], metrics=[output_rows=62, elapsed_compute=187.41\u00b5s, output_bytes=69.2 KB, output_batches=15, row_replacements=70]\n          AggregateExec: mode=FinalPartitioned, gby=[SearchPhrase#code@0 as SearchPhrase#code], aggr=[min(hits.URL), count(Int64(1))], metrics=[output_rows=677, elapsed_compute=384.89\u00b5s, output_bytes=95.2 KB, output_batches=16, spill_count=0, spilled_bytes=0.0 B, spilled_rows=0, agg_expr_0_arguments_time=8.09\u00b5s, agg_expr_0_evaluate_time=66.27\u00b5s, agg_expr_0_merge_time=107.01\u00b5s, agg_expr_0_state_time=16ns, agg_expr_1_arguments_time=4.70\u00b5s, agg_expr_1_evaluate_time=2.61\u00b5s, agg_expr_1_merge_time=8.48\u00b5s, agg_expr_1_state_time=16ns, aggregate_arguments_time=54.73\u00b5s, aggregation_time=120.35\u00b5s, emitting_time=78.93\u00b5s, time_calculating_group_ids=66.79\u00b5s, output_rows_skew=2.49%]\n            RepartitionExec: partitioning=Hash([SearchPhrase#code@0], 16), input_partitions=16, metrics=[output_rows=693, elapsed_compute=171.79\u00b5s, output_bytes=3.6 MB, output_batches=16, spill_count=0, spilled_bytes=0.0 B, spilled_rows=0, fetch_time=13.06s, repartition_time=747.13\u00b5s, send_time=781.03\u00b5s, output_rows_skew=2.63%]\n              AggregateExec: mode=Partial, gby=[SearchPhrase#code@1 as SearchPhrase#code], aggr=[min(hits.URL), count(Int64(1))], metrics=[output_rows=693, elapsed_compute=23.37ms, output_bytes=98.1 KB, output_batches=15, spill_count=0, spilled_bytes=0.0 B, spilled_rows=0, early_emit_count=0, skipped_aggregation_rows=0, agg_expr_0_arguments_time=1.49ms, agg_expr_0_convert_to_state_time=16ns, agg_expr_0_state_time=378.34\u00b5s, agg_expr_0_update_time=7.02ms, agg_expr_1_arguments_time=1.78ms, agg_expr_1_convert_to_state_time=16ns, agg_expr_1_state_time=50.83\u00b5s, agg_expr_1_update_time=1.00ms, aggregate_arguments_time=4.21ms, aggregation_time=8.38ms, emitting_time=587.73\u00b5s, time_calculating_group_ids=4.86ms, output_rows_skew=73.04%, reduction_factor=66.76% (693/1.04 K)]\n                SpbScanExec: files=38, blocks=1520, columns=[URL, SearchPhrase#code], filters=1, filter=URL@0 LIKE %google%, metrics=[]\n"
+   },
+   "speedydb_breakdown": {
+    "ms": {
+     "other": 2.226,
+     "sort": 0.208,
+     "aggregate": 23.755
+    },
+    "scan_rows": 0,
+    "bytes_scanned": 0,
+    "spilled_bytes": 0
+   }
+  },
+  {
+   "q": 23,
+   "sql": "SELECT \"SearchPhrase\", MIN(\"URL\"), MIN(\"Title\"), COUNT(*) AS c, COUNT(DISTINCT \"UserID\") FROM hits WHERE \"Title\" LIKE '%Google%' AND \"URL\" NOT LIKE '%.google.%' AND \"SearchPhrase\" <> '' GROUP BY \"SearchPhrase\" ORDER BY c DESC LIMIT 10;",
+   "speedydb_peak_rss_mb": 3952.296875,
+   "speedydb_first_ms": 27514.8059,
+   "speedydb_hot_ms": 2336.9465,
+   "speedydb_explain": {
+    "path": "DataFusion",
+    "index_answers": [],
+    "ms_plan_and_index": 0.841,
+    "ms_execute": 2345.337,
+    "dash_bytes_read": 0,
+    "block_cache_hits": 0,
+    "block_cache_misses": 0,
+    "granules_skipped": 0,
+    "physical_plan": "ProjectionExec: expr=[speedydb_text(SearchPhrase@0) as SearchPhrase, min(hits.URL)@1 as min(hits.URL), min(hits.Title)@2 as min(hits.Title), c@3 as c, count(DISTINCT hits.UserID)@4 as count(DISTINCT hits.UserID)], metrics=[output_rows=10, elapsed_compute=2.94ms, output_bytes=416.2 KB, output_batches=1, expr_0_eval_time=2.94ms, expr_1_eval_time=625ns, expr_2_eval_time=145ns, expr_3_eval_time=505ns, expr_4_eval_time=55ns]\n  RepartitionExec: partitioning=RoundRobinBatch(16), input_partitions=1, maintains_sort_order=true, metrics=[output_rows=10, elapsed_compute=29.38\u00b5s, output_bytes=432.0 KB, output_batches=1, spill_count=0, spilled_bytes=0.0 B, spilled_rows=0, fetch_time=2.34s, repartition_time=1ns, send_time=18.43\u00b5s, output_rows_skew=100%]\n    SortPreservingMergeExec: [c@3 DESC], fetch=10, metrics=[output_rows=10, elapsed_compute=40.68\u00b5s, output_bytes=437.7 KB, output_batches=1]\n      ProjectionExec: expr=[SearchPhrase#code@0 as SearchPhrase, min(hits.URL)@1 as min(hits.URL), min(hits.Title)@2 as min(hits.Title), count(Int64(1))@3 as c, count(DISTINCT hits.UserID)@4 as count(DISTINCT hits.UserID)], metrics=[output_rows=89, elapsed_compute=28.35\u00b5s, output_bytes=872.1 KB, output_batches=16, expr_0_eval_time=2.84\u00b5s, expr_1_eval_time=880ns, expr_2_eval_time=790ns, expr_3_eval_time=920ns, expr_4_eval_time=1.15\u00b5s]\n        SortExec: TopK(fetch=10), expr=[count(Int64(1))@3 DESC], preserve_partitioning=[true], filter=[count(Int64(1))@3 IS NULL OR count(Int64(1))@3 > 6], metrics=[output_rows=89, elapsed_compute=307.54\u00b5s, output_bytes=872.1 KB, output_batches=16, row_replacements=124]\n          AggregateExec: mode=FinalPartitioned, gby=[SearchPhrase#code@0 as SearchPhrase#code], aggr=[min(hits.URL), min(hits.Title), count(Int64(1)), count(DISTINCT hits.UserID)], metrics=[output_rows=3.67 K, elapsed_compute=1.87ms, output_bytes=1056.7 KB, output_batches=16, spill_count=0, spilled_bytes=0.0 B, spilled_rows=0, agg_expr_0_arguments_time=10.77\u00b5s, agg_expr_0_evaluate_time=138.30\u00b5s, agg_expr_0_merge_time=447.93\u00b5s, agg_expr_0_state_time=16ns, agg_expr_1_arguments_time=5.27\u00b5s, agg_expr_1_evaluate_time=211.82\u00b5s, agg_expr_1_merge_time=426.65\u00b5s, agg_expr_1_state_time=16ns, agg_expr_2_arguments_time=4.75\u00b5s, agg_expr_2_evaluate_time=3.82\u00b5s, agg_expr_2_merge_time=22.96\u00b5s, agg_expr_2_state_time=16ns, agg_expr_3_arguments_time=4.64\u00b5s, agg_expr_3_evaluate_time=5.61\u00b5s, agg_expr_3_merge_time=241.43\u00b5s, agg_expr_3_state_time=16ns, aggregate_arguments_time=39.53\u00b5s, aggregation_time=1.16ms, emitting_time=381.69\u00b5s, time_calculating_group_ids=186.57\u00b5s, output_rows_skew=0.56%]\n            RepartitionExec: partitioning=Hash([SearchPhrase#code@0], 16), input_partitions=16, metrics=[output_rows=3.81 K, elapsed_compute=124.25\u00b5s, output_bytes=6.8 MB, output_batches=16, spill_count=0, spilled_bytes=0.0 B, spilled_rows=0, fetch_time=25.25s, repartition_time=1.75ms, send_time=2.70ms, output_rows_skew=0.52%]\n              AggregateExec: mode=Partial, gby=[SearchPhrase#code@3 as SearchPhrase#code], aggr=[min(hits.URL), min(hits.Title), count(Int64(1)), count(DISTINCT hits.UserID)], metrics=[output_rows=3.81 K, elapsed_compute=81.58ms, output_bytes=1135.2 KB, output_batches=16, spill_count=0, spilled_bytes=0.0 B, spilled_rows=0, early_emit_count=0, skipped_aggregation_rows=0, agg_expr_0_arguments_time=3.45ms, agg_expr_0_convert_to_state_time=16ns, agg_expr_0_state_time=873.71\u00b5s, agg_expr_0_update_time=18.43ms, agg_expr_1_arguments_time=1.09ms, agg_expr_1_convert_to_state_time=16ns, agg_expr_1_state_time=1.13ms, agg_expr_1_update_time=9.74ms, agg_expr_2_arguments_time=4.44ms, agg_expr_2_convert_to_state_time=16ns, agg_expr_2_state_time=50.44\u00b5s, agg_expr_2_update_time=2.98ms, agg_expr_3_arguments_time=1.20ms, agg_expr_3_convert_to_state_time=16ns, agg_expr_3_state_time=272.97\u00b5s, agg_expr_3_update_time=5.36ms, aggregate_arguments_time=13.31ms, aggregation_time=38.04ms, emitting_time=2.50ms, time_calculating_group_ids=12.34ms, output_rows_skew=34.24%, reduction_factor=53.38% (3.81 K/7.13 K)]\n                SpbScanExec: files=38, blocks=1520, columns=[Title, UserID, URL, SearchPhrase#code], filters=1, filter=Title@0 LIKE %Google% AND URL@1 NOT LIKE %.google.%, metrics=[]\n"
+   },
+   "speedydb_breakdown": {
+    "ms": {
+     "other": 3.121,
+     "sort": 0.349,
+     "aggregate": 83.45
+    },
+    "scan_rows": 0,
+    "bytes_scanned": 0,
+    "spilled_bytes": 0
+   }
+  },
+  {
+   "q": 24,
+   "sql": "SELECT * FROM hits WHERE \"URL\" LIKE '%google%' ORDER BY \"EventTime\" LIMIT 10;",
+   "speedydb_peak_rss_mb": 4012.76171875,
+   "speedydb_first_ms": 12540.6766,
+   "speedydb_hot_ms": 239.9541,
+   "speedydb_explain": {
+    "path": "top-k in two phases (late materialization)"
+   }
+  },
+  {
+   "q": 25,
+   "sql": "SELECT \"SearchPhrase\" FROM hits WHERE \"SearchPhrase\" <> '' ORDER BY \"EventTime\" LIMIT 10;",
+   "speedydb_peak_rss_mb": 4044.48046875,
+   "speedydb_first_ms": 4309.3617,
+   "speedydb_hot_ms": 62.8204,
+   "speedydb_explain": {
+    "path": "DataFusion",
+    "index_answers": [],
+    "ms_plan_and_index": 0.625,
+    "ms_execute": 158.864,
+    "dash_bytes_read": 0,
+    "block_cache_hits": 0,
+    "block_cache_misses": 0,
+    "granules_skipped": 0,
+    "physical_plan": "ProjectionExec: expr=[SearchPhrase@0 as SearchPhrase], metrics=[output_rows=10, elapsed_compute=2.62\u00b5s, output_bytes=24.1 MB, output_batches=1, expr_0_eval_time=930ns]\n  SortPreservingMergeExec: [EventTime@1 ASC NULLS LAST], fetch=10, metrics=[output_rows=10, elapsed_compute=33.51\u00b5s, output_bytes=24.1 MB, output_batches=1]\n    ProjectionExec: expr=[SearchPhrase@1 as SearchPhrase, EventTime@0 as EventTime], metrics=[output_rows=106, elapsed_compute=32.01\u00b5s, output_bytes=71.9 MB, output_batches=12, expr_0_eval_time=9.33\u00b5s, expr_1_eval_time=1.93\u00b5s]\n      SortExec: TopK(fetch=10), expr=[EventTime@0 ASC NULLS LAST], preserve_partitioning=[true], filter=[EventTime@0 < 1372708802], metrics=[output_rows=106, elapsed_compute=3.57ms, output_bytes=71.9 MB, output_batches=12, row_replacements=515]\n        SpbScanExec: files=38, blocks=1526, columns=[EventTime, SearchPhrase], filter=SearchPhrase@0 != , skip_by=[DynamicFilter [ EventTime@0 < 1372708802 ]], metrics=[]\n"
+   },
+   "speedydb_breakdown": {
+    "ms": {
+     "other": 0.035,
+     "sort": 3.604
+    },
+    "scan_rows": 0,
+    "bytes_scanned": 0,
+    "spilled_bytes": 0
+   }
+  },
+  {
+   "q": 26,
+   "sql": "SELECT \"SearchPhrase\" FROM hits WHERE \"SearchPhrase\" <> '' ORDER BY \"SearchPhrase\" LIMIT 10;",
+   "speedydb_peak_rss_mb": 4219.7890625,
+   "speedydb_first_ms": 8694.3116,
+   "speedydb_hot_ms": 334.5966,
+   "speedydb_explain": {
+    "path": "DataFusion",
+    "index_answers": [],
+    "ms_plan_and_index": 0.473,
+    "ms_execute": 358.003,
+    "dash_bytes_read": 0,
+    "block_cache_hits": 0,
+    "block_cache_misses": 0,
+    "granules_skipped": 0,
+    "physical_plan": "SortPreservingMergeExec: [SearchPhrase@0 ASC NULLS LAST], fetch=10, metrics=[output_rows=10, elapsed_compute=24.75\u00b5s, output_bytes=11.9 MB, output_batches=1]\n  SortExec: TopK(fetch=10), expr=[SearchPhrase@0 ASC NULLS LAST], preserve_partitioning=[true], filter=[SearchPhrase@0 < $_posle s \u0446\u0435\u043d\u0430\u0440\u0438\u043d\u043e\u0448\u0435\u043d\u043a\u043e\u043c], metrics=[output_rows=122, elapsed_compute=66.25ms, output_bytes=120.7 MB, output_batches=15, row_replacements=334]\n    SpbScanExec: files=38, blocks=1526, columns=[SearchPhrase], filter=SearchPhrase@0 != , skip_by=[DynamicFilter [ SearchPhrase@0 < $_posle s \u0446\u0435\u043d\u0430\u0440\u0438\u043d\u043e\u0448\u0435\u043d\u043a\u043e\u043c ]], metrics=[]\n"
+   },
+   "speedydb_breakdown": {
+    "ms": {
+     "sort": 66.275
+    },
+    "scan_rows": 0,
+    "bytes_scanned": 0,
+    "spilled_bytes": 0
+   }
+  },
+  {
+   "q": 27,
+   "sql": "SELECT \"SearchPhrase\" FROM hits WHERE \"SearchPhrase\" <> '' ORDER BY \"EventTime\", \"SearchPhrase\" LIMIT 10;",
+   "speedydb_peak_rss_mb": 4247.1953125,
+   "speedydb_first_ms": 69.2233,
+   "speedydb_hot_ms": 70.0196,
+   "speedydb_explain": {
+    "path": "DataFusion",
+    "index_answers": [],
+    "ms_plan_and_index": 0.659,
+    "ms_execute": 67.913,
+    "dash_bytes_read": 0,
+    "block_cache_hits": 0,
+    "block_cache_misses": 0,
+    "granules_skipped": 0,
+    "physical_plan": "ProjectionExec: expr=[SearchPhrase@0 as SearchPhrase], metrics=[output_rows=10, elapsed_compute=910ns, output_bytes=23.9 MB, output_batches=1, expr_0_eval_time=170ns]\n  SortPreservingMergeExec: [EventTime@1 ASC NULLS LAST, SearchPhrase@0 ASC NULLS LAST], fetch=10, metrics=[output_rows=10, elapsed_compute=24.07\u00b5s, output_bytes=23.9 MB, output_batches=1]\n    ProjectionExec: expr=[SearchPhrase@1 as SearchPhrase, EventTime@0 as EventTime], metrics=[output_rows=118, elapsed_compute=33.16\u00b5s, output_bytes=90.8 MB, output_batches=14, expr_0_eval_time=9.42\u00b5s, expr_1_eval_time=682ns]\n      SortExec: TopK(fetch=10), expr=[EventTime@0 ASC NULLS LAST, SearchPhrase@1 ASC NULLS LAST], preserve_partitioning=[true], filter=[EventTime@0 < 1372708802 OR EventTime@0 = 1372708802 AND SearchPhrase@1 < \u043c\u0430\u0440\u0448\u0430\u0432\u0430 \u043d\u0438\u0431\u0443\u0434\u044c \u0432 \u043e\u043c\u0441\u043a\u0435 \u0433\u043b\u0430\u0432\u043d\u043e\u0432\u0430\u043d\u043d\u044b\u0435 \u0430\u0432\u0442\u043e\u0431\u0430\u0437\u0430 \u0444\u0438\u0437\u043e\u0432\u0430\u0442\u044c], metrics=[output_rows=118, elapsed_compute=7.26ms, output_bytes=90.8 MB, output_batches=14, row_replacements=719]\n        SpbScanExec: files=38, blocks=1526, columns=[EventTime, SearchPhrase], filter=SearchPhrase@0 != , skip_by=[DynamicFilter [ EventTime@0 < 1372708802 OR EventTime@0 = 1372708802 AND SearchPhrase@1 < \u043c\u0430\u0440\u0448\u0430\u0432\u0430 \u043d\u0438\u0431\u0443\u0434\u044c \u0432 \u043e\u043c\u0441\u043a\u0435 \u0433\u043b\u0430\u0432\u043d\u043e\u0432\u0430\u043d\u043d\u044b\u0435 \u0430\u0432\u0442\u043e\u0431\u0430\u0437\u0430 \u0444\u0438\u0437\u043e\u0432\u0430\u0442\u044c ]], metrics=[]\n"
+   },
+   "speedydb_breakdown": {
+    "ms": {
+     "other": 0.034,
+     "sort": 7.284
+    },
+    "scan_rows": 0,
+    "bytes_scanned": 0,
+    "spilled_bytes": 0
+   }
+  }
+ ]
+}

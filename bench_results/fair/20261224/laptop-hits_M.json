@@ -1,0 +1,63 @@
+{
+ "dataset": "hits",
+ "tier": "M",
+ "runs": 5,
+ "speedydb_import_s": 0.06,
+ "queries": [
+  {
+   "query": "full_scan",
+   "speedydb_ms": 12.734,
+   "duckdb_ms": 321.788,
+   "index_answers": 1,
+   "groups": 512,
+   "answers_equal": true,
+   "sql": "SELECT region_id, CASE WHEN ts < 15888 THEN 0 ELSE least((CAST(ts AS BIGINT) - 15888) / 4, 7) END AS cb, COUNT(*) AS n, SUM(CAST(val AS DOUBLE)) AS s FROM t WHERE ts >= 0 AND ts <= 40000 AND val >= CAST(-1000000.0 AS FLOAT) GROUP BY region_id, cb ORDER BY region_id, cb"
+  },
+  {
+   "query": "slice_10pct",
+   "speedydb_ms": 11.607,
+   "duckdb_ms": 39.829,
+   "index_answers": 1,
+   "groups": 64,
+   "answers_equal": true,
+   "sql": "SELECT region_id, CASE WHEN ts < 15888 THEN 0 ELSE least((CAST(ts AS BIGINT) - 15888) / 4, 7) END AS cb, COUNT(*) AS n, SUM(CAST(val AS DOUBLE)) AS s FROM t WHERE ts >= 15888 AND ts <= 15890 AND val >= CAST(-1000000.0 AS FLOAT) GROUP BY region_id, cb ORDER BY region_id, cb"
+  },
+  {
+   "query": "slice_1pct",
+   "speedydb_ms": 5.748,
+   "duckdb_ms": 14.077,
+   "index_answers": 1,
+   "groups": 64,
+   "answers_equal": true,
+   "sql": "SELECT region_id, CASE WHEN ts < 15888 THEN 0 ELSE least((CAST(ts AS BIGINT) - 15888) / 4, 7) END AS cb, COUNT(*) AS n, SUM(CAST(val AS DOUBLE)) AS s FROM t WHERE ts >= 15888 AND ts <= 15888 AND val >= CAST(-1000000.0 AS FLOAT) GROUP BY region_id, cb ORDER BY region_id, cb"
+  },
+  {
+   "query": "high_val",
+   "speedydb_ms": 66.125,
+   "duckdb_ms": 152.939,
+   "index_answers": 1,
+   "groups": 512,
+   "answers_equal": true,
+   "sql": "SELECT region_id, CASE WHEN ts < 15888 THEN 0 ELSE least((CAST(ts AS BIGINT) - 15888) / 4, 7) END AS cb, COUNT(*) AS n, SUM(CAST(val AS DOUBLE)) AS s FROM t WHERE ts >= 0 AND ts <= 40000 AND val >= CAST(1920.0 AS FLOAT) GROUP BY region_id, cb ORDER BY region_id, cb"
+  },
+  {
+   "query": "cube_year_band",
+   "speedydb_ms": 31.004,
+   "duckdb_ms": 313.779,
+   "index_answers": 1,
+   "groups": 512,
+   "answers_equal": true,
+   "sql": "SELECT region_id, CASE WHEN ts < 15888 THEN 0 ELSE least((CAST(ts AS BIGINT) - 15888) / 3, 9) END AS rb, region_id >> 4 AS band, COUNT(*) AS n, SUM(CAST(val AS DOUBLE)) AS s FROM t WHERE ts >= 0 AND ts <= 40000 AND val >= CAST(-1000000.0 AS FLOAT) GROUP BY region_id, rb, band ORDER BY region_id, rb, band"
+  },
+  {
+   "query": "cube_reg_none",
+   "speedydb_ms": 3.045,
+   "duckdb_ms": 175.546,
+   "index_answers": 1,
+   "groups": 64,
+   "answers_equal": true,
+   "sql": "SELECT region_id, COUNT(*) AS n, SUM(CAST(val AS DOUBLE)) AS s FROM t WHERE ts >= 0 AND ts <= 40000 AND val >= CAST(-1000000.0 AS FLOAT) GROUP BY region_id ORDER BY region_id"
+  }
+ ],
+ "machine": "laptop"
+}
