@@ -37,11 +37,17 @@ pub fn gate() -> &'static tokio::sync::RwLock<()> {
 /// The prefix of a prepared record in a table's WAL: magic, then the transaction id.
 const MAGIC: &[u8; 8] = b"SPDBTX01";
 
+/// Appends the prepared-record header (`SPDBTX01` + `g`) directly into `out`.
+pub(crate) fn write_header(out: &mut Vec<u8>, g: u64) {
+    out.extend_from_slice(MAGIC);
+    out.extend_from_slice(&g.to_le_bytes());
+}
+
 /// A table WAL payload for rows of transaction `g`.
+#[allow(dead_code)]
 pub fn wrap(g: u64, payload: &[u8]) -> Vec<u8> {
     let mut v = Vec::with_capacity(16 + payload.len());
-    v.extend_from_slice(MAGIC);
-    v.extend_from_slice(&g.to_le_bytes());
+    write_header(&mut v, g);
     v.extend_from_slice(payload);
     v
 }
@@ -58,6 +64,8 @@ pub fn unwrap(bytes: &[u8]) -> Option<(u64, &[u8])> {
 struct TxLog {
     w: WalWriter,
     committed: Mutex<HashSet<u64>>,
+    /// The same in the order of the log: a standby asks for those after the ones it knows.
+    order: Mutex<Vec<u64>>,
     /// Ids are `boot << 32 | n`: `boot` counts the opens of this log (each start writes a boot
     /// record), so an id prepared before a crash and never committed is never used again.
     boot: u64,
@@ -73,7 +81,15 @@ fn logs() -> &'static Mutex<HashMap<PathBuf, Arc<TxLog>>> {
 }
 
 /// The database directory of a table: its parent (tables live side by side in a data dir).
-fn db_dir(table_dir: &Path) -> PathBuf {
+pub(crate) fn db_dir(table_dir: &Path) -> PathBuf {
+    // (a standby reads its tables from <data>/.repl/live/<n>/<table>)
+    let mut up = table_dir.ancestors().skip(2);
+    if let (Some(live), Some(repl), Some(root)) = (up.next(), up.next(), up.next())
+        && live.ends_with(".repl/live")
+        && repl.ends_with(".repl")
+    {
+        return root.to_path_buf();
+    }
     table_dir.parent().map(Path::to_path_buf).unwrap_or_else(|| PathBuf::from("."))
 }
 
@@ -86,13 +102,17 @@ fn log_for(table_dir: &Path) -> Result<Arc<TxLog>, String> {
     }
     let dir = db.join("txlog");
     let (recs, max_txn, next_seq) = if dir.exists() { replay_raw_dir(&dir, 0)? } else { (vec![], 0, 1) };
-    let mut committed = HashSet::new();
+    let (mut committed, mut order) = (HashSet::new(), Vec::new());
     let mut boots = 0u64;
     for (_, p) in &recs {
         match p.first() {
-            Some(&BOOT) => boots += 1,
+            // (a promoted standby goes on after the numbers of the server it followed)
+            Some(&BOOT) => boots = (boots + 1).max(p.get(1..9).map_or(0, |b| u64::from_le_bytes(b.try_into().unwrap()))),
             Some(&COMMIT) if p.len() == 9 => {
-                committed.insert(u64::from_le_bytes(p[1..9].try_into().unwrap()));
+                let g = u64::from_le_bytes(p[1..9].try_into().unwrap());
+                if committed.insert(g) {
+                    order.push(g);
+                }
             }
             _ => return Err(format!("{}: bad commit log record", dir.display())),
         }
@@ -102,7 +122,7 @@ fn log_for(table_dir: &Path) -> Result<Arc<TxLog>, String> {
     let mut rec = vec![BOOT];
     rec.extend_from_slice(&boot.to_le_bytes());
     w.append_raw(&rec)?.wait()?;
-    let l = Arc::new(TxLog { w, committed: Mutex::new(committed), boot, next: AtomicU64::new(1) });
+    let l = Arc::new(TxLog { w, committed: Mutex::new(committed), order: Mutex::new(order), boot, next: AtomicU64::new(1) });
     m.insert(key, l.clone());
     Ok(l)
 }
@@ -114,6 +134,77 @@ pub fn forget(db: &Path) {
     logs().lock().unwrap().remove(&key);
 }
 
+/// Held (read) by every transaction over several tables from its first write to its end. With the
+/// write side, each of them is over or not begun.
+static DECIDING: std::sync::RwLock<()> = std::sync::RwLock::new(());
+
+pub fn decided() -> std::sync::RwLockWriteGuard<'static, ()> {
+    DECIDING.write().unwrap_or_else(|e| e.into_inner())
+}
+
+/// The transactions committed after the first `from`, in order, and the number of this start.
+/// Call with `decided` held.
+pub fn committed_since(root: &Path, from: usize) -> Result<(Vec<u64>, u64), String> {
+    let l = log_for(&root.join("t"))?;
+    let o = l.order.lock().unwrap();
+    Ok((o.get(from..).ok_or("the standby knows more transactions than this server")?.to_vec(), l.boot))
+}
+
+/// On a standby: these transactions of the main server committed.
+pub fn learn(root: &Path, boot: u64, gs: &[u64]) -> Result<(), String> {
+    let l = log_for(&root.join("t"))?;
+    let (mut set, mut order) = (l.committed.lock().unwrap(), l.order.lock().unwrap());
+    let new: Vec<u64> = gs.iter().copied().filter(|g| !set.contains(g)).collect();
+    if new.is_empty() {
+        return Ok(());
+    }
+    let mut rec = vec![BOOT];
+    rec.extend_from_slice(&boot.to_le_bytes());
+    let mut last = l.w.append_raw(&rec)?;
+    for g in &new {
+        let mut rec = vec![COMMIT];
+        rec.extend_from_slice(&g.to_le_bytes());
+        last = l.w.append_raw(&rec)?;
+    }
+    last.wait()?;
+    set.extend(&new);
+    order.extend(&new);
+    Ok(())
+}
+
+static CHANGES: std::sync::LazyLock<AtomicU64> = std::sync::LazyLock::new(|| AtomicU64::new(std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(1, |d| d.as_millis() as u64) << 12));
+
+/// Counts what column tables were given: a later state has a larger number, also after a restart.
+pub fn changes() -> u64 {
+    CHANGES.load(Ordering::SeqCst)
+}
+
+pub(crate) fn changed() {
+    CHANGES.fetch_add(1, Ordering::SeqCst);
+}
+
+/// With a synchronous standby: whether this server may write, and waiting until the standby has
+/// everything up to a number of `changes`.
+pub struct Sync {
+    pub may: Box<dyn Fn() -> Result<(), String> + Send + std::marker::Sync>,
+    pub has: Box<dyn Fn(u64) -> Result<(), String> + Send + std::marker::Sync>,
+}
+
+pub static SYNC: OnceLock<Sync> = OnceLock::new();
+
+pub fn may_write() -> Result<(), String> {
+    SYNC.get().map_or(Ok(()), |s| (s.may)())
+}
+
+/// The last step of a change to column tables: a synchronous standby has it.
+pub fn confirmed() -> Result<(), String> {
+    SYNC.get().map_or(Ok(()), |s| (s.has)(changes())).map_err(|e| format!("committed on this server, but not confirmed by the standby: {e}"))
+}
+
+pub(crate) fn shown_both() {
+    BOTH.fetch_add(1, Ordering::SeqCst);
+}
+
 /// Whether transaction `g`, prepared in the table at `table_dir`, committed (recovery).
 pub fn committed(table_dir: &Path, g: u64) -> Result<bool, String> {
     Ok(log_for(table_dir)?.committed.lock().unwrap().contains(&g))
@@ -123,6 +214,39 @@ pub fn committed(table_dir: &Path, g: u64) -> Result<bool, String> {
 /// when this returns, or none (an error). Returns the rows kept per write (dedup may drop
 /// some). Writes to one table are committed as they are (a single commit is atomic already).
 pub fn commit(writes: Vec<(Arc<GTable>, RecordBatch)>) -> Result<usize, String> {
+    commit_all(writes, None).map_err(|e| e.to_string())
+}
+
+/// The same with a transaction's changes to application tables: all of both, or nothing.
+pub fn commit_both(writes: Vec<(Arc<GTable>, RecordBatch)>, mut rows: crate::rows::Txn) -> Result<usize, crate::rows::RowError> {
+    rows.settle_later()?;
+    commit_all(writes, Some(rows))
+}
+
+/// Moves on when a transaction over both kinds of table is shown: a query that took its moment
+/// for application tables before that, and its column tables after, starts again.
+pub fn both() -> u64 {
+    BOTH.load(Ordering::SeqCst)
+}
+
+static BOTH: AtomicU64 = AtomicU64::new(0);
+
+fn commit_all(writes: Vec<(Arc<GTable>, RecordBatch)>, rows: Option<crate::rows::Txn>) -> Result<usize, crate::rows::RowError> {
+    may_write()?;
+    let store = rows.as_ref().map(|x| x.store().clone());
+    let r = {
+        let _open = DECIDING.read().unwrap_or_else(|e| e.into_inner());
+        commit_here(writes, rows)
+    }?;
+    // (waited for with nothing held: the standby's next round needs the transaction to be over)
+    if let Some(s) = store {
+        s.confirmed(s.visible())?;
+    }
+    confirmed()?;
+    Ok(r)
+}
+
+fn commit_here(writes: Vec<(Arc<GTable>, RecordBatch)>, rows: Option<crate::rows::Txn>) -> Result<usize, crate::rows::RowError> {
     // Materialized views (matview.rs): each source's partial rows go in the same transaction,
     // under the source's view gate (a view is attached between commits, never during one).
     // Every written table's gate, taken before looking at its views (in directory order).
@@ -151,10 +275,17 @@ pub fn commit(writes: Vec<(Arc<GTable>, RecordBatch)>) -> Result<usize, String> 
         }
         writes.extend(extra);
     }
-    commit_inner(writes).map(|n| n - view_rows)
+    let n = match rows {
+        None => commit_inner(writes, None)?,
+        Some(x) => x.commit_with(|log, show| commit_inner(writes, Some((log, show))))?,
+    };
+    Ok(n - view_rows)
 }
 
-fn commit_inner(writes: Vec<(Arc<GTable>, RecordBatch)>) -> Result<usize, String> {
+/// How the changes to application tables are logged and shown.
+type Rows<'a> = (&'a dyn Fn(u64) -> Result<u64, String>, &'a dyn Fn(u64));
+
+fn commit_inner(writes: Vec<(Arc<GTable>, RecordBatch)>, rows: Option<Rows>) -> Result<usize, String> {
     // one batch per table, in a fixed order (by directory) so two transactions over the same
     // tables never wait on each other the wrong way round
     let mut by: Vec<(Arc<GTable>, Vec<RecordBatch>)> = Vec::new();
@@ -176,7 +307,7 @@ fn commit_inner(writes: Vec<(Arc<GTable>, RecordBatch)>) -> Result<usize, String
             Ok((t, b))
         })
         .collect::<Result<_, String>>()?;
-    if merged.len() == 1 {
+    if merged.len() == 1 && rows.is_none() {
         let (t, b) = merged.into_iter().next().unwrap();
         return t.commit_plain(b);
     }
@@ -206,19 +337,28 @@ fn commit_inner(writes: Vec<(Arc<GTable>, RecordBatch)>) -> Result<usize, String
     // 2. the commit record: from here the transaction is durable
     drop(order);
     let r = (|| {
+        let at = rows.map(|r| r.0(g)).transpose()?;
+        crate::fault::crash("both_before_decision");
         if crate::fault::fail("txn_commit") || (cfg!(test) && crate::fault::fail(&format!("txn_commit@{}", db_dir(&merged[0].0.dir).display()))) {
             return Err("injected failure writing the commit record".to_string());
         }
         let mut rec = vec![COMMIT];
         rec.extend_from_slice(&g.to_le_bytes());
-        log.w.append_raw(&rec)?.wait()?;
-        Ok(())
+        let ticket = {
+            let mut o = log.order.lock().unwrap();
+            let t = log.w.append_raw(&rec)?;
+            o.push(g);
+            t
+        };
+        ticket.wait().inspect_err(|_| log.order.lock().unwrap().retain(|x| *x != g))?;
+        crate::fault::crash("both_after_decision");
+        Ok(at)
     })();
-    if let Err(e) = r {
+    if let Err(e) = &r {
         for (p, (t, _)) in prepared.into_iter().zip(&merged) {
             t.resolve(p, false);
         }
-        return Err(e);
+        return Err(e.clone());
     }
     log.committed.lock().unwrap().insert(g);
     // 3. visible everywhere at once: when no transaction before it is still held back in any of
@@ -227,6 +367,10 @@ fn commit_inner(writes: Vec<(Arc<GTable>, RecordBatch)>) -> Result<usize, String
         {
             let _g = gate().blocking_write();
             if prepared.iter().zip(&merged).all(|(p, (t, _))| t.can_apply(p)) {
+                if let (Some((_, show)), Ok(Some(at))) = (rows, &r) {
+                    show(*at);
+                    BOTH.fetch_add(1, Ordering::SeqCst);
+                }
                 return Ok(prepared.into_iter().zip(&merged).map(|(p, (t, _))| t.resolve(p, true)).sum());
             }
         }

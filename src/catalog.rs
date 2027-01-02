@@ -96,6 +96,25 @@ impl AuthConfig {
         found
     }
 
+    /// Role for a client that proves it knows a token without sending it: `proves` is asked about
+    /// every token.
+    pub fn role_proved<T>(&self, proves: impl Fn(&str) -> Option<T>) -> Option<(Role, T)> {
+        let mut found = None;
+        for (t, r) in &self.tokens {
+            if let Some(x) = proves(t) {
+                found = Some((*r, x));
+            }
+        }
+        found
+    }
+
+    /// A salt for a name: always the same for it, and of no use to tell whether there is a user
+    /// of that name.
+    pub fn salt_for(&self, name: &str) -> Vec<u8> {
+        let all: Vec<&str> = self.tokens.iter().map(|t| t.0.as_str()).collect();
+        crate::rows::auth::hmac_sha256(all.join("\n").as_bytes(), name.as_bytes())[..16].to_vec()
+    }
+
     /// The first token with `role`.
     pub fn token_of(&self, role: Role) -> Option<&str> {
         self.tokens.iter().find(|t| t.1 == role).map(|t| t.0.as_str())

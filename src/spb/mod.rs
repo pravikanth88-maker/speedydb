@@ -8,6 +8,9 @@
 
 pub mod ints;
 pub mod alp;
+pub mod aio;
+pub mod large_alloc;
+pub mod simd;
 pub mod text;
 mod wide;
 mod nested;

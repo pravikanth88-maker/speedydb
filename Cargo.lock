@@ -3938,6 +3938,7 @@ dependencies = [
  "roaring",
  "rustls",
  "serde_json",
+ "stacker",
  "tokio",
  "vortex",
  "vortex-datafusion",

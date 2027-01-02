@@ -31,7 +31,7 @@ def env_of(s):
 def run(sql, s):
     # BIN=/path in a setting runs another binary (comparing builds)
     env = env_of(s)
-    p = subprocess.run([env.pop("BIN", a.bin), "sql-batch", "-", "--table", f"hits={a.table}", "--repeat", str(a.n)], input=sql, capture_output=True, text=True, env=env)
+    p = subprocess.run([env.pop("BIN", a.bin), "sql-batch", "-", "--table", f"hits={a.table}", "--repeat", str(a.n)], input=sql, capture_output=True, text=True, encoding="utf-8", env=env)
     lines = [json.loads(l) for l in p.stdout.splitlines() if l.strip().startswith("{")]
     if not lines:
         return None, "error: " + p.stderr.strip()[-200:]

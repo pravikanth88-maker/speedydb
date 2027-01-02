@@ -9,8 +9,19 @@
 //   * SET and other session statements are refused (shared session);
 //   * a memory limit bounds every query.
 
+pub mod apptables;
+pub mod checked;
+mod direct;
+pub mod partial;
+mod arrays;
+pub mod copying;
+pub mod prepared;
+pub mod functions;
 pub mod latemat;
+pub mod pgforms;
+pub mod auth_sql;
 pub mod pgcat;
+mod pgshape;
 #[cfg(feature = "vortex")]
 pub mod codes;
 pub mod distinct;
@@ -24,6 +35,7 @@ pub mod probe;
 #[cfg(feature = "probe")]
 pub mod probe_text;
 pub mod sample_by;
+pub mod ch_funcs;
 pub mod trading;
 pub mod latest_on;
 mod radix_probe;
@@ -55,9 +67,8 @@ use datafusion::arrow::datatypes::{DataType, SchemaRef};
 use datafusion::arrow::util::display::{ArrayFormatter, FormatOptions};
 use datafusion::execution::runtime_env::RuntimeEnvBuilder;
 use datafusion::prelude::{DataFrame, SQLOptions, SessionConfig, SessionContext};
-use datafusion::sql::parser::{DFParser, Statement as DFStatement};
+use datafusion::sql::parser::{Statement as DFStatement};
 use datafusion::sql::sqlparser::ast::Statement as SqlStatement;
-use datafusion::sql::sqlparser::dialect::PostgreSqlDialect;
 use std::collections::{HashMap, VecDeque};
 use std::sync::{Arc, Mutex};
 use std::sync::atomic::{AtomicU64, Ordering};
@@ -168,6 +179,21 @@ fn plan_is_cacheable(plan: &datafusion::logical_expr::LogicalPlan) -> bool {
     cacheable
 }
 
+fn extract_view_name(sql: &str, is_create: bool) -> Option<String> {
+    let toks: Vec<&str> = sql.split_whitespace().collect();
+    let mut i = if is_create {
+        if toks.len() >= 4 && toks[1].eq_ignore_ascii_case("OR") && toks[2].eq_ignore_ascii_case("REPLACE") { 4 } else { 2 }
+    } else {
+        if toks.len() >= 4 && toks[2].eq_ignore_ascii_case("IF") && toks[3].eq_ignore_ascii_case("EXISTS") { 4 } else { 2 }
+    };
+    while i < toks.len() && toks[i].eq_ignore_ascii_case("VIEW") {
+        i += 1;
+    }
+    let raw = toks.get(i)?.trim_end_matches(';').trim_matches('"').trim_matches('`');
+    let name = raw.rsplit('.').next().unwrap_or(raw).trim_matches('"').trim_matches('`');
+    (!name.is_empty()).then(|| name.to_string())
+}
+
 pub struct SqlEngine {
     ctx: SessionContext,
     rt: tokio::runtime::Runtime,
@@ -195,6 +221,12 @@ pub struct SqlEngine {
     /// Where `CREATE TABLE` / `DROP TABLE` make and remove durable tables (the server's general
     /// tables, with `--data-dir`). Unset: DataFusion's in-memory tables, as before.
     catalog: std::sync::OnceLock<Arc<dyn DurableCatalog>>,
+    /// The application tables (`apptables.rs`), with `--data-dir`.
+    rows: std::sync::OnceLock<Arc<crate::rows::Store>>,
+    /// Replication state (A6): standby flag, epoch, lag, sync waiter.
+    pub repl: Arc<crate::repl::ReplState>,
+    /// Itself, for functions that queries call (`share`).
+    me: std::sync::OnceLock<std::sync::Weak<SqlEngine>>,
 }
 
 /// Durable tables for SQL DDL (implemented by the general tables, `gtable::http::SqlCatalog`).
@@ -221,7 +253,7 @@ pub trait DurableCatalog: Send + Sync {
 fn refuse_unkept(s: &SqlStatement) -> Result<(), String> {
     use datafusion::sql::sqlparser::ast::ColumnOption;
     match s {
-        SqlStatement::Query(q) if !q.locks.is_empty() => Err("SELECT .. FOR UPDATE / FOR SHARE: row locks are not supported yet".into()),
+        SqlStatement::Query(q) if !q.locks.is_empty() => Err("SELECT .. FOR UPDATE / FOR SHARE: row locks work inside a transaction (BEGIN) and on application tables".into()),
         SqlStatement::CreateTable(ct) => {
             if let Some(c) = ct.constraints.first() {
                 return Err(format!("CREATE TABLE: {c}: not enforced yet, so not accepted. WITH (primary_key = 'col') refuses rows equal on the time column and col"));
@@ -241,13 +273,17 @@ fn refuse_unkept(s: &SqlStatement) -> Result<(), String> {
 }
 
 fn statement_role(s: &SqlStatement) -> Result<(Role, Kind), String> {
-    refuse_unkept(s)?;
+    if let SqlStatement::Query(_) = s {
+        refuse_unkept(s)?;
+    }
     Ok(match s {
         SqlStatement::Query(_) => (Role::Reader, Kind::Query),
         SqlStatement::ShowTables { .. } | SqlStatement::ShowColumns { .. } => (Role::Reader, Kind::Query),
         SqlStatement::Insert(_) => (Role::Writer, Kind::Insert),
-        SqlStatement::Delete(_) | SqlStatement::Update { .. } => (Role::Writer, Kind::Other),
+        SqlStatement::Delete(_) | SqlStatement::Update { .. } | SqlStatement::Lock(_) => (Role::Writer, Kind::Other),
         SqlStatement::Explain { statement, .. } => (statement_role(statement)?.0, Kind::Query),
+        // (each statement in it is tested on its own)
+        SqlStatement::Call(_) => (Role::Reader, Kind::Other),
         SqlStatement::Copy { .. } => return Err("COPY is disabled in SpeedyDB".into()),
         _ => (Role::Admin, Kind::Other),
     })
@@ -297,16 +333,125 @@ fn plain_expr(e: datafusion::prelude::Expr) -> Result<datafusion::prelude::Expr,
     Ok(e)
 }
 
+/// What the audit log says about an answer.
+trait Told {
+    fn rows(&self) -> Option<u64>;
+}
+
+impl Told for SqlOutput {
+    fn rows(&self) -> Option<u64> {
+        self.tag.split_whitespace().last().and_then(|w| w.parse().ok())
+    }
+}
+
+/// (rows still to be read, or columns only: not counted)
+impl<T> Told for Option<T> {
+    fn rows(&self) -> Option<u64> {
+        None
+    }
+}
+
 /// A connection's transaction (`SqlEngine::execute_in`).
 #[derive(Default)]
 pub struct Session {
     /// Inside BEGIN .. COMMIT: the rows to commit, per table.
     txn: Option<Vec<(Arc<crate::gtable::GTable>, RecordBatch)>>,
+    /// The same transaction's changes to application tables.
+    rows: Option<crate::rows::Txn>,
+    /// Savepoints: name, INSERTs into column tables so far, changes to application tables so far.
+    saves: Vec<(String, usize, Option<crate::rows::Mark>)>,
+    /// BEGIN READ ONLY.
+    read_only: bool,
+    /// Transactions read one moment unless they say otherwise (SET SESSION CHARACTERISTICS ..).
+    pub repeatable: bool,
+    pub serializable: bool,
     /// A statement in the transaction failed: COMMIT rolls back.
     failed: bool,
+    pub id: pgforms::SessionId,
+    /// Authenticated user name (set for SCRAM-SHA-256 users; enforces per-table ACLs).
+    pub user: Option<String>,
+    /// Client address for audit logging.
+    pub addr: String,
+    /// What functions said (RAISE NOTICE): level and text.
+    pub notes: Vec<(String, String)>,
+    /// The SQLSTATE of the last error, if a function gave it.
+    pub code: Option<String>,
+    /// The statement that comes next, as it was prepared, and its values. If it cannot run so, its
+    /// error is `prepared::NEEDS_TEXT`, and nothing has happened.
+    pub given: Option<prepared::Given>,
+    /// Session `statement_timeout` override (None: server default `SPEEDYDB_QUERY_TIMEOUT_MS`; Some(ZERO): disabled).
+    pub stmt_timeout: Option<std::time::Duration>,
+    /// Session `lock_timeout` (None: wait until granted or deadlock).
+    pub lock_timeout: Option<std::time::Duration>,
+    /// `(statement_timeout, lock_timeout)` as they were before this transaction's first
+    /// `SET LOCAL` of either: put back when it ends.
+    pub local_timeouts: Option<(Option<std::time::Duration>, Option<std::time::Duration>)>,
 }
 
 impl Session {
+    /// Before `SET LOCAL statement_timeout / lock_timeout`: keeps the values to put back at the
+    /// transaction's end. Outside a transaction `SET LOCAL` does nothing (false), as in PostgreSQL.
+    pub fn before_local_timeout(&mut self) -> bool {
+        if self.txn.is_none() {
+            return false;
+        }
+        if self.local_timeouts.is_none() {
+            self.local_timeouts = Some((self.stmt_timeout, self.lock_timeout));
+        }
+        true
+    }
+
+    /// The transaction ended: `SET LOCAL` timeouts end with it.
+    fn end_local_timeouts(&mut self) {
+        if let Some((s, l)) = self.local_timeouts.take() {
+            (self.stmt_timeout, self.lock_timeout) = (s, l);
+        }
+    }
+
+    /// `RESET statement_timeout`, `RESET lock_timeout`, `RESET ALL`, `DISCARD ALL` (`None`: both).
+    pub fn reset_timeouts(&mut self, which: Option<&str>) {
+        if matches!(which, None | Some("statement_timeout")) {
+            self.stmt_timeout = None;
+        }
+        if matches!(which, None | Some("lock_timeout")) {
+            self.lock_timeout = None;
+        }
+        if which.is_none() {
+            self.local_timeouts = None;
+        }
+    }
+    /// `SET CONSTRAINTS`; outside a transaction it says nothing about anything, as in PostgreSQL.
+    pub fn set_constraints(&mut self, names: &[String], deferred: bool) -> Result<(), SqlError> {
+        match &mut self.rows {
+            Some(x) if !self.failed => x.set_constraints(names, deferred).map_err(|e| SqlError::Failed(e.to_string())),
+            _ => Ok(()),
+        }
+    }
+
+    /// `SET TRANSACTION ISOLATION LEVEL ..`, for the open transaction or (`later`) those to come.
+    pub fn set_isolation(&mut self, level: &str, later: bool) -> Result<(), String> {
+        let l = level.trim().to_ascii_uppercase();
+        let repeatable = match () {
+            _ if l.starts_with("SERIALIZABLE") => {
+                if later {
+                    (self.repeatable, self.serializable) = (true, true);
+                } else if let Some(x) = &mut self.rows {
+                    x.set_serializable()?;
+                }
+                return Ok(());
+            }
+            _ if l.starts_with("REPEATABLE READ") => true,
+            _ if l.starts_with("READ ") || l == "DEFAULT" => false,
+            _ => return Err(format!("unknown isolation level {level}")),
+        };
+        if later {
+            (self.repeatable, self.serializable) = (repeatable, false);
+        } else if let Some(x) = &mut self.rows {
+            x.set_repeatable(repeatable)?;
+        }
+        Ok(())
+    }
+
     pub fn in_transaction(&self) -> bool {
         self.txn.is_some()
     }
@@ -322,12 +467,44 @@ impl Session {
     }
 }
 
+const STANDBY: &str = "cannot execute this statement in a read-only transaction (standby)";
+
+/// Never shown: `run` starts such a query again.
+const MOVED: &str = "tables moved on while the query was planned";
+
+fn is_write_sql(sql: &str) -> bool {
+    let w = sql.split_whitespace().next().unwrap_or("").to_ascii_uppercase();
+    matches!(w.as_str(), "INSERT" | "UPDATE" | "DELETE" | "MERGE" | "CREATE" | "ALTER" | "DROP" | "TRUNCATE" | "GRANT" | "REVOKE" | "COMMENT")
+}
+
+fn audit_kind_of(sql: &str) -> &'static str {
+    let first = sql.split_whitespace().next().unwrap_or("").to_ascii_uppercase();
+    if matches!(first.as_str(), "GRANT" | "REVOKE") {
+        return "auth";
+    }
+    // (of several statements the one that changes most; one behind a comment or a WITH counts too)
+    let mut kind = match first.as_str() {
+        "CREATE" | "ALTER" | "DROP" | "TRUNCATE" | "COMMENT" => 2,
+        "INSERT" | "UPDATE" | "DELETE" | "MERGE" | "CALL" | "DO" => 1,
+        _ => 0,
+    };
+    for s in pgforms::parsed(sql).into_iter().flatten().filter(|s| !is_txn_control(s)) {
+        kind = kind.max(match df_statement_role(&s) {
+            _ if matches!(&s, DFStatement::Statement(s) if matches!(s.as_ref(), SqlStatement::Call(_))) => 1,
+            Ok((Role::Reader, _)) | Err(_) => 0,
+            Ok((Role::Writer, _)) => 1,
+            Ok((Role::Admin, _)) => if matches!(&s, DFStatement::Statement(s) if matches!(s.as_ref(), SqlStatement::Set(_))) { 0 } else { 2 },
+        });
+    }
+    ["read", "write", "ddl"][kind]
+}
+
 fn is_txn_control(s: &DFStatement) -> bool {
-    matches!(s, DFStatement::Statement(st) if matches!(st.as_ref(), SqlStatement::StartTransaction { .. } | SqlStatement::Commit { .. } | SqlStatement::Rollback { .. }))
+    matches!(s, DFStatement::Statement(st) if matches!(st.as_ref(), SqlStatement::StartTransaction { .. } | SqlStatement::Commit { .. } | SqlStatement::Rollback { .. } | SqlStatement::Savepoint { .. } | SqlStatement::ReleaseSavepoint { .. }))
 }
 
 fn classify(sql: &str) -> Result<(Role, Kind), String> {
-    let stmts = DFParser::parse_sql_with_dialect(sql, &PostgreSqlDialect {}).map_err(|e| e.to_string())?;
+    let stmts = pgforms::parsed(sql).map_err(|e| e.to_string())?;
     if stmts.len() != 1 {
         return Err("exactly one SQL statement per request".into());
     }
@@ -346,6 +523,8 @@ fn heavy_limit() -> usize {
 thread_local! {
     /// What cancels the query this thread waits for (a Postgres client's cancel request).
     pub static CANCEL: std::cell::RefCell<Option<Arc<tokio::sync::Notify>>> = const { std::cell::RefCell::new(None) };
+    /// Optional per-session `statement_timeout` override for the current statement.
+    pub static STMT_TIMEOUT: std::cell::RefCell<Option<std::time::Duration>> = const { std::cell::RefCell::new(None) };
 }
 
 pub const CANCELLED: &str = "canceling statement due to user request";
@@ -367,10 +546,88 @@ pub struct Rows {
 
 impl SqlEngine {
     /// The columns `sql` will have, without running it (None: it gives no rows).
-    pub fn describe(&self, sql: &str, role: Role) -> Result<Option<SchemaRef>, SqlError> {
+    /// The engine as many threads use it.
+    pub fn share(self) -> Arc<SqlEngine> {
+        let e = Arc::new(self);
+        let _ = e.me.set(Arc::downgrade(&e));
+        e
+    }
+
+    /// The statement `sql` is, if it calls functions of the database.
+    fn coded(&self, session: &Session, sql: &str) -> Option<(SqlStatement, Arc<crate::plpg::Code>)> {
+        let code = match &session.rows {
+            Some(x) => x.code(),
+            None => self.rows.get()?.code(),
+        };
+        if code.funcs.is_empty() && !sql.to_ascii_uppercase().contains("CALL") {
+            return None;
+        }
+        let mut st = pgforms::parsed_plain(sql).ok()?;
+        (st.len() == 1 && functions::calls_functions(&st[0], &code)).then(|| (st.remove(0), code))
+    }
+
+    pub fn describe(&self, session: &Session, sql: &str, role: Role) -> Result<Option<SchemaRef>, SqlError> {
+        if let Err(e) = self.may_run(session, sql) {
+            return self.audited(session.user.as_deref().unwrap_or(role.name()), &session.addr, sql, std::time::Instant::now(), Err(e));
+        }
+        if let Ok([st]) = pgforms::parsed_plain(sql).as_deref()
+            && !direct::calls_own(self, st, session.rows.as_ref())
+        {
+            let view = session.rows.as_ref().map(|x| x.view());
+            let s = match view {
+                Some(v) => apptables::VIEW.sync_scope(v, || self.direct_schema(st, false)),
+                None => self.direct_schema(st, false),
+            };
+            if s.is_some() {
+                return Ok(s);
+            }
+        }
+        let own = crate::plpg::plain(sql).or_else(|| pgforms::rewrite(sql));
+        let mut bound = None;
+        if let Some((st, code)) = self.coded(session, own.as_deref().unwrap_or(sql)) {
+            if matches!(st, SqlStatement::Call(_)) {
+                return Ok(None);
+            }
+            bound = Some(self.bound_calls(&st, &code)?);
+        }
+        let sql = bound.as_ref().map_or(sql, |b| b.0.as_str());
+        match &session.rows {
+            Some(x) => apptables::VIEW.sync_scope(x.view(), || self.describe_as_seen(sql, role)),
+            None => self.describe_as_seen(sql, role),
+        }
+    }
+
+    fn describe_as_seen(&self, sql: &str, role: Role) -> Result<Option<SchemaRef>, SqlError> {
+        let own = pgforms::rewrite(sql);
+        let sql = own.as_deref().unwrap_or(sql);
+        if let Ok([st]) = pgforms::parsed_plain(sql).as_deref()
+            && let Some(q) = self.returned_by(st)
+        {
+            let q = q.map_err(SqlError::Failed)?;
+            if let Ok([st]) = pgforms::parsed_plain(&q).as_deref()
+                && let Some(s) = self.direct_schema(st, true)
+            {
+                return Ok(Some(s));
+            }
+            let df = self.rt.block_on(self.ctx.sql(&q)).map_err(|e| SqlError::Failed(e.to_string()))?;
+            return Ok(Some(Arc::new(df.schema().as_arrow().clone())));
+        }
+        // (FOR UPDATE: the columns are the same without it)
+        let unlocked = match pgforms::parsed_plain(sql).ok().and_then(|mut v| (v.len() == 1).then(|| v.remove(0))) {
+            Some(SqlStatement::Query(mut q)) if !q.locks.is_empty() => {
+                q.locks.clear();
+                Some(q.to_string())
+            }
+            _ => None,
+        };
+        let sql = unlocked.as_deref().unwrap_or(sql);
         // (the time-series forms DataFusion cannot parse are run to see)
         let latest = latest_on::rewrite(sql, |t| self.time_column_of(t).map(|x| x.0)).map_err(SqlError::Failed)?;
         let sql = latest.as_deref().unwrap_or(sql);
+        let chf = ch_funcs::rewrite(sql);
+        let sql = chf.as_deref().unwrap_or(sql);
+        let fin = ch_funcs::strip_final(sql, |t| self.is_replacing_table(t)).map_err(SqlError::Failed)?;
+        let sql = fin.as_deref().unwrap_or(sql);
         if sample_by::rewrite(sql, |t| self.time_column_of(t)).map_err(SqlError::Failed)?.is_some() {
             return Ok(Some(self.execute(sql, role)?.schema));
         }
@@ -386,18 +643,48 @@ impl SqlEngine {
     }
 
     /// Starts a plain query whose rows are fetched with `more`. None: not such a query.
-    pub fn open_rows(&self, sql: &str, role: Role) -> Result<Option<Rows>, SqlError> {
+    pub fn open_rows(&self, session: &mut Session, sql: &str, role: Role) -> Result<Option<Rows>, SqlError> {
+        let t0 = std::time::Instant::now();
+        match self.open_rows_of(session, sql, role) {
+            // (it runs in another way, which writes it to the audit log)
+            Ok(None) => Ok(None),
+            out => self.audited(session.user.as_deref().unwrap_or(role.name()), &session.addr, sql, t0, out),
+        }
+    }
+
+    fn open_rows_of(&self, session: &mut Session, sql: &str, role: Role) -> Result<Option<Rows>, SqlError> {
+        self.may_run(session, sql)?;
+        let own = pgforms::rewrite(sql);
+        let sql = own.as_deref().unwrap_or(sql);
+        if self.coded(session, sql).is_some() {
+            return Ok(None);
+        }
         let Ok((needed, Kind::Query)) = classify(sql) else { return Ok(None) };
         role.check(needed).map_err(SqlError::Forbidden)?;
+        if pgforms::changes_sequence(sql) {
+            return Ok(None);
+        }
+        // one moment for the whole answer: the transaction's, or now
+        let view = match &mut session.rows {
+            Some(x) => {
+                x.refresh();
+                Some(x.view())
+            }
+            None => self.rows.get().map(|s| s.view()),
+        };
         #[cfg(feature = "vortex")]
         let exact = decimals::exact_text(sql);
         #[cfg(feature = "vortex")]
         let sql = exact.as_deref().unwrap_or(sql);
-        let stream = self.rt.block_on(or_cancelled(async {
+        let run = or_cancelled(async {
             let opts = SQLOptions::new().with_allow_ddl(false).with_allow_dml(false).with_allow_statements(false);
             let df = self.ctx.sql_with_options(sql, opts).await.map_err(|e| e.to_string())?;
             df.execute_stream().await.map_err(|e| e.to_string())
-        }));
+        });
+        let stream = match view {
+            Some(v) => self.rt.block_on(apptables::VIEW.scope(v, run)),
+            None => self.rt.block_on(run),
+        };
         let stream = stream.map_err(SqlError::Failed)?;
         Ok(Some(Rows { schema: stream.schema(), stream }))
     }
@@ -416,12 +703,24 @@ impl SqlEngine {
 
     async fn run_timed(&self, sql: &str, kind: Kind, explain: bool) -> Result<SqlOutput, String> {
         let _reading = (kind == Kind::Query).then(crate::gtable::QueryGuard::new);
-        match self.query_timeout {
-            Some(d) => match tokio::time::timeout(d, self.run(sql, kind, explain)).await {
+        // (a write is never stopped halfway: dropping it could leave part of it done, or finish it
+        // after its client was told it failed)
+        let eff = match STMT_TIMEOUT.with(|t| *t.borrow()) {
+            _ if kind != Kind::Query => None,
+            Some(d) if d.is_zero() => None,
+            Some(d) => Some((d, true)),
+            None => self.query_timeout.map(|d| (d, false)),
+        };
+        match eff {
+            Some((d, is_stmt)) => match tokio::time::timeout(d, self.run(sql, kind, explain)).await {
                 Ok(r) => r,
                 Err(_) => {
                     self.timeouts.fetch_add(1, Ordering::Relaxed);
-                    Err(format!("query cancelled after {} ms (SPEEDYDB_QUERY_TIMEOUT_MS)", d.as_millis()))
+                    if is_stmt {
+                        Err("canceling statement due to statement timeout".into())
+                    } else {
+                        Err(format!("query cancelled after {} ms (SPEEDYDB_QUERY_TIMEOUT_MS)", d.as_millis()))
+                    }
                 }
             },
             None => self.run(sql, kind, explain).await,
@@ -464,6 +763,7 @@ impl SqlEngine {
         let ctx = SessionContext::new_with_config_rt(config, runtime);
         ctx.register_udtf("asof_join", Arc::new(crate::gtable::sql::AsofJoin::new(&ctx)));
         trading::register(&ctx);
+        ch_funcs::register(&ctx);
         ctx.register_udtf("window_join", Arc::new(crate::gtable::window_join::WindowJoin::new(&ctx)));
         Ok(Self {
             ctx,
@@ -486,6 +786,9 @@ impl SqlEngine {
             heavy_waited: AtomicU64::new(0),
             timeouts: AtomicU64::new(0),
             catalog: std::sync::OnceLock::new(),
+            rows: std::sync::OnceLock::new(),
+            me: Default::default(),
+            repl: crate::repl::ReplState::new(1, false),
         })
     }
 
@@ -493,6 +796,56 @@ impl SqlEngine {
     pub fn set_threads(&self, n: usize) {
         self.ctx.state_ref().write().config_mut().options_mut().execution.target_partitions = n.max(1);
         self.clear_plan_cache();
+    }
+
+    /// Persists a `CREATE [OR REPLACE] VIEW` or removes a `DROP VIEW` from `<data_dir>/views.json`.
+    fn persist_view_ddl(&self, sql: &str, is_create: bool) {
+        let Some(dir) = self.data_dir() else { return };
+        let path = dir.join("views.json");
+        let name = extract_view_name(sql, is_create);
+        let Some(name) = name else { return };
+        let key = name.to_ascii_lowercase();
+        let mut map: std::collections::BTreeMap<String, String> = std::fs::read_to_string(&path)
+            .ok()
+            .and_then(|s| serde_json::from_str(&s).ok())
+            .unwrap_or_default();
+        if is_create {
+            map.insert(key, sql.trim().trim_end_matches(';').to_string());
+        } else {
+            map.remove(&key);
+        }
+        if let Ok(json) = serde_json::to_string_pretty(&map) {
+            let tmp = dir.join(".views.json.tmp");
+            if std::fs::write(&tmp, json).is_ok() {
+                let _ = std::fs::rename(&tmp, &path);
+            }
+        }
+    }
+
+    /// Replays durable SQL views saved in `<data_dir>/views.json` on server startup.
+    pub fn load_saved_views(&self) -> usize {
+        let Some(dir) = self.data_dir() else { return 0 };
+        let path = dir.join("views.json");
+        let Ok(raw) = std::fs::read_to_string(&path) else { return 0 };
+        let Ok(map) = serde_json::from_str::<std::collections::BTreeMap<String, String>>(&raw) else { return 0 };
+        let mut loaded = 0usize;
+        for (name, sql) in map {
+            // Re-execute directly without re-persisting.
+            let q = ch_funcs::rewrite(&sql).unwrap_or(sql);
+            let opts = SQLOptions::new().with_allow_ddl(true).with_allow_dml(false).with_allow_statements(false);
+            let ok = self.rt.block_on(async {
+                match self.ctx.sql_with_options(&q, opts).await {
+                    Ok(df) => df.collect().await.is_ok(),
+                    Err(_) => false,
+                }
+            });
+            if ok {
+                loaded += 1;
+            } else {
+                eprintln!("warning: could not restore saved view {name}");
+            }
+        }
+        loaded
     }
 
     /// Makes `CREATE TABLE` / `DROP TABLE` create and drop durable tables in `c`.
@@ -507,9 +860,9 @@ impl SqlEngine {
     }
 
     /// At startup, after the tables are open: attaches the materialized views again.
-    pub fn reattach_views(&self) -> Result<usize, String> {
+    pub fn renew_views(&self) -> Result<usize, String> {
         let Some(tables) = self.catalog.get().and_then(|c| c.tables()) else { return Ok(0) };
-        let n = self.rt.block_on(crate::gtable::matview::reattach_all(&self.ctx, self, &tables))?;
+        let n = self.rt.block_on(crate::gtable::matview::renew_all(&self.ctx, self, &tables))?;
         self.clear_plan_cache();
         Ok(n)
     }
@@ -525,7 +878,7 @@ impl SqlEngine {
     /// a statement (or a temporary table), DataFusion runs it.
     async fn durable_ddl(&self, c: &Arc<dyn DurableCatalog>, sql: &str) -> Result<Option<SqlOutput>, String> {
         use datafusion::sql::sqlparser::ast::{CreateTableOptions, ObjectType, SqlOption};
-        let mut stmts = DFParser::parse_sql_with_dialect(sql, &PostgreSqlDialect {}).map_err(|e| e.to_string())?;
+        let mut stmts = pgforms::parsed(sql).map_err(|e| e.to_string())?;
         let Some(DFStatement::Statement(st)) = stmts.pop_front() else { return Ok(None) };
         let ok = |tag: &str| SqlOutput { schema: Arc::new(datafusion::arrow::datatypes::Schema::empty()), batches: vec![], fast_path_aggregates: 0, tag: tag.to_string(), explain: None };
         // unquoted names fold to lower case, as DataFusion's
@@ -590,6 +943,9 @@ impl SqlEngine {
                 let schema: SchemaRef = Arc::new(cmt.input.schema().as_arrow().clone());
                 let has_rows = !matches!(cmt.input.as_ref(), datafusion::logical_expr::LogicalPlan::EmptyRelation(e) if !e.produce_one_row);
                 c.create(self, &name, schema, &options)?;
+                if let (Some(u), Some(store)) = (functions::user_now(), self.rows.get()) {
+                    store.apply_auth(vec![crate::rows::auth::AuthOp::SetOwner { table: name.clone(), owner: u }])?;
+                }
                 self.clear_plan_cache();
                 if has_rows {
                     // CREATE TABLE .. AS SELECT: the rows in one commit
@@ -608,6 +964,11 @@ impl SqlEngine {
                 if !c.has(&name) {
                     return if a.if_exists { Ok(Some(ok("ALTER TABLE"))) } else { Err(format!("no durable table {name}")) };
                 }
+                if let ([AlterTableOperation::OwnerTo { new_owner }], Some(store)) = (a.operations.as_slice(), self.rows.get()) {
+                    let owner = auth_sql::new_owner(&store.acl(), new_owner)?;
+                    store.apply_auth(vec![crate::rows::auth::AuthOp::SetOwner { table: name, owner }])?;
+                    return Ok(Some(ok("ALTER TABLE")));
+                }
                 // the column definitions as DataFusion's CREATE TABLE reads them
                 let mut defs = Vec::new();
                 for op in a.operations {
@@ -620,7 +981,7 @@ impl SqlEngine {
                     defs.push((if_not_exists, column_def));
                 }
                 let list = defs.iter().map(|d| d.1.to_string()).collect::<Vec<_>>().join(", ");
-                let mut made = DFParser::parse_sql_with_dialect(&format!("CREATE TABLE added ({list})"), &PostgreSqlDialect {}).map_err(|e| e.to_string())?;
+                let mut made = pgforms::parsed(&format!("CREATE TABLE added ({list})")).map_err(|e| e.to_string())?;
                 let plan = self.ctx.state().statement_to_plan(made.pop_front().ok_or("no statement")?).await.map_err(|e| e.to_string())?;
                 let datafusion::logical_expr::LogicalPlan::Ddl(datafusion::logical_expr::DdlStatement::CreateMemoryTable(cmt)) = plan else {
                     return Err("ALTER TABLE: column definitions expected".into());
@@ -651,6 +1012,10 @@ impl SqlEngine {
                     return Ok(None); // an in-memory table: DataFusion drops it
                 }
                 c.drop_table(self, &name)?;
+                // (a later table of this name starts without rights)
+                if let Some(store) = self.rows.get().filter(|s| s.acl().knows(&name)) {
+                    store.apply_auth(vec![crate::rows::auth::AuthOp::DropTableAcl(name)])?;
+                }
                 Ok(Some(ok("DROP TABLE")))
             }
             _ => Ok(None),
@@ -663,7 +1028,7 @@ impl SqlEngine {
     /// (`GTable::drop_before`). None: not a statement on a general table.
     async fn gtable_dml(&self, sql: &str) -> Result<Option<SqlOutput>, String> {
         use datafusion::sql::sqlparser::ast::{AssignmentTarget, BinaryOperator, Expr as AExpr, FromTable, TableFactor};
-        let Ok(mut stmts) = DFParser::parse_sql_with_dialect(sql, &PostgreSqlDialect {}) else { return Ok(None) };
+        let Ok(mut stmts) = pgforms::parsed(sql) else { return Ok(None) };
         let Some(DFStatement::Statement(st)) = stmts.pop_front() else { return Ok(None) };
         let unquote = |t: String| match t.strip_prefix('"').and_then(|x| x.strip_suffix('"')) {
             Some(q) => q.to_string(),
@@ -805,6 +1170,14 @@ impl SqlEngine {
         p.downcast_ref::<crate::gtable::sql::GTableProvider>().map(|g| g.table.clone())
     }
 
+    pub fn rows_store(&self) -> Option<&Arc<crate::rows::Store>> {
+        self.rows.get()
+    }
+
+    pub fn data_dir(&self) -> Option<std::path::PathBuf> {
+        self.rows.get().and_then(|s| s.dir().parent().map(|p| p.to_path_buf()))
+    }
+
     pub fn clear_plan_cache(&self) {
         let mut cache = self.plan_cache.lock().unwrap();
         self.generation.fetch_add(1, Ordering::SeqCst);
@@ -835,22 +1208,256 @@ impl SqlEngine {
     /// committed data (read committed: not yet the transaction's own rows); DELETE, UPDATE and
     /// DDL run on their own, outside transactions. Returns the last statement's output.
     pub fn execute_in(&self, session: &mut Session, sql: &str, role: Role) -> Result<SqlOutput, SqlError> {
-        let stmts = match DFParser::parse_sql_with_dialect(sql, &PostgreSqlDialect {}) {
+        let t0 = std::time::Instant::now();
+        let trimmed = sql.trim();
+        // (tables changed by the main server: plans made before are of no use)
+        if self.repl.changed.swap(false, Ordering::SeqCst) {
+            self.clear_plan_cache();
+        }
+        if session.txn.is_some() && auth_sql::is_dcl(trimmed) {
+            return Err(SqlError::Failed("users and rights are changed on their own, not inside a transaction (a ROLLBACK would not take it back)".into()));
+        }
+        if self.repl.is_standby() && is_write_sql(trimmed) {
+            return Err(SqlError::Failed(STANDBY.into()));
+        }
+        if let Some(store) = self.rows.get()
+            && auth_sql::is_dcl(trimmed)
+        {
+            let is_admin = role == Role::Admin || session.user.as_deref().is_some_and(|u| store.acl().is_superuser(u));
+            if let Some(res) = auth_sql::try_execute(store, trimmed, is_admin, session.user.as_deref(), &|| self.all_tables()) {
+                let level = crate::audit::AuditLevel::from_env();
+                let u = session.user.as_deref().unwrap_or(role.name());
+                if let Err(SqlError::Forbidden(ref m)) = res {
+                    crate::audit::always_log(self.data_dir().as_deref(), u, &session.addr, "denied", &[], m);
+                } else if level.records("auth")
+                    && let Some(dd) = self.data_dir()
+                {
+                    let result = if res.is_ok() { "ok" } else { "error" };
+                    crate::audit::write_event(
+                        &dd,
+                        &crate::audit::AuditEvent { user: u, addr: &session.addr, kind: "auth", tables: &[], rows: None, result, ms: t0.elapsed().as_secs_f64() * 1e3 },
+                    )
+                    .map_err(SqlError::Failed)?;
+                }
+                return res;
+            }
+        }
+        let plain = crate::plpg::plain(sql);
+        let sql = plain.as_deref().unwrap_or(sql);
+        let apart = pgforms::spaced(sql);
+        let sql = apart.as_deref().unwrap_or(sql);
+        let arr_upd = pgforms::rewrite_update_array_elem(sql);
+        let sql = arr_upd.as_deref().unwrap_or(sql);
+        let from_un = pgforms::rewrite_from_unnest(sql);
+        let sql = from_un.as_deref().unwrap_or(sql);
+        let ordered = pgforms::in_order(sql);
+        let who = functions::Who::new(session.user.clone(), role, session.id.0);
+        let notes = who.notes.clone();
+        session.code = None;
+        let given = session.given.take();
+        if let Some(ref mut tx) = session.rows {
+            tx.lock_timeout = session.lock_timeout;
+        }
+        let prev_to = STMT_TIMEOUT.with(|t| t.replace(session.stmt_timeout));
+        let mut out = functions::WHO.sync_scope(who, || pgforms::SESSION.sync_scope(session.id.0, || {
+            if let Some(g) = given {
+                return match self.run_given(session, &g, role) {
+                    Some(r) => self.after_one(session, r),
+                    None => Err(SqlError::Failed(prepared::NEEDS_TEXT.into())),
+                };
+            }
+            self.execute_for(session, ordered.as_deref().unwrap_or(sql), role)
+        }));
+        STMT_TIMEOUT.with(|t| { let _ = t.replace(prev_to); });
+        session.notes.append(&mut notes.lock().unwrap());
+        // (nothing has run: the caller comes again with the whole text)
+        if matches!(&out, Err(SqlError::Failed(m)) if m == prepared::NEEDS_TEXT) {
+            return out;
+        }
+        if let Err(SqlError::Failed(m)) = &out
+            && let Some((code, text)) = functions::told(m)
+        {
+            session.code = Some(code.clone());
+            out = Err(if code == "42501" { SqlError::Forbidden(text) } else { SqlError::Failed(text) });
+        }
+        self.audited(session.user.as_deref().unwrap_or(role.name()), &session.addr, sql, t0, out)
+    }
+
+    /// Writes a statement to the audit log, if it is kept; what was refused always. A statement
+    /// that cannot be written there fails.
+    fn audited<T: Told>(&self, user: &str, addr: &str, sql: &str, t0: std::time::Instant, out: Result<T, SqlError>) -> Result<T, SqlError> {
+        if let Err(SqlError::Forbidden(m)) = &out {
+            crate::audit::always_log(self.data_dir().as_deref(), user, addr, "denied", &[], m);
+            return out;
+        }
+        let level = crate::audit::AuditLevel::from_env();
+        if level == crate::audit::AuditLevel::Off {
+            return out;
+        }
+        let kind = audit_kind_of(sql);
+        if !level.records(kind) {
+            return out;
+        }
+        let Some(dir) = self.data_dir() else { return out };
+        let of = |s: DFStatement| match s {
+            DFStatement::Statement(inner) => auth_sql::referenced_tables(&inner),
+            _ => vec![],
+        };
+        let tables: Vec<String> = pgforms::parsed(sql).ok().into_iter().flatten().flat_map(of).map(|(t, _)| t).collect();
+        let rows = out.as_ref().ok().and_then(|o| o.rows());
+        let result = if out.is_ok() { "ok" } else { "error" };
+        crate::audit::write_event(&dir, &crate::audit::AuditEvent { user, addr, kind, tables: &tables, rows, result, ms: t0.elapsed().as_secs_f64() * 1e3 }).map_err(SqlError::Failed)?;
+        out
+    }
+
+    /// One statement from somewhere that is no connection (`from`: what the audit log calls it).
+    pub fn execute_from(&self, from: &str, sql: &str, role: Role) -> Result<SqlOutput, SqlError> {
+        let t0 = std::time::Instant::now();
+        let out = self.execute(sql, role);
+        self.audited(role.name(), from, sql, t0, out)
+    }
+
+    /// Whether the session's user may run these statements. Every way a statement can come in goes
+    /// through here: run, described, or read in pieces.
+    fn may(&self, session: &Session, stmts: &std::collections::VecDeque<DFStatement>) -> Result<(), SqlError> {
+        let (Some(store), Some(user)) = (self.rows.get(), session.user.as_deref()) else { return Ok(()) };
+        let there = |n: &str| store.table(n).is_some() || self.ctx.table_exist(n).unwrap_or(true) || session.rows.as_ref().is_some_and(|x| x.table(n).is_some());
+        let acl = session.rows.as_ref().map_or_else(|| store.acl(), |x| x.acl());
+        let indexed = |n: &str| {
+            let of = |t: &Arc<crate::rows::Table>| t.meta().indexes.iter().any(|i| i.name == n).then(|| t.meta().name.clone());
+            match &session.rows {
+                Some(x) => x.tables().iter().find_map(of),
+                None => store.begin().tables().iter().find_map(of),
+            }
+        };
+        for st in stmts {
+            let mut st = st;
+            while let DFStatement::Explain(e) = st {
+                st = &e.statement;
+            }
+            match st {
+                DFStatement::Statement(s) => auth_sql::check_privileges(&acl, user, &there, &indexed, s)?,
+                _ => return Err(SqlError::Forbidden("permission denied for this kind of statement".into())),
+            }
+        }
+        Ok(())
+    }
+
+    /// The role a statement runs as: what a user does to tables of their own is an admin's work,
+    /// tested before (`may`).
+    fn role_for(&self, session: &Session, st: &DFStatement, role: Role) -> Role {
+        match st {
+            DFStatement::Statement(s) if session.user.is_some() && role == Role::Writer && auth_sql::owners_change(s) => Role::Admin,
+            _ => role,
+        }
+    }
+
+    /// The names of all tables and views, of every kind.
+    fn all_tables(&self) -> Vec<String> {
+        let mut all: Vec<String> = self.rows.get().map(|r| r.names()).unwrap_or_default();
+        let options = self.ctx.copied_config();
+        if let Some(s) = self.ctx.catalog(&options.options().catalog.default_catalog).and_then(|c| c.schema("public")) {
+            all.extend(s.table_names().into_iter().filter(|n| !n.starts_with("__")));
+        }
+        all.sort();
+        all.dedup();
+        all
+    }
+
+    fn may_run(&self, session: &Session, sql: &str) -> Result<(), SqlError> {
+        if session.user.is_none() {
+            return Ok(());
+        }
+        let apart = pgforms::spaced(sql);
+        match pgforms::parsed(apart.as_deref().unwrap_or(sql)) {
+            Ok(s) => self.may(session, &s),
+            Err(_) => self.may_unread(session),
+        }
+    }
+
+    /// The time-series forms the parser does not know: their tables cannot be told, so only users
+    /// who may read everything run them.
+    fn may_unread(&self, session: &Session) -> Result<(), SqlError> {
+        match (self.rows.get(), session.user.as_deref()) {
+            (Some(store), Some(user)) if !store.acl().is_superuser(user) => Err(SqlError::Forbidden("permission denied: this statement has forms (or a mistake) whose tables cannot be checked; only a superuser may run it".into())),
+            _ => Ok(()),
+        }
+    }
+
+    /// An error inside a transaction ends it.
+    fn after_one(&self, session: &mut Session, r: Result<SqlOutput, SqlError>) -> Result<SqlOutput, SqlError> {
+        if r.is_err() && session.txn.is_some() {
+            session.failed = true;
+            // nothing of it can be saved any more: others need not wait for its ROLLBACK
+            if session.saves.is_empty() {
+                session.rows = None;
+            }
+        }
+        r
+    }
+
+    fn execute_for(&self, session: &mut Session, sql: &str, role: Role) -> Result<SqlOutput, SqlError> {
+        let stmts = match pgforms::parsed(sql) {
             Ok(s) => s,
             // (SAMPLE BY and LATEST ON are not the parser's; `execute` takes them, or says what is wrong)
-            Err(_) if session.txn.is_none() => return self.execute(sql, role),
+            Err(_) if session.txn.is_none() => {
+                self.may_unread(session)?;
+                return self.execute(sql, role);
+            }
             Err(e) => return Err(SqlError::Failed(e.to_string())),
         };
+        self.may(session, &stmts)?;
+        // (a user sees the tables they have a right on)
+        if let (Some(user), Some(DFStatement::Statement(st)), 1) = (session.user.as_deref(), stmts.front(), stmts.len())
+            && matches!(st.as_ref(), SqlStatement::ShowTables { .. })
+            && self.rows.get().is_some_and(|s| !s.acl().is_superuser(user))
+        {
+            let all = pgforms::parsed_plain("SELECT table_catalog, table_schema, table_name, table_type FROM information_schema.tables WHERE table_schema NOT IN ('pg_catalog', 'information_schema') ORDER BY 2, 3").map_err(|e| SqlError::Failed(e.to_string()))?;
+            return self.system_query(session, &all[0], user);
+        }
+        if self.repl.is_standby() {
+            for st in stmts.iter().filter(|s| !is_txn_control(s)) {
+                if !matches!(df_statement_role(st), Ok((Role::Reader, _))) {
+                    return Err(SqlError::Failed(STANDBY.into()));
+                }
+            }
+        }
+        if stmts.len() == 1
+            && session.txn.is_none()
+            && let Some(DFStatement::Statement(st)) = stmts.front()
+            && self.rows.get().is_some_and(|s| functions::calls_functions(st, &s.code()))
+        {
+            return self.run_coded(session, st);
+        }
+        if stmts.len() == 1
+            && session.txn.is_none()
+            && let Some(DFStatement::Statement(st)) = stmts.front()
+            && let Some(r) = self.direct_run(st)
+        {
+            return r.map_err(SqlError::Failed);
+        }
+        // row locks outside a transaction: one of its own, over when the rows are read
+        if stmts.len() == 1
+            && session.txn.is_none()
+            && self.rows.get().is_some()
+            && matches!(stmts.front(), Some(DFStatement::Statement(st)) if matches!(st.as_ref(), SqlStatement::Query(q) if !q.locks.is_empty()))
+        {
+            let begin = pgforms::parsed("BEGIN").map_err(|e| SqlError::Failed(e.to_string()))?;
+            self.execute_one_in(session, &begin[0], role)?;
+            let r = self.execute_one_in(session, &stmts[0], role);
+            (session.txn, session.rows, session.failed) = (None, None, false);
+            return r;
+        }
         if stmts.len() <= 1 && session.txn.is_none() && !stmts.front().is_some_and(is_txn_control) {
+            let role = stmts.front().map_or(role, |s| self.role_for(session, s, role));
             return self.execute(sql, role);
         }
         let mut last = None;
         for st in stmts {
-            let r = self.execute_one_in(session, &st, role);
-            if r.is_err() && session.txn.is_some() {
-                session.failed = true;
-            }
-            last = Some(r?);
+            // (those before it may have made or renamed tables)
+            let one = std::collections::VecDeque::from([st]);
+            let r = self.may(session, &one).and_then(|_| self.execute_one_in(session, &one[0], self.role_for(session, &one[0], role)));
+            last = Some(self.after_one(session, r)?);
         }
         last.ok_or_else(|| SqlError::Failed("no statement".into()))
     }
@@ -871,29 +1478,74 @@ impl SqlEngine {
         let done = |tag: &str| Ok(SqlOutput { schema: Arc::new(datafusion::arrow::datatypes::Schema::empty()), batches: vec![], fast_path_aggregates: 0, tag: tag.to_string(), explain: None });
         let fail = |m: String| Err(SqlError::Failed(m));
         let DFStatement::Statement(inner) = st else { return self.execute(&st.to_string(), role) };
+        if !session.failed
+            && self.rows.get().is_some_and(|s| functions::calls_functions(inner, &session.rows.as_ref().map_or_else(|| s.code(), |x| x.code())))
+        {
+            if session.read_only && !matches!(inner.as_ref(), SqlStatement::Query(_)) {
+                return fail("cannot change rows in a read-only transaction".into());
+            }
+            return self.run_coded(session, inner);
+        }
+        if let (SqlStatement::Query(_), false, Some(x)) = (inner.as_ref(), session.failed, session.rows.as_mut()) {
+            x.refresh();
+            if let Some(r) = apptables::VIEW.sync_scope(x.view(), || self.direct_run(inner)) {
+                return r.map_err(SqlError::Failed);
+            }
+        }
+        if let (Some(_), Some(x)) = (&session.txn, pgforms::rewrite(&st.to_string())) {
+            let mut s = pgforms::parsed(&x).map_err(|e| SqlError::Failed(e.to_string()))?;
+            if pgforms::changes_sequence(&x) {
+                role.check(Role::Writer).map_err(SqlError::Forbidden)?;
+            }
+            if let Some(s) = s.pop_front().filter(|s| s != st) {
+                return self.execute_one_in(session, &s, role);
+            }
+        }
         // (a transaction's INSERT runs its VALUES alone, so its long constants are kept here)
         #[cfg(feature = "vortex")]
         if let (SqlStatement::Insert(_), Some(_)) = (inner.as_ref(), &session.txn)
             && let Some(x) = decimals::exact_text(&st.to_string())
-            && let Ok(mut s) = DFParser::parse_sql_with_dialect(&x, &PostgreSqlDialect {})
+            && let Ok(mut s) = pgforms::parsed(&x)
             && let Some(s) = s.pop_front()
             && s != *st
         {
             return self.execute_one_in(session, &s, role);
         }
         match inner.as_ref() {
-            SqlStatement::StartTransaction { .. } => {
+            SqlStatement::StartTransaction { modes, .. } => {
                 if session.txn.is_some() {
                     return fail("a transaction is already open".into());
                 }
+                use datafusion::sql::sqlparser::ast::{TransactionAccessMode as A, TransactionIsolationLevel as L, TransactionMode as M};
+                let (mut repeatable, mut read_only, mut serial) = (session.repeatable, false, session.serializable);
+                for m in modes {
+                    match m {
+                        M::IsolationLevel(L::Serializable) => (repeatable, serial) = (true, true),
+                        M::IsolationLevel(l) => (serial, repeatable) = (false, matches!(l, L::RepeatableRead | L::Snapshot)),
+                        M::AccessMode(a) => read_only = matches!(a, A::ReadOnly),
+                    }
+                }
                 session.txn = Some(Vec::new());
+                session.rows = self.rows.get().map(|s| if serial { s.begin_serializable() } else { s.begin_as(repeatable) });
+                (session.saves, session.read_only) = (Vec::new(), read_only);
                 session.failed = false;
                 done("BEGIN")
             }
             SqlStatement::Commit { .. } => {
+                session.end_local_timeouts();
+                let rows = session.rows.take();
                 let Some(writes) = session.txn.take() else { return done("COMMIT") };
                 if std::mem::take(&mut session.failed) {
                     return done("ROLLBACK");
+                }
+                if let Some(x) = rows.filter(|x| !x.is_empty()) {
+                    role.check(Role::Writer).map_err(SqlError::Forbidden)?;
+                    let columns = !writes.is_empty() || x.changes_tables();
+                    self.rt.block_on(async { tokio::task::spawn_blocking(move || if !writes.is_empty() { crate::gtable::txn::commit_both(writes, x).map(|_| ()) } else { x.commit() }).await.map_err(|e| e.to_string()) }).map_err(SqlError::Failed)?.map_err(|e| SqlError::Failed(e.to_string()))?;
+                    if columns {
+                        self.clear_plan_cache();
+                    }
+                    return done("COMMIT");
                 }
                 role.check(if writes.is_empty() { Role::Reader } else { Role::Writer }).map_err(SqlError::Forbidden)?;
                 let n = self.rt.block_on(async { tokio::task::spawn_blocking(move || crate::gtable::txn::commit(writes)).await.map_err(|e| e.to_string()) }).map_err(SqlError::Failed)?.map_err(SqlError::Failed)?;
@@ -901,13 +1553,48 @@ impl SqlEngine {
                 self.clear_plan_cache();
                 done("COMMIT")
             }
+            SqlStatement::Savepoint { name } => {
+                let Some(w) = &session.txn else { return fail("SAVEPOINT can only be used in transaction blocks".into()) };
+                if session.failed {
+                    return fail("the transaction failed: only ROLLBACK (or ROLLBACK TO a savepoint) runs now".into());
+                }
+                session.saves.push((name.value.to_lowercase(), w.len(), session.rows.as_ref().map(|x| x.mark())));
+                done("SAVEPOINT")
+            }
+            SqlStatement::ReleaseSavepoint { name } => {
+                let Some(i) = session.saves.iter().rposition(|s| s.0 == name.value.to_lowercase()) else { return fail(format!("savepoint \"{name}\" does not exist")) };
+                session.saves.truncate(i);
+                done("RELEASE")
+            }
+            SqlStatement::Rollback { savepoint: Some(name), .. } => {
+                let Some(i) = session.saves.iter().rposition(|s| s.0 == name.value.to_lowercase()) else { return fail(format!("savepoint \"{name}\" does not exist")) };
+                session.saves.truncate(i + 1);
+                let (_, n, m) = &session.saves[i];
+                if let Some(w) = &mut session.txn {
+                    w.truncate(*n);
+                }
+                if let (Some(x), Some(m)) = (&mut session.rows, m) {
+                    x.back_to(m);
+                }
+                session.failed = false;
+                done("ROLLBACK")
+            }
             SqlStatement::Rollback { .. } => {
+                session.end_local_timeouts();
                 session.txn = None;
+                session.rows = None;
                 session.failed = false;
                 done("ROLLBACK")
             }
             _ if session.txn.is_none() => self.execute(&st.to_string(), role),
             _ if session.failed => fail("the transaction failed: only ROLLBACK (or COMMIT, which rolls back) runs now".into()),
+            SqlStatement::Insert(_) | SqlStatement::Update { .. } | SqlStatement::Delete(_) if session.read_only => fail("cannot change rows in a read-only transaction".into()),
+            st if self.changes_rows(st, session.rows.as_ref()) => {
+                role.check(Role::Writer).map_err(SqlError::Forbidden)?;
+                let Some(x) = session.rows.as_mut() else { return fail("the transaction began before application tables were open".into()) };
+                x.refresh();
+                self.rt.block_on(self.rows_dml(st, x)).map_err(|e| SqlError::Failed(e.to_string()))
+            }
             SqlStatement::Insert(ins) => {
                 role.check(Role::Writer).map_err(SqlError::Forbidden)?;
                 let TableObject::TableName(name) = &ins.table else { return fail("INSERT in a transaction: a table name is needed".into()) };
@@ -953,8 +1640,41 @@ impl SqlEngine {
                 }
                 done(&format!("INSERT 0 {rows}"))
             }
-            SqlStatement::Query(_) | SqlStatement::ShowTables { .. } | SqlStatement::ShowColumns { .. } => self.execute(&st.to_string(), role),
-            _ => fail("inside a transaction only INSERT and queries run (DELETE, UPDATE and DDL run on their own)".into()),
+            SqlStatement::Query(_) | SqlStatement::ShowTables { .. } | SqlStatement::ShowColumns { .. } => match &mut session.rows {
+                Some(x) if matches!(st, DFStatement::Statement(s) if matches!(s.as_ref(), SqlStatement::Query(q) if !q.locks.is_empty())) => {
+                    role.check(Role::Writer).map_err(SqlError::Forbidden)?;
+                    let SqlStatement::Query(q) = inner.as_ref() else { return fail("not a query".into()) };
+                    x.refresh();
+                    let (view, sql) = self.rt.block_on(self.lock_query(q, x)).map_err(|e| SqlError::Failed(e.to_string()))?;
+                    apptables::VIEW.sync_scope(view, || {
+                        if let Ok([st]) = pgforms::parsed_plain(&sql).as_deref()
+                            && let Some(r) = self.direct_run(st)
+                        {
+                            return r.map_err(SqlError::Failed);
+                        }
+                        self.execute(&sql, role)
+                    })
+                }
+                // reads what the transaction reads, its own changes included
+                Some(x) => {
+                    x.refresh();
+                    apptables::VIEW.sync_scope(x.view(), || self.execute(&st.to_string(), role))
+                }
+                None => self.execute(&st.to_string(), role),
+            },
+            st => {
+                if session.read_only {
+                    return fail("cannot change tables in a read-only transaction".into());
+                }
+                if let Some(x) = session.rows.as_mut() {
+                    role.check(statement_role(st).map_err(SqlError::Failed)?.0).map_err(SqlError::Forbidden)?;
+                    x.refresh();
+                    if let Some(out) = self.rt.block_on(self.rows_ddl_in(st, x)).map_err(|e| SqlError::Failed(e.to_string()))? {
+                        return Ok(out);
+                    }
+                }
+                fail("inside a transaction, column tables take INSERT and queries; their DELETE, UPDATE and DDL run on their own".into())
+            }
         }
     }
 
@@ -969,6 +1689,24 @@ impl SqlEngine {
     }
 
     fn execute_with(&self, sql: &str, role: Role, explain: bool) -> Result<SqlOutput, SqlError> {
+        // (without a connection: triggers still need to know the role)
+        if functions::WHO.try_with(|_| ()).is_err() {
+            return functions::WHO.sync_scope(functions::Who::new(None, role, 0), || self.execute_with(sql, role, explain));
+        }
+        if self.repl.is_standby() && is_write_sql(sql) {
+            return Err(SqlError::Failed(STANDBY.into()));
+        }
+        if let Some(store) = self.rows.get()
+            && let Some(res) = auth_sql::try_execute(store, sql, role == Role::Admin, None, &|| self.all_tables())
+        {
+            return res;
+        }
+        // JSON, UUIDs and sequences (pgforms.rs)
+        let own = pgforms::rewrite(sql);
+        let sql = own.as_deref().unwrap_or(sql);
+        if own.is_some() && pgforms::changes_sequence(sql) {
+            role.check(Role::Writer).map_err(SqlError::Forbidden)?;
+        }
         // constants of more digits than a double holds (decimals.rs)
         #[cfg(feature = "vortex")]
         let exact = decimals::exact_text(sql);
@@ -977,6 +1715,10 @@ impl SqlEngine {
         // QuestDB's LATEST ON .. PARTITION BY / LATEST BY (latest_on.rs)
         let latest = latest_on::rewrite(sql, |t| self.time_column_of(t).map(|x| x.0)).map_err(SqlError::Failed)?;
         let sql = latest.as_deref().unwrap_or(sql);
+        let chf = ch_funcs::rewrite(sql);
+        let sql = chf.as_deref().unwrap_or(sql);
+        let fin = ch_funcs::strip_final(sql, |t| self.is_replacing_table(t)).map_err(SqlError::Failed)?;
+        let sql = fin.as_deref().unwrap_or(sql);
         // QuestDB-style SAMPLE BY on a table with a designated time column (sample_by.rs)
         if let Some(s) = sample_by::rewrite(sql, |t| self.time_column_of(t)).map_err(SqlError::Failed)? {
             let inner = if s.fill.is_some() { &s.sql_no_tail } else { &s.sql };
@@ -1000,12 +1742,42 @@ impl SqlEngine {
             })
             .map_err(SqlError::Failed);
         }
+        // W3: autocommit `SELECT .. FOR UPDATE / FOR SHARE` outside BEGIN runs inside a short-lived Txn.
+        if let Some(store) = self.rows.get()
+            && sql.to_ascii_lowercase().contains(" for ")
+            && let Ok(stmts) = pgforms::parsed(sql)
+            && stmts.len() == 1
+            && let DFStatement::Statement(st) = &stmts[0]
+            && let SqlStatement::Query(q) = st.as_ref()
+            && !q.locks.is_empty()
+        {
+            // locking rows is for writers, as in a transaction (PostgreSQL: the UPDATE right)
+            role.check(Role::Writer).map_err(SqlError::Forbidden)?;
+            let mut x = store.begin();
+            let (view, plain_sql) = self.rt.block_on(self.lock_query(q, &mut x)).map_err(|e| SqlError::Failed(e.to_string()))?;
+            let out = apptables::VIEW.sync_scope(view.clone(), || {
+                if let Some(r) = self.direct_text(&plain_sql) {
+                    return r.map(|b| {
+                        let n = b.num_rows();
+                        SqlOutput { schema: b.schema(), batches: vec![b], fast_path_aggregates: 0, tag: format!("SELECT {n}"), explain: None }
+                    });
+                }
+                self.rt.block_on(apptables::VIEW.scope(view, self.run_limited(&plain_sql, Kind::Query, explain)))
+            });
+            drop(x);
+            return out.map_err(SqlError::Failed);
+        }
         let (needed, kind) = classify(sql).map_err(SqlError::Failed)?;
         role.check(needed).map_err(SqlError::Forbidden)?;
         self.rt.block_on(self.run_limited(sql, kind, explain)).map_err(SqlError::Failed)
     }
 
     /// The designated time column of a general table, and its type.
+    fn is_replacing_table(&self, table: &str) -> bool {
+        let Ok(p) = self.rt.block_on(self.ctx.table_provider(table)) else { return false };
+        p.downcast_ref::<crate::gtable::sql::GTableProvider>().is_some_and(|g| g.table.is_replacing())
+    }
+
     fn time_column_of(&self, table: &str) -> Option<(String, DataType)> {
         let p = self.rt.block_on(self.ctx.table_provider(table)).ok()?;
         let g = p.downcast_ref::<crate::gtable::sql::GTableProvider>()?;
@@ -1019,23 +1791,53 @@ impl SqlEngine {
     /// counters: other queries running at the same time are counted too).
     async fn run(&self, sql: &str, kind: Kind, explain: bool) -> Result<SqlOutput, String> {
         let changes = || self.catalog.get().map_or(0, |c| c.changes());
+        let mut moved = 0;
         loop {
             while changes() % 2 == 1 {
                 tokio::time::sleep(std::time::Duration::from_millis(5)).await;
             }
             let before = changes();
-            match self.run_once(sql, kind, explain).await {
+            let both = crate::gtable::txn::both(); // read before the moment below is taken
+            // (such transactions one after the other would keep it planning for ever: from the third
+            // time on they wait for it)
+            let held = if moved >= 2 { Some(crate::gtable::txn::gate().read().await) } else { None };
+            let once = self.run_once(sql, kind, explain, both, held);
+            let r = match self.rows.get() {
+                Some(s) if apptables::VIEW.try_with(|_| ()).is_err() => apptables::VIEW.scope(s.view(), once).await,
+                _ => once.await,
+            };
+            match r {
                 // planned just as ALTER TABLE had its table closed: nothing has run, so again
                 Err(e) if e.contains("not found") && changes() != before => {}
+                // a transaction over both kinds of table was shown while this was planned
+                Err(e) if e == MOVED => moved += 1,
                 r => return r,
             }
         }
     }
 
-    async fn run_once(&self, sql: &str, kind: Kind, explain: bool) -> Result<SqlOutput, String> {
+    async fn run_once(&self, sql: &str, kind: Kind, explain: bool, both: u64, held: Option<tokio::sync::RwLockReadGuard<'_, ()>>) -> Result<SqlOutput, String> {
         // Non-query statements (DDL, INSERT, UPDATE, DELETE) invalidate the plan cache.
         if kind != Kind::Query {
+            if self.rows.get().is_some()
+                && let Ok(mut st) = pgforms::parsed(sql)
+                && let Some(DFStatement::Statement(st)) = st.pop_front()
+            {
+                // (rows of application tables are not part of any plan: the plan cache stays)
+                if let Some(out) = self.rows_statement(&st).await? {
+                    return Ok(out);
+                }
+                if let Some(out) = self.rows_ddl(&st).await? {
+                    self.clear_plan_cache();
+                    return Ok(out);
+                }
+            }
             self.clear_plan_cache();
+            if let Ok(st) = pgforms::parsed(sql)
+                && let Some(DFStatement::Statement(st)) = st.front()
+            {
+                refuse_unkept(st)?;
+            }
             if let Some(out) = self.gtable_dml(sql).await? {
                 self.clear_plan_cache();
                 return Ok(out);
@@ -1053,7 +1855,21 @@ impl SqlEngine {
             let rows: usize = batches.iter().map(|b| b.num_rows()).sum();
             let tag = match kind {
                 Kind::Insert => format!("INSERT 0 {}", first_count(&batches).unwrap_or(rows as u64)),
-                _ => "OK".to_string(),
+                _ => {
+                    // (as PostgreSQL: CREATE VIEW, DROP VIEW)
+                    let w: Vec<String> = sql.split_whitespace().take(4).map(str::to_ascii_uppercase).collect();
+                    let i = if w.len() == 4 && w[1] == "OR" && w[2] == "REPLACE" { 3 } else { 1 };
+                    match w.get(i) {
+                        Some(x) if x == "VIEW" => {
+                            let tag = format!("{} VIEW", w[0]);
+                            if w[0] == "CREATE" || w[0] == "DROP" {
+                                self.persist_view_ddl(sql, w[0] == "CREATE");
+                            }
+                            tag
+                        }
+                        _ => "OK".to_string(),
+                    }
+                }
             };
             return Ok(SqlOutput { schema, batches, fast_path_aggregates: 0, tag, explain: None });
         }
@@ -1062,7 +1878,9 @@ impl SqlEngine {
         let t_start = std::time::Instant::now();
         // Snapshot generation BEFORE lookup/planning so concurrent DDL/register invalidates safely.
         let gen_before = self.generation.load(Ordering::SeqCst);
-        let cached = self.plan_cache.lock().unwrap().get(sql);
+        // (a transaction's own tables are nobody else's business)
+        let own_tables = apptables::VIEW.try_with(|v| v.has_own_tables()).unwrap_or(false) || self.rows.get().is_some_and(|s| s.forms_differ());
+        let cached = if own_tables { None } else { self.plan_cache.lock().unwrap().get(sql) };
         let plan = match cached {
             Some(p) => {
                 self.cache_hits.fetch_add(1, Ordering::Relaxed);
@@ -1075,7 +1893,9 @@ impl SqlEngine {
                 // Top-k over a file table: run it in two phases (late materialization). The
                 // threshold depends on the data, so such plans are never cached.
                 // A sort by a coded text with a sort order goes to the codes rewrite instead (ranks).
-                let topk = if self.late_materialize && !codes::sorts_by_text(df.logical_plan()) { latemat::match_topk(df.logical_plan()) } else { None };
+                // (what runs parts of the query while planning waits its turn for that, which must not be
+                // done with the gate held)
+                let topk = if held.is_none() && self.late_materialize && !codes::sorts_by_text(df.logical_plan()) { latemat::match_topk(df.logical_plan()) } else { None };
                 let volatile_or_ddl = !plan_is_cacheable(df.logical_plan());
                 // texts by their codes where the table has them (codes.rs). Such a plan can hold
                 // what a LIKE matched, so it is never kept; any failure runs the plan as it is.
@@ -1120,7 +1940,7 @@ impl SqlEngine {
                 // COUNT(DISTINCT x) [GROUP BY ..]: parallel partitioned sets (src/sql/distinct.rs).
                 // Its result is data, so such plans are never cached; any failure (memory cap
                 // included) runs the plan as it is.
-                if topk.is_none() && distinct::enabled() {
+                if held.is_none() && topk.is_none() && distinct::enabled() {
                     let _permit = self.heavy_permit().await?;
                     if let Ok(Some(p2)) = distinct::rewrite(&self.ctx, df.logical_plan()).await {
                         // a mixed aggregate was split: its other half may group here too
@@ -1140,7 +1960,7 @@ impl SqlEngine {
                 }
                 // GROUP BY integer keys: parallel partitioned maps (src/sql/intgroup.rs). Same
                 // rules as above: never cached, any failure runs the plan as it is.
-                if topk.is_none() && intgroup::enabled() {
+                if held.is_none() && topk.is_none() && intgroup::enabled() {
                     let _permit = self.heavy_permit().await?;
                     if let Ok(Some(p2)) = intgroup::rewrite(&self.ctx, df.logical_plan(), &self.intgroup).await {
                         let t = std::time::Instant::now();
@@ -1155,7 +1975,7 @@ impl SqlEngine {
                     }
                 }
                 // Check volatility on the UNOPTIMIZED plan before DataFusion folds now()/current_date().
-                let cacheable = topk.is_none() && !coded && !volatile_or_ddl;
+                let cacheable = !own_tables && topk.is_none() && !coded && !volatile_or_ddl;
                 let opt_plan = df.into_optimized_plan().map_err(|e| e.to_string())?;
                 if cacheable {
                     let entry = opt_plan.clone();
@@ -1174,7 +1994,14 @@ impl SqlEngine {
         let skip0 = crate::gtable::sql::GRANULES_SKIPPED.load(Ordering::Relaxed);
         // tables are snapshotted from here to the physical plan: under the commit gate, so a
         // multi-table transaction is seen in all of its tables or none (`gtable::txn`)
-        let gate = crate::gtable::txn::gate().read().await;
+        let kept = held.is_some();
+        let gate = match held {
+            Some(g) => g,
+            None => crate::gtable::txn::gate().read().await,
+        };
+        if !kept && self.rows.get().is_some() && crate::gtable::txn::both() != both && !apptables::VIEW.try_with(|v| v.fixed).unwrap_or(false) {
+            return Err(MOVED.into());
+        }
         let (plan, used, index_answers) = if self.fast_path {
             crate::gtable::sql::rewrite_plan_explained(plan).map_err(|e| e.to_string())?
         } else {

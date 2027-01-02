@@ -15,7 +15,7 @@ RUN apt-get update \
  && rm -rf /var/lib/apt/lists/*
 
 RUN python3 -m venv /opt/venv \
- && /opt/venv/bin/pip install --no-cache-dir numpy pyarrow duckdb pandas pytest
+ && /opt/venv/bin/pip install --no-cache-dir numpy pyarrow duckdb pandas pytest 'psycopg[binary]'
 
 ENV PATH="/opt/venv/bin:${PATH}" \
     CARGO_TARGET_DIR=/target \

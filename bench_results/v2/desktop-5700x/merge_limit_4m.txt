@@ -1,0 +1,20 @@
+== limit 0 MB/s
+reading rows
+ingest 1 new          59k rows/s  p99  11246 ms  disk    321 MB
+new Tokens created in /work/live_codes/new/tokens (send `Authorization: Bearer <token>`; pgwire password = token)
+SpeedyDB HTTP/WS server listening on http://127.0.0.1:9100
+Tokens loaded from /work/live_codes/new/tokens (send `Authorization: Bearer <token>`; pgwire password = token)
+Table h: 4000000 rows from /work/live_codes/new/d/h in 1310 ms (1 parts, 0 in the tail)
+SpeedyDB HTTP/WS server listening on http://127.0.0.1:9100
+
+disk writes: 1788 MB in 108 s, busiest seconds [313, 161, 160, 106, 93] MB, median of the 30 busiest 39 MB, exit 0
+== limit 20 MB/s
+reading rows
+ingest 1 new          35k rows/s  p99  15843 ms  disk    323 MB
+new Tokens created in /work/live_codes/new/tokens (send `Authorization: Bearer <token>`; pgwire password = token)
+SpeedyDB HTTP/WS server listening on http://127.0.0.1:9100
+Tokens loaded from /work/live_codes/new/tokens (send `Authorization: Bearer <token>`; pgwire password = token)
+Table h: 4000000 rows from /work/live_codes/new/d/h in 57 ms (2 parts, 0 in the tail)
+SpeedyDB HTTP/WS server listening on http://127.0.0.1:9100
+
+disk writes: 1677 MB in 147 s, busiest seconds [90, 87, 79, 77, 57] MB, median of the 30 busiest 29 MB, exit 0

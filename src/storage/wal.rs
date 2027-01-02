@@ -223,6 +223,10 @@ pub fn replay_wal_dir(wal_dir: &Path, hwm_txn: u64) -> Result<(Vec<WalRecord>, u
     Ok((all, max_txn, next_seq))
 }
 
+/// Length of the raw record header (`[len u32][crc32 u32][txn u64]`) reserved at the front of a
+/// buffer passed to [`WalWriter::append_raw_vec`].
+pub const RAW_HEADER_LEN: usize = 16;
+
 /// Raw records (any payload, e.g. an Arrow IPC batch): `[len u32][crc32 u32][txn u64][payload]`,
 /// the same framing, CRC and torn-tail rules as the column records, without decoding the payload.
 pub fn encode_raw_record(payload: &[u8]) -> Result<Vec<u8>, String> {
@@ -285,7 +289,9 @@ pub fn read_raw_segment(path: &Path, hwm_txn: u64, allow_torn_tail: bool) -> Res
         eprintln!("WAL {}: {} bytes after offset {pos} are not whole records (an unacknowledged tail cut by a crash); dropped", path.display(), data.len() - pos);
         let f = OpenOptions::new().write(true).open(path).map_err(|e| e.to_string())?;
         f.set_len(pos as u64).map_err(|e| e.to_string())?;
+        super::disk::written(path);
         f.sync_all().map_err(|e| e.to_string())?;
+        super::disk::synced(path);
     }
     Ok((out, max_txn, torn))
 }
@@ -350,6 +356,7 @@ impl WalWriter {
             .open(&active_path)
             .map_err(|e| format!("open WAL {}: {e}", active_path.display()))?;
         file.seek(SeekFrom::End(0)).map_err(|e| e.to_string())?;
+        super::disk::opened(&active_path);
         crate::format::fsync_dir(&wal_dir).map_err(|e| format!("fsync WAL dir: {e}"))?;
 
         let (tx, rx) = mpsc::channel::<WalMsg>();
@@ -364,12 +371,13 @@ impl WalWriter {
         let stats = Arc::new(WalStats::default());
         let bg_stats = Arc::clone(&stats);
 
+        let mut at = active_path.clone();
         let handle = thread::spawn(move || {
             let mut pending_bytes = 0usize;
             let mut pending_max_txn = initial_txn;
             let mut last_sync = Instant::now();
 
-            let flush_sync = |f: &mut File, max_txn: &mut u64, pbytes: &mut usize| -> bool {
+            let flush_sync = |f: &mut File, at: &Path, max_txn: &mut u64, pbytes: &mut usize| -> bool {
                 if *pbytes == 0 {
                     return true;
                 }
@@ -385,6 +393,7 @@ impl WalWriter {
                     cv.notify_all();
                     return false;
                 }
+                super::disk::synced(at);
                 crate::fault::crash("wal_after_sync");
                 // Advance durable_txn strictly AFTER fsync succeeds!
                 bg_durable.fetch_max(*max_txn, Ordering::Release);
@@ -407,6 +416,7 @@ impl WalWriter {
                     Ok(WalMsg::Record { txn_id, bytes }) => {
                         let t0 = Instant::now();
                         let w = if crate::fault::fail("wal_write") { Err(std::io::Error::other("injected write failure (no space)")) } else { file.write_all(&bytes) };
+                        super::disk::appended(&at, &bytes);
                         bg_stats.write_us.fetch_add(t0.elapsed().as_micros() as u64, Ordering::Relaxed);
                         bg_stats.bytes.fetch_add(bytes.len() as u64, Ordering::Relaxed);
                         bg_stats.records.fetch_add(1, Ordering::Relaxed);
@@ -422,14 +432,14 @@ impl WalWriter {
                             pending_max_txn = txn_id;
                         }
                         if pending_bytes >= commit_bytes || last_sync.elapsed() >= commit_interval {
-                            if !flush_sync(&mut file, &mut pending_max_txn, &mut pending_bytes) {
+                            if !flush_sync(&mut file, &at, &mut pending_max_txn, &mut pending_bytes) {
                                 break;
                             }
                             last_sync = Instant::now();
                         }
                     }
                     Ok(WalMsg::Rotate { new_seq, ack }) => {
-                        let ok = flush_sync(&mut file, &mut pending_max_txn, &mut pending_bytes);
+                        let ok = flush_sync(&mut file, &at, &mut pending_max_txn, &mut pending_bytes);
                         if !ok {
                             let _ = ack.send(Err("flush failed before rotate".into()));
                             break;
@@ -440,10 +450,14 @@ impl WalWriter {
                             .append(true)
                             .read(true)
                             .open(&np)
-                            .and_then(|nf| crate::format::fsync_dir(&bg_dir).map(|_| nf));
+                            .and_then(|nf| {
+                                super::disk::opened(&np);
+                                crate::format::fsync_dir(&bg_dir).map(|_| nf)
+                            });
                         match opened {
                             Ok(nf) => {
                                 file = nf;
+                                at = np;
                                 last_sync = Instant::now();
                                 let _ = ack.send(Ok(()));
                             }
@@ -453,12 +467,12 @@ impl WalWriter {
                         }
                     }
                     Ok(WalMsg::Shutdown) | Err(mpsc::RecvTimeoutError::Disconnected) => {
-                        flush_sync(&mut file, &mut pending_max_txn, &mut pending_bytes);
+                        flush_sync(&mut file, &at, &mut pending_max_txn, &mut pending_bytes);
                         break;
                     }
                     Err(mpsc::RecvTimeoutError::Timeout) => {
                         if pending_bytes > 0 {
-                            if !flush_sync(&mut file, &mut pending_max_txn, &mut pending_bytes) {
+                            if !flush_sync(&mut file, &at, &mut pending_max_txn, &mut pending_bytes) {
                                 break;
                             }
                             last_sync = Instant::now();
@@ -512,6 +526,28 @@ impl WalWriter {
         Ok(CommitTicket { txn_id, state: Arc::clone(&self.state) })
     }
 
+    /// Appends a raw record whose first [`RAW_HEADER_LEN`] bytes are already reserved for the
+    /// `[len u32][crc32 u32][txn u64]` header, avoiding a second allocation and payload copy.
+    pub fn append_raw_vec(&self, mut buf: Vec<u8>) -> Result<CommitTicket, String> {
+        if buf.len() < RAW_HEADER_LEN {
+            return Err("WAL record buffer smaller than header".into());
+        }
+        let len = buf.len() - 8;
+        if len > u32::MAX as usize {
+            return Err("WAL record exceeds 4 GiB".into());
+        }
+        buf[0..4].copy_from_slice(&(len as u32).to_le_bytes());
+        let mut next = self.next_txn.lock().unwrap();
+        let txn_id = *next;
+        set_record_txn(&mut buf, txn_id);
+        self.tx
+            .send(WalMsg::Record { txn_id, bytes: buf })
+            .map_err(|_| "WAL flusher thread stopped".to_string())?;
+        *next += 1;
+        drop(next);
+        Ok(CommitTicket { txn_id, state: Arc::clone(&self.state) })
+    }
+
     /// Rotates to a new segment and returns `(new_seq, boundary)`: every txn below `boundary`
     /// is in a segment before `new_seq`, every later txn in `new_seq` or after.
     pub fn rotate_marked(&self) -> Result<(u64, u64), String> {
@@ -550,7 +586,7 @@ impl WalWriter {
     pub fn prune_before(&self, keep_from_seq: u64) -> Result<(), String> {
         for (seq, path) in list_wal_segments(&self.wal_dir)? {
             if seq < keep_from_seq {
-                let _ = fs::remove_file(&path);
+                let _ = super::disk::remove_file(&path);
             }
         }
         Ok(())
@@ -637,6 +673,27 @@ mod tail_tests {
         b[20] ^= 0x55;
         fs::write(&first, b).unwrap();
         assert!(replay_raw_dir(&dir, 0).is_err(), "damage in a closed segment must be an error");
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn append_raw_vec_matches_append_raw() {
+        let dir = std::env::temp_dir().join(format!("speedydb-wal-rawvec-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&dir);
+        let w = WalWriter::open(dir.clone(), 1, 0, Duration::from_millis(1), 1 << 20).unwrap();
+        let p1 = b"hello world".to_vec();
+        let mut p2 = vec![0u8; RAW_HEADER_LEN];
+        p2.extend_from_slice(&p1);
+        let t1 = w.append_raw(&p1).unwrap().wait().unwrap();
+        let t2 = w.append_raw_vec(p2).unwrap().wait().unwrap();
+        assert_eq!(t2, t1 + 1);
+        drop(w);
+        let (recs, max_txn, _) = replay_raw_dir(&dir, 0).unwrap();
+        assert_eq!(max_txn, t2);
+        assert_eq!(recs.len(), 2);
+        assert_eq!(recs[0].1, p1);
+        assert_eq!(recs[1].1, p1);
+        assert!(WalWriter::open(dir.clone(), 2, t2, Duration::from_millis(1), 1 << 20).unwrap().append_raw_vec(vec![0u8; RAW_HEADER_LEN - 1]).is_err());
         let _ = fs::remove_dir_all(&dir);
     }
 }

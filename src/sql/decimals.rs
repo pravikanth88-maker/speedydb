@@ -6,6 +6,7 @@
 // or arithmetic with a decimal on the other side, a double constant becomes the decimal with
 // the digits it was written with (the shortest ones that read back as the same double).
 // Constants beside doubles, integers and text stay as they are.
+// CAST(1.005 AS NUMERIC(10, 2)) is 1.01 for the same reason.
 //
 // Beside Decimal32 and Decimal64 whole constants are made decimals too: DataFusion would cast the
 // column to BIGINT, and 1.5 = 1 was true. (`import` stores those types as Decimal128.)
@@ -59,6 +60,23 @@ fn exact(e: &Expr, beside: &DataType) -> Option<Expr> {
     }
 }
 
+/// A value that was said to be a double: a client's parameter, or a text cast to one. A decimal
+/// beside it is compared as a double, as in PostgreSQL (DataFusion makes 8.3 a decimal of 15 digits
+/// after the point, which is not 8.3).
+fn said_double(e: &Expr) -> bool {
+    match e {
+        Expr::Negative(x) => said_double(x),
+        Expr::Cast(c) => *c.field.data_type() == DataType::Float64 && matches!(c.expr.as_ref(), Expr::Literal(ScalarValue::Utf8(_) | ScalarValue::Utf8View(_), _)),
+        Expr::ScalarFunction(f) => super::prepared::double_place(&f.func),
+        _ => false,
+    }
+}
+
+fn compares(op: &Operator) -> bool {
+    use Operator::*;
+    matches!(op, Eq | NotEq | Lt | LtEq | Gt | GtEq | IsDistinctFrom | IsNotDistinctFrom)
+}
+
 fn rewrite(e: Expr, schema: &DFSchema) -> Result<Transformed<Expr>> {
     // (a type that cannot be told here is left to DataFusion's own checks)
     let beside = |e: &Expr| -> Option<DataType> {
@@ -66,6 +84,26 @@ fn rewrite(e: Expr, schema: &DFSchema) -> Result<Transformed<Expr>> {
             return None;
         }
         e.get_type(schema).ok().filter(decimal)
+    };
+    let double = |e: &mut Expr| *e = datafusion::logical_expr::cast(std::mem::take(e), DataType::Float64);
+    let e = match e {
+        Expr::BinaryExpr(mut b) if compares(&b.op) && said_double(&b.right) && beside(&b.left).is_some() => {
+            double(&mut b.left);
+            return Ok(Transformed::yes(Expr::BinaryExpr(b)));
+        }
+        Expr::BinaryExpr(mut b) if compares(&b.op) && said_double(&b.left) && beside(&b.right).is_some() => {
+            double(&mut b.right);
+            return Ok(Transformed::yes(Expr::BinaryExpr(b)));
+        }
+        Expr::Between(mut b) if (said_double(&b.low) || said_double(&b.high)) && beside(&b.expr).is_some() => {
+            double(&mut b.expr);
+            return Ok(Transformed::yes(Expr::Between(b)));
+        }
+        Expr::InList(mut l) if l.list.iter().any(said_double) && beside(&l.expr).is_some() => {
+            double(&mut l.expr);
+            return Ok(Transformed::yes(Expr::InList(l)));
+        }
+        e => e,
     };
     let mut changed = false;
     let mut fix = |e: &mut Expr, t: &DataType| {
@@ -99,9 +137,21 @@ fn rewrite(e: Expr, schema: &DFSchema) -> Result<Transformed<Expr>> {
             }
             Expr::InList(l)
         }
+        Expr::Cast(mut c) => {
+            let t = c.field.data_type().clone();
+            if decimal(&t) {
+                fix(&mut c.expr, &t);
+            }
+            Expr::Cast(c)
+        }
         e => e,
     };
     Ok(if changed { Transformed::yes(e) } else { Transformed::no(e) })
+}
+
+/// The same for an expression that is not part of a query (CHECK, DEFAULT, functions).
+pub fn exact_in(e: Expr, schema: &DFSchema) -> Result<Expr> {
+    Ok(e.transform_up(|e| rewrite(e, schema))?.data)
 }
 
 /// The text of a number constant, with its sign.
@@ -143,7 +193,7 @@ pub fn exact_text(sql: &str) -> Option<String> {
     }) {
         return None;
     }
-    let mut stmts = Parser::parse_sql(&PostgreSqlDialect {}, sql).ok()?;
+    let mut stmts = super::pgforms::parsed_plain(sql).ok()?;
     let mut changed = false;
     let mut texts = false;
     let mut text = |e: &mut ast::Expr| {
@@ -210,7 +260,8 @@ impl AnalyzerRule for ExactDecimals {
     fn analyze(&self, plan: LogicalPlan, _: &ConfigOptions) -> Result<LogicalPlan> {
         plan.transform_up_with_subqueries(|p| {
             let schema = merge_schema(&p.inputs());
-            if !schema.fields().iter().any(|f| decimal(f.data_type())) {
+            let casts = || p.expressions().iter().any(|e| e.exists(|e| Ok(matches!(e, Expr::Cast(c) if decimal(c.field.data_type())))).unwrap_or(false));
+            if !schema.fields().iter().any(|f| decimal(f.data_type())) && !casts() {
                 return Ok(Transformed::no(p));
             }
             // columns keep the names they had (`SELECT price * 8.3`)

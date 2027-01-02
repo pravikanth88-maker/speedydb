@@ -12,7 +12,7 @@ fn tmpdir(tag: &str) -> PathBuf {
 }
 
 fn spec() -> Spec {
-    Spec { time: "ts".into(), values: vec!["price".into(), "size".into()], groups: vec!["sym".into()], pin: false, bloom: vec![], ngram: vec![], ttl_secs: 0, dedup: None, unique: false, partition: None }
+    Spec { time: "ts".into(), values: vec!["price".into(), "size".into()], groups: vec!["sym".into()], pin: false, bloom: vec![], ngram: vec![], ttl_secs: 0, dedup: None, unique: false, partition: None, replace_key: None, version: None }
 }
 
 fn schema() -> SchemaRef {
@@ -604,8 +604,8 @@ fn asof_join_from_the_index_equals_the_column_path() {
     };
     for nan in [false, true] {
         let dir = tmpdir(if nan { "asofnan" } else { "asofidx" });
-        let qspec = Spec { time: "ts".into(), values: vec!["bid".into(), "ask".into()], groups: vec!["sym".into()], pin: false, bloom: vec![], ngram: vec![], ttl_secs: 0, dedup: None, unique: false, partition: None };
-        let tspec = Spec { time: "ts".into(), values: vec!["price".into()], groups: vec!["sym".into()], pin: false, bloom: vec![], ngram: vec![], ttl_secs: 0, dedup: None, unique: false, partition: None };
+        let qspec = Spec { time: "ts".into(), values: vec!["bid".into(), "ask".into()], groups: vec!["sym".into()], pin: false, bloom: vec![], ngram: vec![], ttl_secs: 0, dedup: None, unique: false, partition: None, replace_key: None, version: None };
+        let tspec = Spec { time: "ts".into(), values: vec!["price".into()], groups: vec!["sym".into()], pin: false, bloom: vec![], ngram: vec![], ttl_secs: 0, dedup: None, unique: false, partition: None, replace_key: None, version: None };
         let q = GTable::open("q", &dir.join("q"), Some(qspec), Some(qs.clone()), false).unwrap();
         let t = GTable::open("t", &dir.join("t"), Some(tspec), Some(ts_.clone()), false).unwrap();
         let (qa, qb, ta, tb) = (quotes(0, 60_000, nan), quotes(60_000, 30_000, false), trades(0, 15_000), trades(15_000, 5_000));
@@ -872,7 +872,7 @@ fn narrow_integer_value_column_compared_with_float_literal() {
     let rt = tokio::runtime::Builder::new_multi_thread().enable_all().build().unwrap();
     let dir = tmpdir("narrow");
     let schema = parse_schema("ts:i64,g:i32,w:i16").unwrap();
-    let spec = Spec { time: "ts".into(), values: vec!["w".into()], groups: vec!["g".into()], pin: false, bloom: vec![], ngram: vec![], ttl_secs: 0, dedup: None, unique: false, partition: None };
+    let spec = Spec { time: "ts".into(), values: vec!["w".into()], groups: vec!["g".into()], pin: false, bloom: vec![], ngram: vec![], ttl_secs: 0, dedup: None, unique: false, partition: None, replace_key: None, version: None };
     let t = GTable::open("n", &dir, Some(spec), Some(schema.clone()), false).unwrap();
     let n = 50_000i64;
     let b = RecordBatch::try_new(
@@ -972,7 +972,7 @@ fn dash_v1_and_v2_files_read_the_same() {
 fn variance_and_stddev_from_the_index() {
     let dir = tmpdir("var");
     let sch = parse_schema("ts:ts_ns,sym:str,price:f64,big:f64").unwrap();
-    let sp = Spec { time: "ts".into(), values: vec!["price".into(), "big".into()], groups: vec!["sym".into()], pin: false, bloom: vec![], ngram: vec![], ttl_secs: 0, dedup: None, unique: false, partition: None };
+    let sp = Spec { time: "ts".into(), values: vec!["price".into(), "big".into()], groups: vec!["sym".into()], pin: false, bloom: vec![], ngram: vec![], ttl_secs: 0, dedup: None, unique: false, partition: None, replace_key: None, version: None };
     let t = GTable::open("t", &dir, Some(sp), Some(sch.clone()), true).unwrap();
     let mk = |a: i64, n: i64| {
         RecordBatch::try_new(
@@ -1328,7 +1328,7 @@ fn widened_common_expression_from_the_index() {
     use datafusion::arrow::array::Int16Array;
     let dir = tmpdir("widen");
     let sch = parse_schema("ts:ts_ns,g:str,w:i16").unwrap();
-    let sp = Spec { time: "ts".into(), values: vec!["w".into()], groups: vec!["g".into()], pin: false, bloom: vec![], ngram: vec![], ttl_secs: 0, dedup: None, unique: false, partition: None };
+    let sp = Spec { time: "ts".into(), values: vec!["w".into()], groups: vec!["g".into()], pin: false, bloom: vec![], ngram: vec![], ttl_secs: 0, dedup: None, unique: false, partition: None, replace_key: None, version: None };
     let t = GTable::open("t", &dir, Some(sp), Some(sch.clone()), true).unwrap();
     let n = 60_000i64;
     let b = RecordBatch::try_new(
@@ -1434,7 +1434,7 @@ fn bloom_and_ngram_skip_indexes() {
     use datafusion::arrow::array::Int32Array;
     let dir = tmpdir("bloom");
     let sch = parse_schema("ts:ts_ns,sym:str,price:f64,id:str,code:i32,url:str").unwrap();
-    let mk_spec = || Spec { time: "ts".into(), values: vec!["price".into()], groups: vec!["sym".into()], pin: false, bloom: vec!["id".into(), "code".into()], ngram: vec!["url".into()], ttl_secs: 0, dedup: None, unique: false, partition: None };
+    let mk_spec = || Spec { time: "ts".into(), values: vec!["price".into()], groups: vec!["sym".into()], pin: false, bloom: vec!["id".into(), "code".into()], ngram: vec!["url".into()], ttl_secs: 0, dedup: None, unique: false, partition: None, replace_key: None, version: None };
     let mk = |a: i64, n: i64| {
         RecordBatch::try_new(
             sch.clone(),
@@ -1578,7 +1578,7 @@ fn date_bin_groups_from_the_index() {
 fn sample_by_fills_and_macros() {
     let dir = tmpdir("sampleby");
     let sch = parse_schema("ts:ts_ns,sym:str,price:f64,size:i64").unwrap();
-    let sp = Spec { time: "ts".into(), values: vec!["price".into(), "size".into()], groups: vec!["sym".into()], pin: false, bloom: vec![], ngram: vec![], ttl_secs: 0, dedup: None, unique: false, partition: None };
+    let sp = Spec { time: "ts".into(), values: vec!["price".into(), "size".into()], groups: vec!["sym".into()], pin: false, bloom: vec![], ngram: vec![], ttl_secs: 0, dedup: None, unique: false, partition: None, replace_key: None, version: None };
     let t = GTable::open("q", &dir, Some(sp), Some(sch.clone()), true).unwrap();
     let s = 1_000_000_000i64;
     let rows: [(i64, &str, f64, i64); 6] = [(0, "A", 10.0, 1), (s / 2, "A", 20.0, 3), (s / 10, "B", 100.0, 2), (s + s / 5, "A", 30.0, 1), (3 * s + s / 2, "B", 130.0, 2), (4 * s + s / 10, "A", 70.0, 1)];
@@ -1737,7 +1737,7 @@ fn nan_rows_match_value_filters_like_in_memory() {
         .unwrap()
     };
     let dir = tmpdir("nanfilter");
-    let spec = Spec { time: "ts".into(), values: vec!["price".into()], groups: vec!["sym".into()], pin: false, bloom: vec![], ngram: vec![], ttl_secs: 0, dedup: None, unique: false, partition: None };
+    let spec = Spec { time: "ts".into(), values: vec!["price".into()], groups: vec!["sym".into()], pin: false, bloom: vec![], ngram: vec![], ttl_secs: 0, dedup: None, unique: false, partition: None, replace_key: None, version: None };
     let t = GTable::open("t", &dir, Some(spec), Some(sch.clone()), false).unwrap();
     let (a, b) = (batch(0, 60_000), batch(60_000, 5_000));
     t.commit(a.clone()).unwrap();
@@ -1790,7 +1790,7 @@ fn integer_time_buckets_from_the_index_equal_in_memory() {
         .unwrap()
     };
     let dir = tmpdir("intbuckets");
-    let spec = Spec { time: "ts".into(), values: vec!["val".into()], groups: vec!["region".into()], pin: false, bloom: vec![], ngram: vec![], ttl_secs: 0, dedup: None, unique: false, partition: None };
+    let spec = Spec { time: "ts".into(), values: vec!["val".into()], groups: vec!["region".into()], pin: false, bloom: vec![], ngram: vec![], ttl_secs: 0, dedup: None, unique: false, partition: None, replace_key: None, version: None };
     let t = GTable::open("t", &dir, Some(spec), Some(sch.clone()), false).unwrap();
     let (a, b) = (batch(0, 80_000), batch(80_000, 7_000));
     t.commit(a.clone()).unwrap();
@@ -1856,7 +1856,7 @@ fn time_slices_through_sub_zones_equal_in_memory() {
         .unwrap()
     };
     let dir = tmpdir("subzones");
-    let spec = Spec { time: "ts".into(), values: vec!["val".into()], groups: vec!["region".into()], pin: false, bloom: vec![], ngram: vec![], ttl_secs: 0, dedup: None, unique: false, partition: None };
+    let spec = Spec { time: "ts".into(), values: vec!["val".into()], groups: vec!["region".into()], pin: false, bloom: vec![], ngram: vec![], ttl_secs: 0, dedup: None, unique: false, partition: None, replace_key: None, version: None };
     let t = GTable::open("t", &dir, Some(spec), Some(sch.clone()), false).unwrap();
     let (a, b) = (batch(0, 300_000), batch(300_000, 4_000));
     t.commit(a.clone()).unwrap();
@@ -1980,7 +1980,7 @@ fn time_slices_through_the_time_projection_equal_in_memory() {
         .unwrap()
     };
     let dir = tmpdir("tproj");
-    let spec = Spec { time: "ts".into(), values: vec!["val".into()], groups: vec!["region".into()], pin: false, bloom: vec![], ngram: vec![], ttl_secs: 0, dedup: None, unique: false, partition: None };
+    let spec = Spec { time: "ts".into(), values: vec!["val".into()], groups: vec!["region".into()], pin: false, bloom: vec![], ngram: vec![], ttl_secs: 0, dedup: None, unique: false, partition: None, replace_key: None, version: None };
     let t = GTable::open("t", &dir, Some(spec.clone()), Some(sch.clone()), false).unwrap();
     let (a, b) = (batch(0, 300_000), batch(300_000, 4_000));
     t.commit(a.clone()).unwrap();
@@ -2178,6 +2178,61 @@ fn wal_records_are_compressed_and_round_trip() {
     let (_, back) = super::ipc_decode(&enc).unwrap();
     assert_eq!(back.len(), 1);
     assert_eq!(back[0], b);
+}
+
+#[test]
+fn wal_batch_only_roundtrip_alter_and_legacy() {
+    let dir = tmpdir("wal_wb01");
+    let t = GTable::open("t", &dir, Some(spec()), Some(schema()), true).unwrap();
+    let b1 = trades(0, 100);
+    t.commit(b1.clone()).unwrap();
+    let rows1 = t.rows();
+    // Write a legacy full-IPC WAL record directly to verify backwards compatibility.
+    let legacy_batch = trades(100, 20);
+    let legacy_ipc = super::ipc_encode(&legacy_batch).unwrap();
+    t.wal.as_ref().unwrap().append_raw(&legacy_ipc).unwrap().wait().unwrap();
+    drop(t);
+
+    // ALTER TABLE ADD COLUMN before folding the old-schema WAL records (both SPDBWB01 and legacy).
+    super::add_columns(&dir, &[Field::new("note", DataType::Utf8, true)]).unwrap();
+    let t2 = GTable::open("t", &dir, Some(spec()), None, true).unwrap();
+    assert_eq!(t2.rows(), rows1 + 20);
+    assert_eq!(t2.schema.fields().len(), schema().fields().len() + 1);
+    // Commit new rows under the new schema and reopen once more.
+    let mut cols: Vec<ArrayRef> = trades(200, 50).columns().to_vec();
+    cols.push(Arc::new(datafusion::arrow::array::StringArray::from(vec![Some("hi"); 50])));
+    let b2 = RecordBatch::try_new(t2.schema.clone(), cols).unwrap();
+    t2.commit(b2).unwrap();
+    let total = t2.rows();
+    drop(t2);
+
+    let t3 = GTable::open("t", &dir, Some(spec()), None, true).unwrap();
+    assert_eq!(t3.rows(), total);
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn wal_encode_record_single_buffer_smaller_and_faster_on_small_batches() {
+    let schema = schema();
+    let s_msg = super::strip_ipc_eos(super::schema_bytes(&schema).unwrap());
+    let sid = super::schema_id(&s_msg);
+    for &n in &[10usize, 100, 1_000, 50_000] {
+        let b = trades(0, n as i64);
+        let old_p = super::ipc_encode(&b).unwrap();
+        let old_rec = crate::storage::wal::encode_raw_record(&old_p).unwrap();
+        let new_rec = super::wal_encode_record(sid, &b, None).unwrap();
+        let new_txn_rec = super::wal_encode_record(sid, &b, Some(99)).unwrap();
+        assert_eq!(new_txn_rec.len(), new_rec.len() + 16);
+        assert!(new_rec.len() < old_rec.len(), "n={n}: new {} should be smaller than old {}", new_rec.len(), old_rec.len());
+        // Verify batch-only payload decodes back to the exact batch.
+        let mut old_schemas = HashMap::new();
+        let (_, back) = super::wal_decode_record(&new_rec[crate::storage::wal::RAW_HEADER_LEN..], Path::new("."), sid, &s_msg, &mut old_schemas).unwrap();
+        assert_eq!(back, vec![b.clone()]);
+        let (g, inner) = super::txn::unwrap(&new_txn_rec[crate::storage::wal::RAW_HEADER_LEN..]).unwrap();
+        assert_eq!(g, 99);
+        let (_, back_txn) = super::wal_decode_record(inner, Path::new("."), sid, &s_msg, &mut old_schemas).unwrap();
+        assert_eq!(back_txn, vec![b]);
+    }
 }
 
 /// Folds keep nearly time-ordered arrivals as they are, sort scrambled ones by time; either way
@@ -3241,7 +3296,7 @@ fn materialized_view_equals_its_query() {
     for n in ["trades", "per_min__mv"] {
         super::http::install(&tables, &e, GTable::open(n, &root.join(n), None, None, true).unwrap()).unwrap();
     }
-    assert_eq!(e.reattach_views().unwrap(), 1);
+    assert_eq!(e.renew_views().unwrap(), 1);
     assert_eq!(rows(&e, &format!("SELECT * FROM per_min{order}")), before);
     rows(&e, &batch(200, 50));
     check(&e, "after a restart");

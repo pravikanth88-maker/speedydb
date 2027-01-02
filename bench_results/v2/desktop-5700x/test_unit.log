@@ -1,8 +1,42 @@
-   Compiling speedydb v2.0.0-dev (/src)
-warning: variable does not need to be mutable
-   --> src/gtable/matview.rs:458:9
+warning: unnecessary braces around `if` condition
+    --> src/rows/mod.rs:2058:16
+     |
+2058 |             if { t.data.read().unwrap().newest_with(n, k).contains(&other) } {
+     |                ^^                                                         ^^
+     |
+     = note: `#[warn(unused_braces)]` (part of `#[warn(unused)]`) on by default
+help: remove these braces
+     |
+2058 -             if { t.data.read().unwrap().newest_with(n, k).contains(&other) } {
+2058 +             if t.data.read().unwrap().newest_with(n, k).contains(&other) {
+     |
+
+warning: unused import: `DFStatement`
+  --> src/sql/apptables.rs:30:13
+   |
+30 | use super::{DFStatement, SqlEngine, SqlOutput};
+   |             ^^^^^^^^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: use of deprecated function `rustls::crypto::ring::default_provider`: no support for post-quantum algorithms
+   --> src/mirror.rs:281:58
     |
-458 |     let mut flush = |bs: &mut Vec<RecordBatch>| -> Result<(), String> {
+281 |                 let how = Arc::new(rustls::crypto::ring::default_provider());
+    |                                                          ^^^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(deprecated)]` on by default
+
+warning: use of deprecated function `rustls::crypto::ring::default_provider`: no support for post-quantum algorithms
+   --> src/net.rs:231:85
+    |
+231 |     let config = ServerConfig::builder_with_provider(Arc::new(rustls::crypto::ring::default_provider()))
+    |                                                                                     ^^^^^^^^^^^^^^^^
+
+warning: variable does not need to be mutable
+   --> src/gtable/matview.rs:459:13
+    |
+459 |     let mut flush = |bs: &mut Vec<RecordBatch>| -> Result<(), String> {
     |         ----^^^^^
     |         |
     |         help: remove this `mut`
@@ -10,12 +44,22 @@ warning: variable does not need to be mutable
     = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
 
 warning: use of deprecated associated function `datafusion::physical_optimizer::datafusion_pruning::PruningPredicate::try_new`: Use PruningPredicateBuilder instead
-    --> src/spb/table.rs:1121:90
+    --> src/spb/table.rs:1744:90
      |
-1121 |                 .and_then(|e| datafusion::physical_optimizer::pruning::PruningPredicate::try_new(e, self.schema.clone()).ok())
+1744 |                 .and_then(|e| datafusion::physical_optimizer::pruning::PruningPredicate::try_new(e, self.schema.clone()).ok())
      |                                                                                          ^^^^^^^
-     |
-     = note: `#[warn(deprecated)]` on by default
+
+warning: use of deprecated method `std::sync::atomic::Atomic::<u32>::fetch_update`: renamed to `try_update` for consistency
+  --> src/sql/prepared.rs:87:19
+   |
+87 |         self.rest.fetch_update(Ordering::Relaxed, Ordering::Relaxed, |n| n.checked_sub(1)).is_err()
+   |                   ^^^^^^^^^^^^
+   |
+help: replace the use of the deprecated method
+   |
+87 -         self.rest.fetch_update(Ordering::Relaxed, Ordering::Relaxed, |n| n.checked_sub(1)).is_err()
+87 +         self.rest.try_update(Ordering::Relaxed, Ordering::Relaxed, |n| n.checked_sub(1)).is_err()
+   |
 
 warning: use of deprecated method `datafusion::physical_plan::ExecutionPlan::with_new_children`: Use `ExecutionPlan::replace_children` with `ReplaceChildrenOptions`
   --> src/sql/spread.rs:93:7
@@ -29,16 +73,34 @@ warning: use of deprecated method `datafusion::physical_plan::ExecutionPlan::wit
 113 |     if changed { p.with_new_children(new_kids) } else { Ok(p) }
     |                    ^^^^^^^^^^^^^^^^^
 
+warning: use of deprecated method `datafusion::physical_plan::ExecutionPlan::partition_statistics`: Use StatisticsContext::compute instead
+   --> src/sql/transfer.rs:490:24
+    |
+490 |         return Some((p.partition_statistics(None).ok()?.num_rows.get_value().copied().unwrap_or(0), false, false));
+    |                        ^^^^^^^^^^^^^^^^^^^^
+
+warning: use of deprecated method `datafusion::physical_plan::joins::HashJoinExec::dynamic_filter_expr`: Use ExecutionPlan::dynamic_expressions_produced instead
+   --> src/sql/transfer.rs:617:26
+    |
+617 |             let done = j.dynamic_filter_expr().is_some() && !r.4;
+    |                          ^^^^^^^^^^^^^^^^^^^
+
+warning: unused import: `datafusion::execution::FunctionRegistry`
+  --> src/sql/pgforms.rs:12:5
+   |
+12 | use datafusion::execution::FunctionRegistry;
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
 warning: variable does not need to be mutable
-    --> src/gtable/index.rs:3319:5
+    --> src/gtable/index.rs:3346:9
      |
-3319 |     mut tot: usize,
+3346 |     mut tot: usize,
      |     ----^^^
      |     |
      |     help: remove this `mut`
 
 warning: variable does not need to be mutable
-   --> src/gtable/skip.rs:145:9
+   --> src/gtable/skip.rs:145:13
     |
 145 |     let mut flush = |run: &mut Vec<u8>, out: &mut Vec<u64>| {
     |         ----^^^^^
@@ -46,131 +108,276 @@ warning: variable does not need to be mutable
     |         help: remove this `mut`
 
 warning: variable does not need to be mutable
-   --> src/gtable/sql.rs:213:13
+   --> src/gtable/sql.rs:290:17
     |
-213 |         let mut keys_of = |j: usize, lits: &[&ScalarValue], p: &mut Pruning| {
+290 |         let mut keys_of = |j: usize, lits: &[&ScalarValue], p: &mut Pruning| {
     |             ----^^^^^^^
     |             |
     |             help: remove this `mut`
 
 warning: variable does not need to be mutable
-    --> src/gtable/mod.rs:1534:21
+    --> src/gtable/mod.rs:2035:25
      |
-1534 |                 let mut p = self.pending.lock().unwrap();
+2035 |                 let mut p = self.pending.lock().unwrap();
      |                     ----^
      |                     |
      |                     help: remove this `mut`
 
 warning: variable does not need to be mutable
-   --> src/spb/ints.rs:617:13
+    --> src/pgwire.rs:1786:17
+     |
+1786 | ...   let mut send = |c: &mut TcpStream, b: &[u8]| c.write_all(&[b"p", &((b.len() + 4) as u32).to_be_bytes()[..], b].concat()).unw...
+     |           ----^^^^
+     |           |
+     |           help: remove this `mut`
+
+warning: unused variable: `t`
+   --> src/rows/tests.rs:300:9
+    |
+300 |     let t = s.create(accounts("a")).unwrap();
+    |         ^ help: if this is intentional, prefix it with an underscore: `_t`
+    |
+    = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: variable does not need to be mutable
+   --> src/spb/ints.rs:617:17
     |
 617 |         let mut each_group = |f: &mut dyn FnMut(usize, usize, usize)| {
     |             ----^^^^^^^^^^
     |             |
     |             help: remove this `mut`
 
-warning: method `is_covered` is never used
-   --> src/format.rs:196:12
+warning: unused variable: `state`
+   --> src/spb/table.rs:860:26
     |
-193 | impl GranuleAggs {
+860 |     async fn scan(&self, state: &dyn Session, projection: Option<&[usize]>, filters: &[Expr], limit: Option<usize>) -> DFResult<Arc...
+    |                          ^^^^^ help: if this is intentional, prefix it with an underscore: `_state`
+
+warning: variable does not need to be mutable
+    --> src/sql/pgforms.rs:1067:13
+     |
+1067 |     let mut own = ctx.clone(); // (the same context: clones share it)
+     |         ----^^^
+     |         |
+     |         help: remove this `mut`
+
+warning: unused variable: `own`
+    --> src/sql/pgforms.rs:1067:9
+     |
+1067 |     let mut own = ctx.clone(); // (the same context: clones share it)
+     |         ^^^^^^^ help: if this is intentional, prefix it with an underscore: `_own`
+
+warning: method `is_covered` is never used
+   --> src/format.rs:207:12
+    |
+204 | impl GranuleAggs {
     | ---------------- method in this implementation
 ...
-196 |     pub fn is_covered(&self, ts_lo: u32, ts_hi: u32, val_min: f32) -> bool {
+207 |     pub fn is_covered(&self, ts_lo: u32, ts_hi: u32, val_min: f32) -> bool {
     |            ^^^^^^^^^^
     |
     = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
 
 warning: method `ts_range` is never used
-   --> src/format.rs:301:12
+   --> src/format.rs:312:12
     |
-231 | impl ColumnTable {
+242 | impl ColumnTable {
     | ---------------- method in this implementation
 ...
-301 |     pub fn ts_range(&self) -> Option<(u32, u32)> {
+312 |     pub fn ts_range(&self) -> Option<(u32, u32)> {
     |            ^^^^^^^^
 
 warning: function `cold_read_throughput` is never used
-   --> src/format.rs:464:8
+   --> src/format.rs:475:8
     |
-464 | pub fn cold_read_throughput(path: &Path) -> std::io::Result<(u64, f64, bool)> {
+475 | pub fn cold_read_throughput(path: &Path) -> std::io::Result<(u64, f64, bool)> {
     |        ^^^^^^^^^^^^^^^^^^^^
 
 warning: function `rechunk` is never used
-   --> src/gtable/mod.rs:758:4
-    |
-758 | fn rechunk(cols: IndexCols, nv: usize, ng: usize) -> Vec<Arc<IndexCols>> {
-    |    ^^^^^^^
+    --> src/gtable/mod.rs:1165:4
+     |
+1165 | fn rechunk(cols: IndexCols, nv: usize, ng: usize) -> Vec<Arc<IndexCols>> {
+     |    ^^^^^^^
+
+warning: method `cache_id` is never used
+    --> src/gtable/index.rs:2423:19
+     |
+1965 | impl DashPart {
+     | ------------- method in this implementation
+...
+2423 |     pub(crate) fn cache_id(&self) -> u64 {
+     |                   ^^^^^^^^
 
 warning: method `rows` is never used
-    --> src/gtable/index.rs:2794:12
+    --> src/gtable/index.rs:2821:12
      |
-2779 | impl<'a> View<'a> {
+2806 | impl<'a> View<'a> {
      | ----------------- method in this implementation
 ...
-2794 |     pub fn rows(&self) -> u64 {
+2821 |     pub fn rows(&self) -> u64 {
      |            ^^^^
 
-warning: fields `part` and `row` are never read
-    --> src/gtable/index.rs:3567:9
+warning: function `without_rows` is never used
+    --> src/gtable/index.rs:3233:4
      |
-3566 | pub struct Hit {
+3233 | fn without_rows(gr: &Granule, req: &AggReq, keyset: &Option<KeySet>, cell_of: &impl Fn(i64) -> usize, t0: i64, t1: i64) -> bool {
+     |    ^^^^^^^^^^^^
+
+warning: fields `part` and `row` are never read
+    --> src/gtable/index.rs:3594:9
+     |
+3593 | pub struct Hit {
      |            --- fields in this struct
-3567 |     pub part: usize,
+3594 |     pub part: usize,
      |         ^^^^
-3568 |     pub row: u64,
+3595 |     pub row: u64,
      |         ^^^
      |
      = note: `Hit` has derived impls for the traits `Debug` and `Clone`, but these are intentionally ignored during dead code analysis
 
 warning: type alias `SharedDash` is never used
-    --> src/gtable/index.rs:3891:10
+    --> src/gtable/index.rs:3918:10
      |
-3891 | pub type SharedDash = Arc<DashPart>;
+3918 | pub type SharedDash = Arc<DashPart>;
      |          ^^^^^^^^^^
 
-warning: method `value_of` is never used
-   --> src/spb/text.rs:168:12
+warning: variants `Neon` and `Sve` are never constructed
+  --> src/hw.rs:20:5
+   |
+15 | pub enum SimdTier {
+   |          -------- variants in this enum
+...
+20 |     Neon,
+   |     ^^^^
+21 |     Sve,
+   |     ^^^
+   |
+   = note: `SimdTier` has derived impls for the traits `Debug` and `Clone`, but these are intentionally ignored during dead code analysis
+
+warning: field `crc` is never read
+  --> src/hw.rs:75:9
+   |
+59 | pub struct SimdCaps {
+   |            -------- field in this struct
+...
+75 |     pub crc: bool,
+   |         ^^^
+   |
+   = note: `SimdCaps` has derived impls for the traits `Debug` and `Clone`, but these are intentionally ignored during dead code analysis
+
+warning: field `p_core_mask_win` is never read
+  --> src/hw.rs:98:9
+   |
+79 | pub struct HwInfo {
+   |            ------ field in this struct
+...
+98 |     pub p_core_mask_win: u64,
+   |         ^^^^^^^^^^^^^^^
+   |
+   = note: `HwInfo` has derived impls for the traits `Debug` and `Clone`, but these are intentionally ignored during dead code analysis
+
+warning: function `simd_tier` is never used
+   --> src/hw.rs:115:8
     |
-166 | impl Decoded {
+115 | pub fn simd_tier() -> SimdTier {
+    |        ^^^^^^^^^
+
+warning: field `wal_seq_ahead_hint` is never read
+   --> src/hw.rs:741:9
+    |
+737 | pub struct Recommended {
+    |            ----------- field in this struct
+...
+741 |     pub wal_seq_ahead_hint: usize,
+    |         ^^^^^^^^^^^^^^^^^^
+    |
+    = note: `Recommended` has derived impls for the traits `Debug` and `Clone`, but these are intentionally ignored during dead code analysis
+
+warning: field `src_type` is never read
+  --> src/migrate.rs:79:5
+   |
+77 | struct ColSpec {
+   |        ------- field in this struct
+78 |     name: String,
+79 |     src_type: String,
+   |     ^^^^^^^^
+   |
+   = note: `ColSpec` has derived impls for the traits `Debug` and `Clone`, but these are intentionally ignored during dead code analysis
+
+warning: method `is_empty` is never used
+   --> src/plpg/mod.rs:181:12
+    |
+163 | impl Code {
+    | --------- method in this implementation
+...
+181 |     pub fn is_empty(&self) -> bool {
+    |            ^^^^^^^^
+
+warning: method `take` is never used
+  --> src/rows/locks.rs:75:12
+   |
+72 | impl Locks {
+   | ---------- method in this implementation
+...
+75 |     pub fn take(&self, me: u64, x: &Thing, how: How, wait: bool) -> Result<bool, RowError> {
+   |            ^^^^
+
+warning: method `value_of` is never used
+   --> src/spb/text.rs:200:12
+    |
+198 | impl Decoded {
     | ------------ method in this implementation
-167 |     /// Row `i`'s value index into `ends`.
-168 |     pub fn value_of(&self, i: usize) -> usize {
+199 |     /// Row `i`'s value index into `ends`.
+200 |     pub fn value_of(&self, i: usize) -> usize {
+    |            ^^^^^^^^
+
+warning: method `schema_ref` is never used
+    --> src/spb/table.rs:1366:12
+     |
+1150 | impl SpbScanExec {
+     | ---------------- method in this implementation
+...
+1366 |     pub fn schema_ref(&self) -> &SchemaRef {
+     |            ^^^^^^^^^^
+
+warning: field `schema` is never read
+   --> src/sql/mod.rs:543:9
+    |
+542 | pub struct Rows {
+    |            ---- field in this struct
+543 |     pub schema: SchemaRef,
+    |         ^^^^^^
+
+warning: field `0` is never read
+  --> src/sql/copying.rs:23:10
+   |
+23 |     Rows(Arc<Table>, Arc<Meta>),
+   |     ---- ^^^^^^^^^^
+   |     |
+   |     field in this variant
+   |
+help: consider changing the field to be of unit type to suppress this warning while preserving the field numbering, or remove the field
+   |
+23 -     Rows(Arc<Table>, Arc<Meta>),
+23 +     Rows((), Arc<Meta>),
+   |
+
+warning: method `texts_of` is never used
+   --> src/sql/codes.rs:517:12
+    |
+228 | impl Dict {
+    | --------- method in this implementation
+...
+517 |     pub fn texts_of(&self, codes: &ArrayRef) -> DFResult<ArrayRef> {
     |            ^^^^^^^^
 
 warning: method `bytes` is never used
-   --> src/spb/file.rs:216:12
+   --> src/sql/intgroup.rs:561:8
     |
-199 | impl Writer {
-    | ----------- method in this implementation
-...
-216 |     pub fn bytes(&self) -> u64 {
-    |            ^^^^^
-
-warning: associated function `open` is never used
-  --> src/spb/table.rs:68:12
-   |
-66 | impl SpbTable {
-   | ------------- associated function in this implementation
-67 |     /// The table over `paths`, which must share one schema.
-68 |     pub fn open(paths: &[PathBuf]) -> Result<SpbTable, String> {
-   |            ^^^^
-
-warning: method `schema_ref` is never used
-   --> src/spb/table.rs:878:12
-    |
-760 | impl SpbScanExec {
-    | ---------------- method in this implementation
-...
-878 |     pub fn schema_ref(&self) -> &SchemaRef {
-    |            ^^^^^^^^^^
-
-warning: method `bytes` is never used
-   --> src/sql/intgroup.rs:528:8
-    |
-514 | impl<K: Key, S: States> OTab<K, S> {
+547 | impl<K: Key, S: States> OTab<K, S> {
     | ---------------------------------- method in this implementation
 ...
-528 |     fn bytes(&self) -> usize {
+561 |     fn bytes(&self) -> usize {
     |        ^^^^^
 
 warning: field `ordered` is never read
@@ -212,18 +419,18 @@ warning: function `encode_wal_record` is never used
    |        ^^^^^^^^^^^^^^^^^
 
 warning: method `append` is never used
-   --> src/storage/wal.rs:484:12
+   --> src/storage/wal.rs:498:12
     |
-336 | impl WalWriter {
+342 | impl WalWriter {
     | -------------- method in this implementation
 ...
-484 |     pub fn append(&self, batch: &ColumnBatch) -> Result<CommitTicket, String> {
+498 |     pub fn append(&self, batch: &ColumnBatch) -> Result<CommitTicket, String> {
     |            ^^^^^^
 
 warning: calls to `std::mem::drop` with a value that implements `Copy` does nothing
-    --> src/gtable/mod.rs:1544:17
+    --> src/gtable/mod.rs:2045:17
      |
-1544 |                 drop(p.len());
+2045 |                 drop(p.len());
      |                 ^^^^^-------^
      |                      |
      |                      argument has type `usize`
@@ -231,82 +438,127 @@ warning: calls to `std::mem::drop` with a value that implements `Copy` does noth
      = note: `#[warn(dropping_copy_types)]` on by default
 help: use `let _ = ...` to ignore the expression or result
      |
-1544 -                 drop(p.len());
-1544 +                 let _ = p.len();
+2045 -                 drop(p.len());
+2045 +                 let _ = p.len();
      |
 
-warning: `speedydb` (bin "speedydb" test) generated 28 warnings (run `cargo fix --bin "speedydb" -p speedydb --tests` to apply 6 suggestions)
-    Finished `release` profile [optimized] target(s) in 2m 56s
-     Running unittests src/main.rs (/target/fast/release/build/speedydb/28bf53495f6e7ddc/out/speedydb-28bf53495f6e7ddc)
+warning: calls to `std::mem::drop` with a value that implements `Copy` does nothing
+    --> src/rows/mod.rs:1554:91
+     |
+1554 |             own.keys.iter_mut().zip(&m.indexes).filter(|x| x.1.has(r)).for_each(|(k, ix)| drop(k.insert((key_of(ix, r), id))));
+     |                                                                                           ^^^^^-----------------------------^
+     |                                                                                                |
+     |                                                                                                argument has type `bool`
+     |
+     = note: use `let _ = ...` to ignore the expression or result
 
-running 122 tests
+warning: calls to `std::mem::drop` with a value that implements `Copy` does nothing
+   --> src/sql/apptables.rs:603:59
+    |
+603 | ...                   left_out.iter().for_each(|&k| drop(into.remove(k)));
+    |                                                     ^^^^^--------------^
+    |                                                          |
+    |                                                          argument has type `usize`
+    |
+    = note: use `let _ = ...` to ignore the expression or result
+
+warning: calls to `std::mem::drop` with a value that implements `Copy` does nothing
+    --> src/sql/apptables.rs:2489:90
+     |
+2489 | ...le_name())) } else { drop(std::fs::copy(f.path(), to.join(f.file_name())).unwrap()) }
+     |                         ^^^^^--------------------------------------------------------^
+     |                              |
+     |                              argument has type `u64`
+     |
+     = note: use `let _ = ...` to ignore the expression or result
+
+warning: calls to `std::mem::drop` with a value that implements `Copy` does nothing
+   --> src/sql/functions.rs:477:40
+    |
+477 |         self.names.iter().for_each(|n| drop(self.ctx.deregister_udf(n)));
+    |                                        ^^^^^--------------------------^
+    |                                             |
+    |                                             argument has type `()`
+    |
+    = note: use `let _ = ...` to ignore the expression or result
+
+warning: `speedydb` (bin "speedydb" test) generated 56 warnings (run `cargo fix --bin "speedydb" -p speedydb --tests` to apply 14 suggestions)
+    Finished `release` profile [optimized] target(s) in 5m 39s
+     Running unittests src/main.rs (/target/fast/release/build/speedydb/24e94fdf808df490/out/speedydb-24e94fdf808df490)
+
+running 221 tests
+test backup::tests::parse_utc_timestamp_roundtrip ... ok
+test catalog::tests::tokens_map_to_roles_and_unknown_tokens_get_nothing ... ok
+test ch_http::tests::binary_native_insert_and_system_table_stats ... ok
+test backup::tests::backup_check_detects_missing_and_corrupt_files ... ok
+test ch_http::tests::describe_table_and_array_tuple_param ... ok
+test ch_http::tests::formats_round_trip_and_insert_jsoneachrow ... ok
+test ch_http::tests::lz4_bodies_of_several_linked_frames_are_read_whole ... ok
+test ch_http::tests::params_keep_text_that_is_not_ascii ... ok
+test ch_http::tests::replacing_keys_made_of_expressions_are_refused ... ok
+test ch_http::tests::strip_format_and_auth ... ok
+test ch_http::tests::translates_clickhouse_ddl_and_backticks ... ok
+test copy::tests::what_is_written_is_read_again ... ok
+test copy::tests::wrong_lines_are_refused ... ok
+test encoding::tests::alp_compresses_decimal_prices_losslessly ... ok
 test encoding::tests::alp_preserves_every_ieee754_edge_case_bit_exact ... ok
 test encoding::tests::delta_roundtrip_sorted_timestamps ... ok
 test encoding::tests::for_roundtrip_and_compression ... ok
 test encoding::tests::rle_roundtrip ... ok
-test catalog::tests::tokens_map_to_roles_and_unknown_tokens_get_nothing ... ok
-test encoding::tests::alp_compresses_decimal_prices_losslessly ... ok
 test catalog::tests::token_file_is_created_then_reloaded ... ok
-test encoding::v4::tests::v4_roundtrip_bit_exact ... ok
-test format::tests::huge_row_count_is_rejected_without_allocating ... ok
+test audit::tests::audit_writes_valid_json_line ... ok
+test ch_http::tests::compressed_bodies_are_capped ... ok
 test encoding::v2::tests::v2_lossless_roundtrip_bit_exact ... ok
-test encoding::v4::tests::v4_lazy_granule_skips_corrupt_pruned_granule_and_catches_when_read ... ok
+test format::tests::huge_row_count_is_rejected_without_allocating ... ok
+test encoding::v4::tests::v4_roundtrip_bit_exact ... ok
 test format::tests::corrupt_byte_is_detected ... ok
-test gpu::tests::keys_order_like_f64 ... ok
-test gpu::tests::scale_keeps_values_below_2_62 ... ok
+test encoding::v4::tests::v4_lazy_granule_skips_corrupt_pruned_granule_and_catches_when_read ... ok
 test gtable::budget::tests::oversized_reservation_runs_alone ... ok
-test format::tests::roundtrip_with_footer ... ok
+test gtable::budget::tests::reserve_waits_until_memory_is_given_back ... ok
 test gtable::index::unpack_bench::unpack_speed ... ignored
+test gtable::replacing::tests::dedup_keeps_highest_version_and_last_tie ... ok
+test gtable::replacing::tests::dedup_without_version_keeps_last_commit ... ok
+test gtable::replacing::tests::spill_merge_matches_in_memory_dedup ... ok
 test gtable::skip::tests::bloom_has_no_false_negatives_and_few_false_positives ... ok
 test gtable::skip::tests::like_patterns_give_the_trigrams_every_match_contains ... ok
 test gtable::skip::tests::literal_hashes_equal_stored_hashes_across_types ... ok
-test format::tests::truncated_file_is_rejected ... ok
-test format::tests::legacy_file_without_footer_loads ... ok
-test gtable::budget::tests::reserve_waits_until_memory_is_given_back ... ok
 test gtable::sql::asof_runs_tests::asof_runs_equal_counting_sort ... ok
+test format::tests::legacy_file_without_footer_loads ... ok
+test format::tests::roundtrip_with_footer ... ok
+test format::tests::truncated_file_is_rejected ... ok
 test gtable::tests::asof_join_matches_brute_force ... ok
 test gtable::tests::asof_join_streamed_matches_brute_force ... ok
-test gtable::tests::adopt_existing_vortex_files ... ok
 test gtable::tests::bloom_and_ngram_skip_indexes ... ok
+test gtable::tests::added_columns_are_null_before_and_kept_after has been running for over 60 seconds
+test gtable::tests::adopt_existing_part_files has been running for over 60 seconds
 test gtable::tests::asof_join_from_the_index_equals_the_column_path has been running for over 60 seconds
 test gtable::tests::brush_cells_equal_exact_brush has been running for over 60 seconds
+test gtable::tests::adopt_existing_part_files ... ok
 test gtable::tests::brush_cells_equal_exact_brush ... ok
+test gtable::tests::asof_join_from_the_index_equals_the_column_path ... ok
 test gtable::tests::dash_codec_roundtrip_edge_cases ... ok
 test gtable::tests::dash_codec_speed ... ignored
 test gtable::tests::dash_file_probe ... ignored
 test gtable::tests::dash_v1_and_v2_files_read_the_same ... ok
 test gtable::tests::cell_layouts_agree_and_large_aggregations_are_capped ... ok
-test gtable::tests::concurrent_folds_keep_commit_order has been running for over 60 seconds
 test gtable::tests::date_bin_groups_from_the_index ... ok
-test gtable::tests::asof_join_from_the_index_equals_the_column_path ... ok
-test gtable::tests::decimal_prices_stay_exact ... ok
 test gtable::tests::day_partitions_split_folds_and_bound_merges ... ok
-test gtable::tests::dedup_drops_retried_rows_wherever_the_originals_are has been running for over 60 seconds
-test gtable::tests::delete_and_update_wait_for_a_fold_in_flight has been running for over 60 seconds
-test gtable::tests::distinct_group_keys_from_the_index has been running for over 60 seconds
+test gtable::tests::added_columns_are_null_before_and_kept_after ... ok
+test gtable::tests::decimal_prices_stay_exact ... ok
 test gtable::tests::dedup_drops_retried_rows_wherever_the_originals_are ... ok
-test gtable::tests::distinct_group_keys_from_the_index ... ok
-test gtable::tests::explain_reports_index_answers_and_plan_metrics ... ok
 test gtable::tests::concurrent_folds_keep_commit_order ... ok
+test gtable::tests::distinct_group_keys_from_the_index ... ok
 test gtable::tests::delete_and_update_wait_for_a_fold_in_flight ... ok
-error: XDG_RUNTIME_DIR is invalid or not set in the environment.
-error: XDG_RUNTIME_DIR is invalid or not set in the environment.
+test gtable::tests::explain_reports_index_answers_and_plan_metrics ... ok
 test gtable::tests::drop_before_removes_old_rows_and_keeps_order ... ok
-test gtable::tests::full_tail_queues_commits_until_a_fold_makes_room ... FAILED
-test gtable::tests::general_table_ingest_fold_reopen_merge_and_sql has been running for over 60 seconds
-test gtable::tests::gpu_aggregation_matches_the_cpu has been running for over 60 seconds
-test gtable::tests::grid_pages_at_any_offset_match_a_full_sort has been running for over 60 seconds
-test gtable::tests::index_operations_match_brute_force has been running for over 60 seconds
+test gtable::tests::folds_of_many_batches_write_the_order_their_index_has ... ok
+test gtable::tests::full_tail_queues_commits_until_a_fold_makes_room ... ok
 test gtable::tests::index_operations_match_brute_force ... ok
-test gtable::tests::gpu_aggregation_matches_the_cpu ... ok
 test gtable::tests::grid_pages_at_any_offset_match_a_full_sort ... ok
 test gtable::tests::integer_time_buckets_from_the_index_equal_in_memory ... ok
-test gtable::tests::general_table_ingest_fold_reopen_merge_and_sql ... FAILED
-test gtable::tests::line_protocol_rows_commit_like_csv ... ok
-test gtable::tests::m2_fold_cost ... ignored
+test gtable::tests::general_table_ingest_fold_reopen_merge_and_sql ... ok
 test gtable::tests::info_during_folds_does_not_deadlock has been running for over 60 seconds
-test gtable::tests::large_fold_writes_files_in_parallel has been running for over 60 seconds
 error: test failed, to rerun pass `--bin speedydb`
 
 Caused by:
-  process didn't exit successfully: `/target/fast/release/build/speedydb/28bf53495f6e7ddc/out/speedydb-28bf53495f6e7ddc --test-threads 4` (signal: 6, SIGABRT: process abort signal)
+  process didn't exit successfully: `/target/fast/release/build/speedydb/24e94fdf808df490/out/speedydb-24e94fdf808df490 --test-threads 4` (signal: 6, SIGABRT: process abort signal)

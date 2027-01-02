@@ -76,6 +76,13 @@ fn files_under(dir: &Path) -> Result<Vec<PathBuf>, String> {
 }
 
 impl GTable {
+    /// Calls `f` with the paths of this table's files while no MANIFEST is written and no log
+    /// taken away. (Merges may run: what they delete is not in the MANIFEST any more.)
+    pub fn still<T>(&self, f: impl FnOnce(Vec<PathBuf>) -> Result<T, String>) -> Result<T, String> {
+        let _f = self.fold.lock().unwrap();
+        f(files_under(&self.dir)?)
+    }
+
     /// This table's files into `dest` (a new directory), consistent as described above.
     pub fn backup_into(&self, dest: &Path) -> Result<Copied, String> {
         // the same order as merges, which take the fold lock inside the merge lock

@@ -21,10 +21,12 @@ ring = "0.17"
 # messages of the Model Context Protocol (already in the tree)
 serde_json = "1"
 tokio = { version = "1", features = ["rt-multi-thread", "time", "sync"] }
+# room on the stack for functions that call functions (already in the tree via DataFusion)
+stacker = "0.1"
 # gzip for HTTP responses (already in the tree through Parquet compression).
 flate2 = "1"
 # .dash index column blocks
-lz4_flex = { version = "0.14", default-features = false, features = ["safe-decode", "std"] }
+lz4_flex = { version = "0.14", default-features = false, features = ["safe-decode", "std", "frame"] }
 # Dictionaries of text columns (already in the tree through Parquet compression).
 zstd = { version = "0.14", default-features = false, features = ["zdict_builder", "experimental"] }
 # Global allocator: glibc malloc fragments under ingest + queries (RSS grew ~17 B per ingested row).

@@ -27,7 +27,7 @@ pub fn session_state(config: SessionConfig, runtime: Arc<RuntimeEnv>) -> Session
         .with_config(config)
         .with_runtime_env(runtime)
         .with_default_features()
-        .with_analyzer_rules(std::iter::once(Arc::new(super::decimals::ExactDecimals) as _).chain(datafusion::optimizer::Analyzer::new().rules).collect())
+        .with_analyzer_rules(std::iter::once(Arc::new(super::decimals::ExactDecimals) as _).chain(datafusion::optimizer::Analyzer::new().rules).chain(std::iter::once(Arc::new(super::checked::CheckedSums) as _)).collect())
         .with_physical_optimizer_rule(Arc::new(super::scanpick::PickVortexScan))
         .with_physical_optimizer_rule(Arc::new(super::spread::SpreadFilteredScans))
         .with_physical_optimizer_rule(Arc::new(crate::spb::agg::SpbAggregate))

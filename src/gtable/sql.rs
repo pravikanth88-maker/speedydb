@@ -52,11 +52,62 @@ impl TableProvider for GTableProvider {
         TableType::Base
     }
     fn supports_filters_pushdown(&self, filters: &[&Expr]) -> DFResult<Vec<TableProviderFilterPushDown>> {
+        if self.table.is_replacing() {
+            // Never push filters below LatestVersionExec: a newer version failing WHERE must hide an older matching row.
+            return Ok(vec![TableProviderFilterPushDown::Unsupported; filters.len()]);
+        }
         Ok(vec![TableProviderFilterPushDown::Inexact; filters.len()])
     }
     async fn scan(&self, state: &dyn Session, projection: Option<&[usize]>, filters: &[Expr], limit: Option<usize>) -> DFResult<Arc<dyn ExecutionPlan>> {
-        let snap = self.table.snapshot();
+        if crate::sql::apptables::VIEW.try_with(|v| v.reads.is_some()).unwrap_or(false) {
+            return datafusion::common::exec_err!("a SERIALIZABLE transaction can read application tables only; use REPEATABLE READ to read column tables");
+        }
+        let snap = self.table.read();
         let schema = self.table.schema.clone();
+        if let Some((key_cols, ver_col)) = self.table.replacing_cols() {
+            // Widen projection to include all key/version columns needed for deduplication.
+            let (inner_proj, local_keys, local_ver, final_proj) = match projection {
+                None => (None, key_cols, ver_col, None),
+                Some(orig) => {
+                    let mut wide: Vec<usize> = orig.to_vec();
+                    for &c in &key_cols {
+                        if !wide.contains(&c) {
+                            wide.push(c);
+                        }
+                    }
+                    if let Some(vc) = ver_col {
+                        if !wide.contains(&vc) {
+                            wide.push(vc);
+                        }
+                    }
+                    let lk: Vec<usize> = key_cols.iter().map(|c| wide.iter().position(|x| x == c).unwrap()).collect();
+                    let lv = ver_col.map(|vc| wide.iter().position(|x| x == &vc).unwrap());
+                    let fp: Vec<usize> = (0..orig.len()).collect();
+                    (Some(wide), lk, lv, Some(fp))
+                }
+            };
+            let wide_schema = match &inner_proj {
+                Some(p) => Arc::new(schema.project(p)?),
+                None => schema.clone(),
+            };
+            let mut ordered: Vec<Arc<dyn ExecutionPlan>> = Vec::new();
+            // Parts in commit order (oldest -> newest), then in-memory tail; no filter pushdown.
+            for p in &snap.parts {
+                if p.files.iter().all(|f| super::is_spb(f)) {
+                    let opened = p.spb_files(&schema).map_err(df_err)?;
+                    let t = crate::spb::table::SpbTable::of_files(opened).and_then(|t| t.with_schema(schema.clone())).map_err(df_err)?;
+                    ordered.push(t.scan(state, inner_proj.as_ref().map(|v| v.as_slice()), &[], None).await?);
+                } else {
+                    let lt = super::listing_table(state, &p.files, schema.clone()).map_err(df_err)?;
+                    ordered.push(lt.scan(state, inner_proj.as_ref().map(|v| v.as_slice()), &[], None).await?);
+                }
+            }
+            if !snap.tail.is_empty() || ordered.is_empty() {
+                let mt = MemTable::try_new(schema, vec![snap.tail])?;
+                ordered.push(mt.scan(state, inner_proj.as_ref().map(|v| v.as_slice()), &[], None).await?);
+            }
+            return Ok(Arc::new(super::replacing::LatestVersionExec::new(ordered, wide_schema, local_keys, local_ver, final_proj)?));
+        }
         let mut plans: Vec<Arc<dyn ExecutionPlan>> = Vec::new();
         // Granules whose statistics rule every row out are not read (the filters still apply
         // to the rows that are): whole files dropped, the rest given a row selection.
@@ -812,6 +863,9 @@ fn match_aggregate(agg: &Aggregate) -> Option<Plan> {
     let provider = source_as_provider(&scan.source).ok()?;
     let gp = provider.downcast_ref::<GTableProvider>()?;
     let t = gp.table.clone();
+    if t.is_replacing() {
+        return None;
+    }
     let name_of = |i: usize| t.schema.field(i).name().clone();
     let real = |n: &str| alias.get(n).cloned().unwrap_or_else(|| n.to_string());
     let value_idx = |n: &str| {
@@ -1102,7 +1156,7 @@ fn keys_array(keys: &[Key], dt: &DataType) -> Option<ArrayRef> {
 fn execute(agg: &Aggregate, p: &Plan, explain: &mut Vec<String>) -> Result<Option<LogicalPlan>, String> {
     let started = std::time::Instant::now();
     let t = &p.table;
-    let snap = t.snapshot();
+    let snap = t.read();
     let view = snap.view();
     // SQL sums over NaN or NULL are NaN / skip NULL; the index keeps NULL as NaN and skips both:
     // only use it when the aggregated value columns have neither.
@@ -1369,7 +1423,9 @@ pub fn rewrite_plan_explained(plan: LogicalPlan) -> DFResult<(LogicalPlan, usize
     let mut used = 0;
     let mut explain = Vec::new();
     // SPEEDYDB_NO_INDEX=1: never answer from the index (for comparisons)
-    if std::env::var("SPEEDYDB_NO_INDEX").is_ok_and(|v| v == "1") {
+    // (nor in a SERIALIZABLE transaction, which the scan refuses)
+    let serial = crate::sql::apptables::VIEW.try_with(|v| v.reads.is_some()).unwrap_or(false);
+    if serial || std::env::var("SPEEDYDB_NO_INDEX").is_ok_and(|v| v == "1") {
         return Ok((plan, 0, explain));
     }
     let out = plan.transform_up(|node| {
@@ -1502,7 +1558,7 @@ async fn index_table(ctx: &SessionContext, name: &str, time: &str, by: &str, nee
 }
 
 fn read_side(t: &GTable, vals: &[(usize, usize)]) -> Result<Option<IndexSide>, String> {
-    let snap = t.snapshot();
+    let snap = t.read();
     let js: Vec<usize> = vals.iter().map(|x| x.1).collect();
     let (tt, v, g, clean, lens) = super::index::read_columns(&snap.view(), &js, 0)?;
     if !clean {

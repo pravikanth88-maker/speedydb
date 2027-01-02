@@ -7,7 +7,7 @@
 //
 //   - Code 0 is always the empty text; the others are given in order of appearance.
 //   - A NULL text has a NULL code.
-//   - Columns where more than half of the values differ get no dictionary.
+//   - Columns where more than a quarter of the values differ get no dictionary.
 //   - `_text_codes` lists the parts (name, size) and dictionaries, and is written last. A table
 //     whose parts are not exactly those listed is read without codes, never with wrong ones.
 //
@@ -853,7 +853,15 @@ impl Builder {
         if let Some(e) = self.failed.lock().unwrap().take() {
             return Err(e);
         }
-        if self.off.load(Ordering::SeqCst) || (n > 1000 && n * 2 > self.rows.load(Ordering::SeqCst)) {
+        if self.off.load(Ordering::SeqCst) || (n > 1000 && n * 4 > self.rows.load(Ordering::SeqCst)) {
+            if !self.off.load(Ordering::SeqCst) {
+                eprintln!(
+                    "text codes: column {} skipped ({} distinct / {} rows > 25%)",
+                    self.name,
+                    n,
+                    self.rows.load(Ordering::SeqCst)
+                );
+            }
             std::fs::remove_file(&self.path).map_err(|e| format!("{}: {e}", self.path.display()))?;
             return Ok(None);
         }
@@ -1774,6 +1782,30 @@ mod tests {
         bytes[at] ^= 1;
         std::fs::write(dir.join("bad.dict"), &bytes).unwrap();
         assert!(Dict::open(&dir.join("bad.dict")).is_err() || Dict::open(&dir.join("bad.dict")).is_ok_and(|d| !d.usable()));
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn high_cardinality_dictionary_is_dropped() {
+        let dir = std::env::temp_dir().join(format!("speedydb-hcard-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        let make = |name: &str, distinct: usize, total: usize| {
+            let p = dir.join(format!("{name}.dict"));
+            let b = Arc::new(Builder::new(name, p.clone()).unwrap());
+            for i in 0..distinct {
+                b.append(format!("v{i}").as_bytes()).unwrap();
+            }
+            b.rows.store(total, Ordering::SeqCst);
+            let res = b.finish().unwrap();
+            (res, p.exists())
+        };
+        // 35% distinct (like bls_data.series_id at 38%): dropped and file removed
+        let (hi, hi_exists) = make("hi", 3_500, 10_000);
+        assert!(hi.is_none() && !hi_exists, "35% distinct must be dropped");
+        // 20% distinct (like ClickBench URL/Referer at 18-20%): kept
+        let (lo, lo_exists) = make("lo", 2_000, 10_000);
+        assert!(lo.is_some() && lo_exists, "20% distinct must be kept");
         let _ = std::fs::remove_dir_all(&dir);
     }
 

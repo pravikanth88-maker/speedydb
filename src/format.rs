@@ -51,7 +51,9 @@ static PENDING: std::sync::Mutex<Vec<std::path::PathBuf>> = std::sync::Mutex::ne
 /// renamed to) for the next `sync_pending`.
 pub fn sync_or_defer(f: &File, path: &Path) -> std::io::Result<()> {
     if save_point_ms() == 0 {
-        return f.sync_all();
+        f.sync_all()?;
+        crate::storage::disk::synced(path);
+        return Ok(());
     }
     PENDING.lock().unwrap().push(path.to_path_buf());
     Ok(())
@@ -94,6 +96,9 @@ pub fn sync_pending() -> std::io::Result<()> {
         })();
         if r.is_err() {
             PENDING.lock().unwrap().extend(files);
+        } else {
+            files.iter().for_each(|p| crate::storage::disk::synced(p));
+            files.iter().filter_map(|p| p.parent()).for_each(crate::storage::disk::dir_synced);
         }
         return r;
     }
@@ -102,7 +107,10 @@ pub fn sync_pending() -> std::io::Result<()> {
         for p in &files {
             // (write access: Windows flushes a file only through a handle that can write it)
             match std::fs::OpenOptions::new().write(true).open(p) {
-                Ok(h) => h.sync_all()?,
+                Ok(h) => {
+                    h.sync_all()?;
+                    crate::storage::disk::synced(p);
+                }
                 Err(e) if e.kind() == std::io::ErrorKind::NotFound => continue,
                 Err(e) => return Err(e),
             }
@@ -135,8 +143,7 @@ pub fn fsync_dir(dir: &Path) -> std::io::Result<()> {
         let d = if dir.as_os_str().is_empty() { Path::new(".") } else { dir };
         File::open(d)?.sync_all()?;
     }
-    #[cfg(not(unix))]
-    let _ = dir;
+    crate::storage::disk::dir_synced(dir);
     Ok(())
 }
 
@@ -146,7 +153,7 @@ pub fn fsync_dir(dir: &Path) -> std::io::Result<()> {
 pub fn rename_retry(from: &Path, to: &Path) -> std::io::Result<()> {
     let mut tries = 0;
     loop {
-        match std::fs::rename(from, to) {
+        match crate::storage::disk::rename(from, to) {
             Err(e) if cfg!(windows) && e.kind() == std::io::ErrorKind::PermissionDenied && tries < 100 => {
                 tries += 1;
                 std::thread::sleep(std::time::Duration::from_millis(100));

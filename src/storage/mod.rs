@@ -4,6 +4,7 @@
 //   part files plus a WAL of row batches), so `GTable::table_dir_for_spdb` can import its rows.
 
 pub mod delta;
+pub mod disk;
 pub mod manifest;
 pub mod wal;
 

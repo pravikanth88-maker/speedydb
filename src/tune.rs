@@ -21,34 +21,15 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, OnceLock};
 use std::time::Instant;
 
-/// Bytes of one core's own cache (L2), from the system (Linux sysfs); 512 KB when it does not
-/// say. Tables meant to stay in that cache are sized from it, so a laptop core with 2 MB of L2
-/// gets bigger pieces than this PC's 512 KB.
+/// Bytes of one core's own data cache (L2), detected on BOTH Linux and Windows via `crate::hw`.
 pub fn l2_bytes() -> usize {
-    static B: OnceLock<usize> = OnceLock::new();
-    *B.get_or_init(|| {
-        let read = || -> Option<usize> {
-            for i in 0..8 {
-                let d = format!("/sys/devices/system/cpu/cpu0/cache/index{i}");
-                let level = std::fs::read_to_string(format!("{d}/level")).ok()?;
-                let kind = std::fs::read_to_string(format!("{d}/type")).unwrap_or_default();
-                if level.trim() == "2" && kind.trim() != "Instruction" {
-                    let s = std::fs::read_to_string(format!("{d}/size")).ok()?;
-                    let s = s.trim();
-                    let (n, mul) = match s.strip_suffix('K') {
-                        Some(n) => (n, 1 << 10),
-                        None => match s.strip_suffix('M') {
-                            Some(n) => (n, 1 << 20),
-                            None => (s, 1),
-                        },
-                    };
-                    return n.parse::<usize>().ok().map(|v| v * mul);
-                }
-            }
-            None
-        };
-        read().filter(|&b| (128 << 10..=64 << 20).contains(&b)).unwrap_or(512 << 10)
-    })
+    crate::hw::l2_bytes()
+}
+
+/// Bytes of shared L3 cache (for V-Cache / X3D and server sizing), detected via `crate::hw`.
+#[allow(dead_code)]
+pub fn l3_bytes() -> usize {
+    crate::hw::l3_bytes()
 }
 
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -89,11 +70,7 @@ fn cpus() -> usize {
 }
 
 fn cpu_name() -> String {
-    #[cfg(target_os = "linux")]
-    if let Some(n) = std::fs::read_to_string("/proc/cpuinfo").ok().and_then(|s| s.lines().find(|l| l.starts_with("model name")).and_then(|l| Some(l.split_once(':')?.1.trim().to_string()))) {
-        return n;
-    }
-    std::env::var("PROCESSOR_IDENTIFIER").unwrap_or_else(|_| std::env::consts::ARCH.into())
+    crate::hw::cpu_name()
 }
 
 pub fn path() -> Option<PathBuf> {
@@ -112,6 +89,7 @@ fn parse(text: &str, cpus: usize, cpu: &str) -> Result<(Settings, Vec<String>), 
             Some((k, v)) if matches!(k.trim(), "cpu" | "cpus") => {
                 made.insert(k.trim().to_string(), v.trim().to_string());
             }
+            Some((k, _)) if matches!(k.trim(), "simd" | "l2_kb" | "l3_mb" | "storage") => {}
             Some((k, v)) if s.set(k, v) => {}
             _ => bad.push(l.to_string()),
         }
@@ -129,7 +107,9 @@ struct Loaded {
 fn loaded() -> &'static Loaded {
     static L: OnceLock<Loaded> = OnceLock::new();
     L.get_or_init(|| {
-        let (mut s, mut note) = (DEFAULTS, None);
+        let rec = crate::hw::recommended();
+        let hw_defaults = Settings { local_groups: rec.local_groups, partitions: rec.partitions, threads: None };
+        let (mut s, mut note) = (hw_defaults, None);
         if let Some(p) = path() {
             match std::fs::read_to_string(&p).map(|t| parse(&t, cpus(), &cpu_name())) {
                 Ok(Ok((x, bad))) => {
@@ -459,7 +439,13 @@ pub fn run(args: &[String]) -> Result<(), String> {
             now = DEFAULTS;
         }
     }
-    let text = format!("# Written by `speedydb tune`. Changes speed only, never answers. Edit or delete freely.\ncpu = {}\ncpus = {}\n{}", cpu_name(), cpus(), now.lines());
+    let h = crate::hw::info();
+    let st = crate::hw::storage_of(&dir);
+    let text = format!(
+        "# Written by `speedydb tune`. Changes speed only, never answers. Edit or delete freely.\n\
+         cpu = {}\ncpus = {}\nsimd = {}\nl2_kb = {}\nl3_mb = {}\nstorage = {}\n{}",
+        cpu_name(), cpus(), h.simd.tier.as_str(), h.l2_bytes / 1024, h.l3_bytes / (1024 * 1024), st.kind.as_str(), now.lines()
+    );
     println!("\n{}", now.lines().trim_end());
     match path() {
         Some(p) if !dry => {

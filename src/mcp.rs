@@ -71,7 +71,7 @@ fn quoted(name: &str) -> String {
 }
 
 fn ask(db: &SqlEngine, sql: &str) -> Result<SqlOutput, String> {
-    db.execute(sql, Role::Reader).map_err(|e| match e {
+    db.execute_from("mcp", sql, Role::Reader).map_err(|e| match e {
         SqlError::Forbidden(_) => "only reading is possible here: SELECT, WITH or EXPLAIN".into(),
         SqlError::Failed(m) => m,
     })

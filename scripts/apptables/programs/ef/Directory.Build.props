@@ -1,0 +1,8 @@
+<Project>
+  <PropertyGroup>
+    <A4>$(SPEEDYDB_A4)</A4>
+    <BaseIntermediateOutputPath>$(A4)/ef/obj/</BaseIntermediateOutputPath>
+    <BaseOutputPath>$(A4)/ef/bin/</BaseOutputPath>
+    <RestorePackagesPath>$(A4)/nuget</RestorePackagesPath>
+  </PropertyGroup>
+</Project>

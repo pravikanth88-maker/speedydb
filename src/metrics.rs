@@ -211,8 +211,8 @@ pub fn process_memory_mb() -> Option<(u64, u64)> {
     }
     #[link(name = "kernel32")]
     unsafe extern "system" {
-        fn GetCurrentProcess() -> isize;
-        fn K32GetProcessMemoryInfo(process: isize, counters: *mut Counters, cb: u32) -> i32;
+        fn GetCurrentProcess() -> *mut std::ffi::c_void;
+        fn K32GetProcessMemoryInfo(process: *mut std::ffi::c_void, counters: *mut Counters, cb: u32) -> i32;
     }
     let mut c = Counters { cb: std::mem::size_of::<Counters>() as u32, ..Default::default() };
     // SAFETY: GetCurrentProcess returns a pseudo-handle; `c` is a correctly sized, writable struct.

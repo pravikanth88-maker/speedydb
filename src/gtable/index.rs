@@ -1442,7 +1442,7 @@ pub fn write_dash(path: &Path, c: &IndexCols, granules: &[Granule]) -> Result<()
     let f = f.into_inner().map_err(|e| e.to_string())?;
     crate::format::sync_or_defer(&f, path).map_err(io)?;
     drop(f);
-    std::fs::rename(&tmp, path).map_err(io)?;
+    crate::storage::disk::rename(&tmp, path).map_err(io)?;
     Ok(())
 }
 
@@ -1551,8 +1551,8 @@ impl DashWriter {
         let f = f.into_inner().map_err(|e| e.to_string())?;
         crate::format::sync_or_defer(&f, &self.path).map_err(io)?;
         drop(f);
-        let _ = std::fs::remove_file(&self.blocks_path);
-        std::fs::rename(&tmp, &self.path).map_err(io)?;
+        let _ = crate::storage::disk::remove_file(&self.blocks_path);
+        crate::storage::disk::rename(&tmp, &self.path).map_err(io)?;
         Ok(())
     }
 }
@@ -1560,7 +1560,7 @@ impl DashWriter {
 impl Drop for DashWriter {
     fn drop(&mut self) {
         // After `finish` the side file is gone already; after an error it is not needed.
-        let _ = std::fs::remove_file(&self.blocks_path);
+        let _ = crate::storage::disk::remove_file(&self.blocks_path);
     }
 }
 
@@ -2114,7 +2114,7 @@ impl DashPart {
                     return Ok(());
                 }
                 _ => {
-                    let _ = std::fs::remove_file(&pp);
+                    let _ = crate::storage::disk::remove_file(&pp);
                 }
             }
         }
@@ -2135,7 +2135,7 @@ impl DashPart {
             PathBuf::from(s)
         };
         write_dash(&tmp, &c, &build_granules(&c))?;
-        std::fs::rename(&tmp, &pp).map_err(|e| format!("{}: {e}", pp.display()))?;
+        crate::storage::disk::rename(&tmp, &pp).map_err(|e| format!("{}: {e}", pp.display()))?;
         let d = DashPart::open(&pp)?;
         if d.rows != self.rows {
             return Err("projection row count differs".into());
@@ -4138,7 +4138,7 @@ pub fn write_dash_v1(path: &Path, c: &IndexCols, granules: &[Granule]) -> Result
     let f = f.into_inner().map_err(|e| e.to_string())?;
     crate::format::sync_or_defer(&f, path).map_err(io)?;
     drop(f);
-    std::fs::rename(&tmp, path).map_err(io)?;
+    crate::storage::disk::rename(&tmp, path).map_err(io)?;
     Ok(())
 }
 

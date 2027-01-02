@@ -1,8 +1,8 @@
 # Plan: SpeedyDB as the database behind an application
 
 Asked for by the maintainer on 31 December 2026: after the Windows benchmarks, close every gap an ordinary
-business application would hit, so that SpeedyDB can one day take PostgreSQL's place. **Status: planned,
-no code yet.**
+business application would hit, so that SpeedyDB can one day take PostgreSQL's place. **Status: A1 to A8
+built and merged into `v2` on 1 January 2027; the table below is how it was before.**
 
 ## Where it stands (tried on a server, 31 December 2026)
 

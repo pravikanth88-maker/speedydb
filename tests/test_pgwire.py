@@ -2,6 +2,9 @@
 row limits, results in pieces, errors, transactions, cancelling, and DBeaver's own questions
 about the system."""
 
+import base64
+import hashlib
+import hmac
 import os
 import re
 import socket
@@ -22,6 +25,28 @@ def quoted(s):
     return "'" + s.replace("'", "''") + "'"
 
 
+def prove(c, password, nonce="abcdefghijkl"):
+    """The client's side of SASL SCRAM-SHA-256 (RFC 7677)."""
+    mac = lambda k, m: hmac.digest(k, m, "sha256")
+    assert c.msg() == (b"R", struct.pack(">I", 10) + b"SCRAM-SHA-256\0\0")
+    hello = f"n=,r={nonce}"
+    c.send(b"p", b"SCRAM-SHA-256\0" + struct.pack(">I", len(hello) + 3) + b"n,," + hello.encode())
+    k, m = c.msg()
+    assert (k, m[:4]) == (b"R", struct.pack(">I", 11))
+    said = m[4:].decode()
+    r, s, i = (x.split("=", 1)[1] for x in said.split(","))
+    assert r.startswith(nonce) and len(r) > len(nonce)
+    salted = hashlib.pbkdf2_hmac("sha256", password.encode(), base64.b64decode(s), int(i))
+    key = mac(salted, b"Client Key")
+    message = f"{hello},{said},c=biws,r={r}".encode()
+    proof = bytes(a ^ b for a, b in zip(key, mac(hashlib.sha256(key).digest(), message)))
+    c.send(b"p", f"c=biws,r={r},p={base64.b64encode(proof).decode()}".encode())
+    k, m = c.msg()
+    if k == b"E":
+        raise PgError(m)
+    assert m == struct.pack(">I", 12) + b"v=" + base64.b64encode(mac(mac(salted, b"Server Key"), message))
+
+
 class PgError(Exception):
     def __init__(self, body):
         f = {x[:1].decode(): x[1:].decode() for x in body.split(b"\0") if x}
@@ -39,8 +64,7 @@ class Pg:
         assert self.f.read(1) == b"N"
         p = struct.pack(">I", 196608) + b"user\0tester\0database\0speedydb\0application_name\0test\0\0"
         self.s.sendall(struct.pack(">I", len(p) + 4) + p)
-        assert self.msg() == (b"R", struct.pack(">I", 3))
-        self.send(b"p", token.encode() + b"\0")
+        prove(self, token)
         self.params, self.key, self.notices = {}, None, []
         for t, b in self.until():
             if t == b"S":
@@ -387,14 +411,20 @@ def test_dbeaver_grid_edits(pg):
 
 
 def test_nothing_accepted_and_ignored(pg):
-    """A key, rule, default or row lock that is not kept is refused, and no table is left behind."""
-    for cols in ("id BIGINT PRIMARY KEY", "id BIGINT UNIQUE", "id BIGINT, PRIMARY KEY (id)", "id BIGINT, UNIQUE (id)", "id BIGINT DEFAULT 5",
-                 "id BIGINT CHECK (id > 0)", "id BIGINT REFERENCES trades(id)"):
-        for temporary in ("", "TEMPORARY "):
-            if temporary and "DEFAULT" in cols:
-                continue
-            with pytest.raises(PgError, match="not enforced yet"):
-                pg.q(f"CREATE {temporary}TABLE ruled (at TIMESTAMP NOT NULL, {cols})")
+    """A rule or row lock is kept or refused, never accepted and forgotten."""
+    pg.q("CREATE TABLE ruled (id BIGINT PRIMARY KEY, code TEXT UNIQUE, n BIGINT DEFAULT 5 CHECK (n > 0), at TIMESTAMP)")
+    pg.q("INSERT INTO ruled (id, code) VALUES (1, 'a')")
+    for sql, state in (("INSERT INTO ruled (id) VALUES (1)", "23505"), ("INSERT INTO ruled (id, code) VALUES (2, 'a')", "23505"),
+                       ("INSERT INTO ruled (code) VALUES ('b')", "23502"), ("INSERT INTO ruled (id, n) VALUES (2, 0)", "23514")):
+        with pytest.raises(PgError, match=state):
+            pg.q(sql)
+    assert pg.q("SELECT id, code, n FROM ruled") == [["1", "a", "5"]]
+    pg.q("DROP TABLE ruled")
+    # a column table (WITH ..) and a temporary one keep no such rules
+    for sql in ("CREATE TABLE ruled (at TIMESTAMP NOT NULL, id BIGINT PRIMARY KEY) WITH (time = 'at')", "CREATE TEMPORARY TABLE ruled (id BIGINT PRIMARY KEY)",
+                "CREATE TABLE ruled (id BIGINT PRIMARY KEY, t BIGINT REFERENCES trades(id))"):
+        with pytest.raises(PgError, match="keeps no|not enforced yet|not supported yet|no application table"):
+            pg.q(sql)
     with pytest.raises(PgError):
         pg.q("SELECT * FROM ruled")
     for lock in ("FOR UPDATE", "FOR SHARE"):

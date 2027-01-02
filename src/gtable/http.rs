@@ -340,6 +340,7 @@ pub fn install(tables: &Tables, sql: &crate::sql::SqlEngine, t: Arc<GTable>) -> 
     sql.register_provider(&t.name, Arc::new(super::sql::GTableProvider { table: t.clone() }))?;
     t.start_background();
     tables.map.write().unwrap().insert(t.name.clone(), t);
+    super::txn::changed();
     Ok(())
 }
 
@@ -371,7 +372,20 @@ pub fn spec_from_options(schema: &datafusion::arrow::datatypes::Schema, options:
                 spec.unique = true;
             }
             "partition" => spec.partition = super::Period::parse(v)?,
-            _ => return Err(format!("unknown table option {k:?} (time, value, group, bloom, ngram, pin, ttl, dedup, primary_key, partition)")),
+            "replace_key" => {
+                let ks = list(v);
+                if ks.is_empty() {
+                    return Err("replace_key needs at least one column".into());
+                }
+                spec.replace_key = Some(ks);
+            }
+            "version" => {
+                let ver = v.trim();
+                if !ver.is_empty() {
+                    spec.version = Some(ver.to_string());
+                }
+            }
+            _ => return Err(format!("unknown table option {k:?} (time, value, group, bloom, ngram, pin, ttl, dedup, primary_key, partition, replace_key, version)")),
         }
     }
     let fields = schema.fields();
@@ -404,6 +418,7 @@ impl crate::sql::DurableCatalog for SqlCatalog {
             return Err("table names are letters, digits and _".into());
         }
         let root = self.tables.data_dir.as_ref().ok_or("durable tables need --data-dir")?;
+        super::txn::may_write()?;
         let spec = spec_from_options(&schema, options)?;
         let dir = root.join(name);
         if dir.exists() {
@@ -421,7 +436,8 @@ impl crate::sql::DurableCatalog for SqlCatalog {
                 return Err(e);
             }
         };
-        install(&self.tables, engine, t)
+        install(&self.tables, engine, t)?;
+        super::txn::confirmed()
     }
 
     fn has(&self, name: &str) -> bool {
@@ -468,7 +484,8 @@ impl crate::sql::DurableCatalog for SqlCatalog {
         })();
         self.tables.changes.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
         *self.tables.changing.write().unwrap() = None;
-        done
+        done?;
+        super::txn::confirmed()
     }
 
     fn changes(&self) -> u64 {
@@ -487,7 +504,9 @@ impl crate::sql::DurableCatalog for SqlCatalog {
         if t.dir.parent() != Some(root.as_path()) {
             return Err(format!("table {name} was given on the command line ({}); stop the server and remove it there", t.dir.display()));
         }
+        super::txn::may_write()?;
         self.tables.map.write().unwrap().remove(name);
+        super::txn::changed();
         engine.deregister(name)?;
         // wait for queries and background work to let go (they hold the table), so its WAL is
         // closed before the directory moves (Windows cannot move open files)
@@ -511,7 +530,7 @@ impl crate::sql::DurableCatalog for SqlCatalog {
         let _ = crate::format::fsync_dir(root);
         crate::fault::crash("drop_renamed");
         let _ = std::fs::remove_dir_all(&to);
-        Ok(())
+        super::txn::confirmed()
     }
 }
 

@@ -18,7 +18,7 @@ import urllib.request
 import pytest
 
 from spdb_testutil import find_binary
-from test_pgwire import Pg, PgError
+from test_pgwire import Pg, PgError, prove
 
 BIN = find_binary()
 
@@ -100,8 +100,7 @@ class SecurePg(Pg):
         self.notices = []
         p = struct.pack(">I", 196608) + b"user\0tester\0database\0speedydb\0\0"
         self.s.sendall(struct.pack(">I", len(p) + 4) + p)
-        assert self.msg()[0] == b"R"
-        self.send(b"p", server.token.encode() + b"\0")
+        prove(self, server.token)
         self.until()
 
 

@@ -2,17 +2,27 @@
 #[global_allocator]
 static GLOBAL: mimalloc::MiMalloc = mimalloc::MiMalloc;
 
+mod audit;
+mod backup;
 mod catalog;
+mod ch_http;
+mod copy;
 mod fault;
 mod encoding;
 mod format;
 mod gtable;
 #[cfg(feature = "gpu")]
 mod gpu;
+mod hw;
 mod mcp;
 mod metrics;
+mod migrate;
+mod mirror;
 mod net;
 mod pgwire;
+mod plpg;
+mod repl;
+mod rows;
 mod server;
 mod spb;
 mod sql;
@@ -39,7 +49,8 @@ fn json_str(s: &str) -> String {
     out
 }
 
-/// `--table name=path` flags (repeatable): general-schema tables registered next to `t`.
+/// `--table name=path` flags (repeatable) and `--table-dir <dir>` (registers every table
+/// subdirectory containing `.spb`, `.vortex`, `.parquet`, or `.csv` files under its folder name).
 fn table_flags(args: &[String]) -> Result<Vec<(String, std::path::PathBuf)>, String> {
     let mut out = Vec::new();
     for w in args.windows(2) {
@@ -52,6 +63,24 @@ fn table_flags(args: &[String]) -> Result<Vec<(String, std::path::PathBuf)>, Str
                 return Err(format!("--table name {name:?}: use letters, digits and _"));
             }
             out.push((name.to_string(), std::path::PathBuf::from(path)));
+        } else if w[0] == "--table-dir" {
+            let root = std::path::Path::new(&w[1]);
+            let rd = std::fs::read_dir(root).map_err(|e| format!("--table-dir {}: {e}", root.display()))?;
+            let mut entries: Vec<_> = rd.flatten().collect();
+            entries.sort_by_key(|e| e.file_name());
+            for e in entries {
+                let p = e.path();
+                if !p.is_dir() {
+                    continue;
+                }
+                let name = e.file_name().to_string_lossy().to_string();
+                let ok = !name.is_empty()
+                    && name.chars().all(|c| c.is_ascii_alphanumeric() || c == '_')
+                    && !name.starts_with(|c: char| c.is_ascii_digit());
+                if ok && !out.iter().any(|x| x.0 == name) {
+                    out.push((name, p));
+                }
+            }
         }
     }
     Ok(out)
@@ -59,9 +88,35 @@ fn table_flags(args: &[String]) -> Result<Vec<(String, std::path::PathBuf)>, Str
 
 #[cfg(feature = "vortex")]
 fn register_tables(engine: &sql::SqlEngine, args: &[String]) -> Result<(), String> {
-    for (name, path) in table_flags(args)? {
-        let kind = engine.register_files(&name, &path)?;
-        eprintln!("table {name}: {} ({kind:?})", path.display());
+    let flags = table_flags(args)?;
+    let quiet = flags.len() > 20;
+    let mut mounted = 0usize;
+    for (name, path) in &flags {
+        if sql::files::detect_kind(path).is_err() {
+            continue;
+        }
+        let kind = engine.register_files(name, path)?;
+        // Record real SPB footer rows + on-disk bytes for ClickHouse `system.tables`.
+        if kind == sql::files::FileKind::Spb && path.is_dir() {
+            let bytes: u64 = std::fs::read_dir(path)
+                .into_iter()
+                .flatten()
+                .flatten()
+                .filter_map(|e| e.metadata().ok().map(|m| m.len()))
+                .sum();
+            let rows = spb::table::part_paths(path)
+                .and_then(|ps| spb::table::SpbTable::open_in(Some(path), &ps))
+                .map(|t| t.rows())
+                .unwrap_or(0);
+            ch_http::record_table_stats(name, rows, bytes);
+        }
+        mounted += 1;
+        if !quiet {
+            eprintln!("table {name}: {} ({kind:?})", path.display());
+        }
+    }
+    if quiet {
+        eprintln!("mounted {mounted} table(s) from --table / --table-dir");
     }
     Ok(())
 }
@@ -279,6 +334,8 @@ fn run_serve(args: &[String]) -> Result<(), String> {
     let mut gtable_args: Vec<String> = Vec::new();
     let mut data_dir: Option<std::path::PathBuf> = None;
     let mut durable_tables = true;
+    let mut standby_of: Option<String> = None;
+    let mut standby_cert: Option<std::path::PathBuf> = None;
     let mut i = if file.is_some() { 1 } else { 0 };
     while i < args.len() {
         match args[i].as_str() {
@@ -351,6 +408,14 @@ fn run_serve(args: &[String]) -> Result<(), String> {
                 durable_tables = false;
                 i += 1;
             }
+            "--standby-cert" => {
+                standby_cert = Some(args.get(i + 1).ok_or("--standby-cert requires the main server's certificate (PEM file)")?.into());
+                i += 2;
+            }
+            "--standby-of" => {
+                standby_of = Some(args.get(i + 1).ok_or("--standby-of requires host:port")?.clone());
+                i += 2;
+            }
             "--simulate-ingest" => {
                 let r = args
                     .get(i + 1)
@@ -363,7 +428,7 @@ fn run_serve(args: &[String]) -> Result<(), String> {
                 simulate = Some(r);
                 i += 2;
             }
-            "--table" => i += 2,  // read by register_tables
+            "--table" | "--table-dir" => i += 2,  // read by register_tables
             other => return Err(format!("unknown serve flag: {other}\n{USAGE}")),
         }
     }
@@ -429,10 +494,29 @@ fn run_serve(args: &[String]) -> Result<(), String> {
     };
     let engine = sql::SqlEngine::new(sql_memory_mb())?;
     register_tables(&engine, args)?;
-    let db = std::sync::Arc::new(engine);
+    let db = engine.share();
     // General tables: opened (recovering parts + WAL), adopted (a directory of Vortex files) or
     // created from a schema; each is queryable by SQL under its name.
     let tables = std::sync::Arc::new(gtable::Tables { data_dir: data_dir.clone(), durable: durable_tables, ..Default::default() });
+    let peer = match (&standby_of, &data_dir) {
+        (Some(a), Some(_)) => Some(mirror::Peer::new(a, auth.token_of(catalog::Role::Admin).ok_or("--standby-of needs the main server's admin token in --token-file")?, standby_cert.as_deref())?),
+        (Some(_), None) => return Err("--standby-of needs --data-dir".into()),
+        _ => None,
+    };
+    let marked = |n: &str| data_dir.as_ref().is_some_and(|d| d.join(n).exists());
+    if peer.is_none() && marked(repl::STANDBY_FILE) {
+        return Err("this directory is a standby's: start it with --standby-of, or make it the main server with `speedydb promote`".into());
+    }
+    // a standby with a copy from the main server reads that, not tables of its own directory
+    let mirrored = match (&peer, &data_dir) {
+        (Some(p), Some(d)) => mirror::prepare(d, p, standby_cert.as_deref())?,
+        (None, Some(d)) => {
+            mirror::forget(d);
+            let _ = std::fs::remove_file(d.join(mirror::RESTORED));
+            false
+        }
+        _ => false,
+    };
     let mut to_open: Vec<(String, std::path::PathBuf, Option<gtable::Spec>, Option<datafusion::arrow::datatypes::SchemaRef>)> = Vec::new();
     if let Some(f) = file {
         // The .spdb file as general table `t` (its spec and schema are in the table directory).
@@ -443,7 +527,7 @@ fn run_serve(args: &[String]) -> Result<(), String> {
         let spec = if spec.time.is_empty() && spec.bloom.is_empty() && spec.ngram.is_empty() { None } else { Some(spec) };
         to_open.push((name, dir, spec, schema));
     }
-    if let Some(root) = &data_dir {
+    if let Some(root) = data_dir.as_ref().filter(|_| !mirrored) {
         // tables made earlier with POST /t/<name>/create
         if let Ok(rd) = std::fs::read_dir(root) {
             for e in rd.flatten() {
@@ -466,10 +550,51 @@ fn run_serve(args: &[String]) -> Result<(), String> {
         println!("Table {name}: {} rows from {} in {} ms ({} parts, {} in the tail)", t.snapshot().rows(), dir.display(), t0.elapsed().as_millis(), t.part_count(), t.tail_rows());
         gtable::http::install(&tables, &db, t)?;
     }
+    if let Some(root) = &data_dir {
+        let store = rows::Store::open(&root.join("rows"))?;
+        store.checkpoint_every(std::env::var("SPEEDYDB_ROWS_CHECKPOINT_MB").ok().and_then(|v| v.parse().ok()).unwrap_or(64));
+        let epoch = repl::read_epoch(root);
+        let is_standby = peer.is_some() || root.join(mirror::REPLACED).exists();
+        if peer.is_none() && is_standby {
+            eprintln!("This server was replaced by a promoted standby: it is read-only. Start it with --standby-of to follow the new main server.");
+        }
+        db.repl.epoch.store(epoch, std::sync::atomic::Ordering::SeqCst);
+        db.repl.is_standby.store(is_standby, std::sync::atomic::Ordering::SeqCst);
+        db.repl.sync_enabled.store(repl::sync_standby_enabled(), std::sync::atomic::Ordering::SeqCst);
+        db.repl.had_standby.store(root.join("HAD_STANDBY").exists(), std::sync::atomic::Ordering::SeqCst);
+        db.repl.record_primary_lsn(store.visible());
+        store.read_only.store(is_standby, std::sync::atomic::Ordering::SeqCst);
+        let wait = std::time::Duration::from_secs(10);
+        let r = db.repl.clone();
+        let _ = store.confirm.set(Box::new(move |at| r.wait_for_sync(at, wait)));
+        let r = db.repl.clone();
+        let list = std::sync::Arc::downgrade(&tables);
+        let _ = store.columns.set(Box::new(move || list.upgrade().map(|t| t.moment()).unwrap_or_default()));
+        let _ = store.standby_has.set(Box::new(move || {
+            let known = !r.is_standby() && r.had_standby.load(std::sync::atomic::Ordering::SeqCst);
+            known.then(|| r.standby_lsn.load(std::sync::atomic::Ordering::SeqCst))
+        }));
+        let (r, q) = (db.repl.clone(), db.repl.clone());
+        let _ = gtable::txn::SYNC.set(gtable::txn::Sync { may: Box::new(move || r.may_write()), has: Box::new(move |cols| q.wait_for_columns(cols, wait)) });
+        if repl::sync_standby_enabled() {
+            println!("SPEEDYDB_SYNC_STANDBY: a change is confirmed when the standby has it too");
+        }
+        if peer.is_none() && !is_standby {
+            mirror::fence_old(root.clone(), auth.token_of(catalog::Role::Admin).unwrap_or("").to_string(), epoch);
+        }
+        db.set_rows(store.clone())?;
+        if let Some(p) = peer {
+            mirror::Follower::new(root.clone(), p, store, db.repl.clone(), tables.clone(), db.clone()).start()?;
+        }
+    }
     // materialized views, once every table is open (before ingest or SQL can reach them)
-    let views = db.reattach_views()?;
+    let views = db.renew_views()?;
     if views > 0 {
         println!("Materialized views: {views} attached");
+    }
+    let saved_views = db.load_saved_views();
+    if saved_views > 0 {
+        println!("Saved SQL views: {saved_views} restored");
     }
     if let Some(p) = pg_port {
         // beyond this computer only with encryption
@@ -596,10 +721,56 @@ fn main() {
             }
             println!("{}", gpu::describe());
         }
+        Some("hw") => {
+            if let Err(e) = hw::run(&args[1..]) {
+                eprintln!("error: {e}");
+                std::process::exit(2);
+            }
+        }
         Some("tune") => {
             if let Err(e) = tune::run(&args[1..]) {
                 eprintln!("error: {e}");
                 std::process::exit(2);
+            }
+        }
+        Some("backup-check") => {
+            let Some(dir) = args.get(1) else {
+                eprintln!("usage: speedydb backup-check <dir>");
+                std::process::exit(2);
+            };
+            match backup::backup_check(Path::new(dir)) {
+                Ok(text) => println!("{text}"),
+                Err(e) => {
+                    eprintln!("error: {e}");
+                    std::process::exit(2);
+                }
+            }
+        }
+        Some("restore") => {
+            let (Some(bk), Some(dst)) = (args.get(1), args.get(2)) else {
+                eprintln!("usage: speedydb restore <backup> <new_dir> [--to 'YYYY-MM-DD HH:MM:SSZ']");
+                std::process::exit(2);
+            };
+            let to = args[3..].windows(2).find(|w| w[0] == "--to").map(|w| w[1].as_str());
+            match backup::restore(Path::new(bk), Path::new(dst), to) {
+                Ok(text) => println!("{text}"),
+                Err(e) => {
+                    eprintln!("error: {e}");
+                    std::process::exit(2);
+                }
+            }
+        }
+        Some("promote") => {
+            let Some(dir) = args.get(1) else {
+                eprintln!("usage: speedydb promote <data_dir>");
+                std::process::exit(2);
+            };
+            match repl::promote(Path::new(dir)) {
+                Ok(text) => println!("{text}"),
+                Err(e) => {
+                    eprintln!("error: {e}");
+                    std::process::exit(2);
+                }
             }
         }
         Some("serve") => {
@@ -683,6 +854,13 @@ fn main() {
                 std::process::exit(2);
             }
         }
+        #[cfg(feature = "vortex")]
+        Some("migrate") => {
+            if let Err(e) = migrate::run(&args[1..]) {
+                eprintln!("error: {e}");
+                std::process::exit(2);
+            }
+        }
         Some("text-order") => {
             // speedydb text-order <table_dir>: writes the sort order of each text dictionary
             // that has none (tables imported before the import wrote them).
@@ -731,7 +909,7 @@ fn main() {
             }
         }
         _ => {
-            eprintln!("usage: speedydb <serve|sql|sql-batch|import|import-spdb|spb-index|tune|token> ... (each prints its own usage)");
+            eprintln!("usage: speedydb <serve|sql|sql-batch|import|import-spdb|migrate|spb-index|hw|tune|token> ... (each prints its own usage)");
             std::process::exit(2);
         }
     }

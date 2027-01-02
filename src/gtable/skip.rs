@@ -243,7 +243,7 @@ pub fn remove_for(file: &Path) {
         for e in rd.flatten() {
             let n = e.file_name().to_string_lossy().to_string();
             if n.starts_with(&prefix) && (n.ends_with(".bloom") || n.ends_with(".ngram")) {
-                let _ = std::fs::remove_file(e.path());
+                let _ = crate::storage::disk::remove_file(e.path());
             }
         }
     }
@@ -263,7 +263,7 @@ pub fn save(path: &Path, c: &SkipCol, rows: u64) -> Result<(), String> {
     }
     let tmp = path.with_extension("skip.tmp");
     std::fs::write(&tmp, &b).map_err(|e| format!("{}: {e}", tmp.display()))?;
-    std::fs::rename(&tmp, path).map_err(|e| format!("{}: {e}", path.display()))
+    crate::storage::disk::rename(&tmp, path).map_err(|e| format!("{}: {e}", path.display()))
 }
 
 /// The index at `path`, if it is one for `rows` rows of this kind.

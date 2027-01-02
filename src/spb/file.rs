@@ -461,23 +461,35 @@ impl Writer {
             f.push(0);
         }
         self.block_rows.iter().for_each(|r| f.extend_from_slice(&r.to_le_bytes()));
-        entries.iter().for_each(|e| e.expect("every column of every block").put(&mut f));
+        let mut uses_zstd = false;
+        let ncols = self.kinds.len();
+        entries.iter().enumerate().for_each(|(idx, e)| {
+            let e = e.expect("every column of every block");
+            e.put(&mut f);
+            let k = self.kinds[idx % ncols];
+            // Detect ClickHouse-style ZSTD blocks so older readers reject cleanly by version.
+            if (k == Kind::Float && e.enc == FLOAT_ZSTD) || (k == Kind::Text && e.bits == text::ZSTD) {
+                uses_zstd = true;
+            }
+        });
         let foot = self.put(&f.clone())?;
         let mut tail = Vec::with_capacity(32);
         tail.extend_from_slice(&foot.to_le_bytes());
         tail.extend_from_slice(&(f.len() as u64).to_le_bytes());
         tail.extend_from_slice(&crc32fast::hash(&f).to_le_bytes());
-        let new = self.schema.fields().iter().any(|f| decimal(f.data_type()).is_some() || kind_of(f.data_type()) == Some(Kind::Nested));
+        let new = uses_zstd || self.schema.fields().iter().any(|f| decimal(f.data_type()).is_some() || kind_of(f.data_type()) == Some(Kind::Nested));
         tail.extend_from_slice(&(if new { VERSION } else { VERSION_PLAIN }).to_le_bytes());
         tail.extend_from_slice(TAIL);
         self.file.write_all(&tail).map_err(|e| e.to_string())?;
         let bytes = self.at + 32;
         let file = self.file.into_inner().map_err(|e| e.to_string())?;
         if sync {
+            crate::storage::disk::written(&self.tmp);
             file.sync_all().map_err(|e| e.to_string())?;
+            crate::storage::disk::synced(&self.tmp);
         }
         drop(file);
-        std::fs::rename(&self.tmp, &self.path).map_err(|e| format!("{}: {e}", self.path.display()))?;
+        crate::storage::disk::rename(&self.tmp, &self.path).map_err(|e| format!("{}: {e}", self.path.display()))?;
         if let Some(dir) = self.path.parent().filter(|_| sync) {
             crate::format::fsync_dir(dir).map_err(|e| e.to_string())?;
         }
@@ -491,11 +503,13 @@ fn encode_blocks() -> usize {
     *N.get_or_init(|| std::env::var("SPEEDYDB_SPB_ENCODE_BLOCKS").ok().and_then(|v| v.parse().ok()).unwrap_or(rayon::current_num_threads() / 2).clamp(1, 8))
 }
 
-/// A float block's encoding (`Entry::enc`): raw little-endian values, or ALP (doubles only).
+/// A float block's encoding (`Entry::enc`): raw little-endian values, ALP (f32/f64), or
+/// byte-shuffled/XOR-delta + ZSTD (f32/f64).
 pub const FLOAT_RAW: u8 = 0;
 pub const FLOAT_ALP: u8 = 1;
+pub const FLOAT_ZSTD: u8 = 2;
 
-/// SPEEDYDB_SPB_ALP=off writes doubles raw (for comparisons); files with either are read.
+/// SPEEDYDB_SPB_ALP=off writes floats raw (for comparisons); files with either are read.
 fn alp_enabled() -> bool {
     static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
     *ON.get_or_init(|| !matches!(std::env::var("SPEEDYDB_SPB_ALP").as_deref(), Ok("off") | Ok("0")))
@@ -535,18 +549,41 @@ pub(super) fn encode_col(a: &dyn Array, kind: Kind) -> ColBlock {
                 DataType::Float32 => {
                     let v = a.as_primitive::<Float32Type>();
                     let mm = minmax_f((0..v.len()).filter(|&i| v.is_valid(i)).map(|i| v.value(i) as f64));
-                    (v.values().iter().flat_map(|x| x.to_le_bytes()).collect::<Vec<u8>>(), mm)
+                    // decimals at heart: ALP, else XOR/byte-shuffle + ZSTD (raw when neither saves enough)
+                    match alp_enabled().then(|| super::alp::encode_f32(v.values())).flatten() {
+                        Some(p) => {
+                            entry.enc = FLOAT_ALP;
+                            (p, mm)
+                        }
+                        None => match text::zstd_enabled().then(|| super::alp::encode_f32_zstd(v.values())).flatten() {
+                            Some(p) => {
+                                entry.enc = FLOAT_ZSTD;
+                                (p, mm)
+                            }
+                            None => (v.values().iter().flat_map(|x| x.to_le_bytes()).collect::<Vec<u8>>(), mm),
+                        },
+                    }
                 }
                 _ => {
                     let v = a.as_primitive::<Float64Type>();
-                    let mm = minmax_f((0..v.len()).filter(|&i| v.is_valid(i)).map(|i| v.value(i)));
-                    // decimals at heart: ALP (raw when it does not save a tenth)
+                    let mm = if v.null_count() == 0 {
+                        super::simd::minmax_f64(v.values())
+                    } else {
+                        minmax_f((0..v.len()).filter(|&i| v.is_valid(i)).map(|i| v.value(i)))
+                    };
+                    // decimals at heart: ALP, else XOR/byte-shuffle + ZSTD (raw when neither saves enough)
                     match alp_enabled().then(|| super::alp::encode(v.values())).flatten() {
                         Some(p) => {
                             entry.enc = FLOAT_ALP;
                             (p, mm)
                         }
-                        None => (v.values().iter().flat_map(|x| x.to_le_bytes()).collect::<Vec<u8>>(), mm),
+                        None => match text::zstd_enabled().then(|| super::alp::encode_f64_zstd(v.values())).flatten() {
+                            Some(p) => {
+                                entry.enc = FLOAT_ZSTD;
+                                (p, mm)
+                            }
+                            None => (v.values().iter().flat_map(|x| x.to_le_bytes()).collect::<Vec<u8>>(), mm),
+                        },
                     }
                 }
             };
@@ -694,6 +731,7 @@ impl Source {
             use std::os::fd::AsRawFd;
             let ptr = unsafe { libc::mmap(std::ptr::null_mut(), len, libc::PROT_READ, libc::MAP_PRIVATE, file.as_raw_fd(), 0) };
             if ptr != libc::MAP_FAILED {
+                crate::hw::advise_hugepage(ptr, len);
                 // the read-ahead helpers' own handle, with the kernel's read-around off: they
                 // read exactly the stretches asked for (a separate open file, so the mapping's
                 // own faults keep their usual behaviour)
@@ -1625,6 +1663,12 @@ pub(super) fn decode_col(dt: &DataType, kind: Kind, enc: u8, bits: u8, nulls: Op
             let w = dt.primitive_width()?;
             let buf = if enc == FLOAT_ALP && w == 8 {
                 Buffer::from_vec(super::alp::decode(p, rows)?)
+            } else if enc == FLOAT_ALP && w == 4 {
+                Buffer::from_vec(super::alp::decode_f32(p, rows)?)
+            } else if enc == FLOAT_ZSTD && w == 8 {
+                Buffer::from_vec(super::alp::decode_f64_zstd(p, rows)?)
+            } else if enc == FLOAT_ZSTD && w == 4 {
+                Buffer::from_vec(super::alp::decode_f32_zstd(p, rows)?)
             } else if enc != FLOAT_RAW || p.len() != rows * w {
                 return None;
             } else if w == 4 {

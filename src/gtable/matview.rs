@@ -278,7 +278,7 @@ pub async fn create(ctx: &SessionContext, engine: &crate::sql::SqlEngine, tables
     };
     let src_name = scan.table_name.table().to_string();
     let src = tables.get(&src_name).ok_or_else(|| format!("materialized views read a durable table; {src_name} is not one"))?;
-    if src.dir.parent() != Some(root.as_path()) {
+    if super::txn::db_dir(&src.dir) != root {
         return Err(format!("{src_name} was given on the command line: views need tables made in --data-dir (one transaction log)"));
     }
     if src.name.ends_with("__mv") {
@@ -404,12 +404,12 @@ pub async fn create(ctx: &SessionContext, engine: &crate::sql::SqlEngine, tables
         None if backfill => {
             let dir = root.join(&bname);
             if dir.exists() {
-                std::fs::remove_dir_all(&dir).map_err(e2s)?; // a create that crashed before its spec
+                crate::storage::disk::remove_dir_all(&dir).map_err(e2s)?; // a create that crashed before its spec
             }
             // the first partial column as the index's value (a general table needs one)
             let spec = Spec { time: "__ts".into(), values: vec![schema.field(1 + key_names.len()).name().clone()], ..Default::default() };
             let t = GTable::open(&bname, &dir, Some(spec), Some(schema.clone()), tables.durable).inspect_err(|_| {
-                let _ = std::fs::remove_dir_all(&dir);
+                let _ = crate::storage::disk::remove_dir_all(&dir);
             })?;
             super::http::install(tables, engine, t.clone())?;
             t
@@ -437,6 +437,7 @@ pub async fn create(ctx: &SessionContext, engine: &crate::sql::SqlEngine, tables
             return Err(e);
         }
         super::write_atomic(&backing.dir.join("view.sql"), full_sql.as_bytes())?;
+        backing.changed();
     } else {
         src.views.write().unwrap().push(view.clone());
     }
@@ -503,6 +504,21 @@ pub fn drop(ctx: &SessionContext, engine: &crate::sql::SqlEngine, tables: &Table
     let _ = ctx.deregister_table(name);
     engine.drop_durable(&bname)?;
     Ok(true)
+}
+
+/// On a standby, whose tables were opened anew: the views read these.
+pub async fn renew_all(ctx: &SessionContext, engine: &crate::sql::SqlEngine, tables: &Tables) -> Result<usize, String> {
+    let list: Vec<Arc<GTable>> = tables.map.read().unwrap().values().cloned().collect();
+    for t in &list {
+        t.views.write().unwrap().clear();
+        if let Ok(sql) = std::fs::read_to_string(t.dir.join("view.sql"))
+            && let Some((name, _, _)) = parse_create(&sql)
+        {
+            let _ = ctx.deregister_table(name.as_str());
+        }
+    }
+    std::mem::drop(list);
+    reattach_all(ctx, engine, tables).await
 }
 
 /// After startup: every view whose table holds a `view.sql` is attached again (no backfill:

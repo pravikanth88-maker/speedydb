@@ -82,6 +82,30 @@ pub(crate) fn json_escape(s: &str) -> String {
     o
 }
 
+impl ServerState {
+    /// A promoted standby took this server's place: no more writes, also after a restart.
+    fn replaced(&self) {
+        if let Some(s) = self.sql.rows_store() {
+            s.read_only.store(true, Ordering::SeqCst);
+        }
+        self.sql.repl.is_standby.store(true, Ordering::SeqCst);
+        if let Some(d) = &self.tables.data_dir
+            && let Err(e) = std::fs::write(d.join(crate::mirror::REPLACED), b"")
+        {
+            eprintln!("could not note that this server was replaced: {e}");
+        }
+        eprintln!("This server was replaced by a promoted standby: it takes no more writes.");
+    }
+
+    fn heard(&self) {
+        if self.sql.repl.heard()
+            && let Some(d) = &self.tables.data_dir
+        {
+            let _ = std::fs::write(d.join("HAD_STANDBY"), b"");
+        }
+    }
+}
+
 fn json_error(msg: &str) -> String {
     format!("{{\"error\":\"{}\"}}", json_escape(msg))
 }
@@ -165,6 +189,11 @@ fn http_resp(stream: &mut Conn, cors: &Option<String>, status: &str, ctype: &str
 
 /// `http_resp` with extra header lines (each ending in CRLF).
 fn http_resp_hdr(stream: &mut Conn, cors: &Option<String>, status: &str, ctype: &str, body: &str, extra: &str) -> std::io::Result<()> {
+    http_resp_bytes(stream, cors, status, ctype, body.as_bytes(), extra)
+}
+
+/// Binary variant of `http_resp_hdr` (with gzip when accepted and >= 1 KiB).
+fn http_resp_bytes(stream: &mut Conn, cors: &Option<String>, status: &str, ctype: &str, body: &[u8], extra: &str) -> std::io::Result<()> {
     LAST_STATUS.set(status.split(' ').next().and_then(|c| c.parse().ok()).unwrap_or(0));
     let cors_hdr = match cors {
         Some(o) => format!(
@@ -174,7 +203,7 @@ fn http_resp_hdr(stream: &mut Conn, cors: &Option<String>, status: &str, ctype: 
     };
     let cors_hdr = cors_hdr + extra;
     if body.len() >= 1024 && ACCEPT_GZIP.get() {
-        if let Some(z) = gzip(body.as_bytes()) {
+        if let Some(z) = gzip(body) {
             let head = format!(
                 "HTTP/1.1 {status}\r\nContent-Type: {ctype}\r\nContent-Encoding: gzip\r\nVary: Accept-Encoding\r\nContent-Length: {}\r\n{cors_hdr}Connection: close\r\n\r\n",
                 z.len()
@@ -184,11 +213,12 @@ fn http_resp_hdr(stream: &mut Conn, cors: &Option<String>, status: &str, ctype: 
             return stream.flush();
         }
     }
-    let resp = format!(
-        "HTTP/1.1 {status}\r\nContent-Type: {ctype}\r\nContent-Length: {}\r\n{cors_hdr}Connection: close\r\n\r\n{body}",
+    let head = format!(
+        "HTTP/1.1 {status}\r\nContent-Type: {ctype}\r\nContent-Length: {}\r\n{cors_hdr}Connection: close\r\n\r\n",
         body.len()
     );
-    stream.write_all(resp.as_bytes())?;
+    stream.write_all(head.as_bytes())?;
+    stream.write_all(body)?;
     stream.flush()
 }
 
@@ -374,20 +404,71 @@ fn handle_http_inner(stream: Conn, state: &Arc<ServerState>, req: &mut Option<(S
         }
     }
 
+    let is_chunked = headers
+        .get("transfer-encoding")
+        .is_some_and(|v| v.to_ascii_lowercase().contains("chunked"));
     let content_len = headers.get("content-length").and_then(|v| v.parse::<usize>().ok()).unwrap_or(0);
     let most = if path.starts_with("/t/") { MAX_TABLE_BODY } else { 4 * 1024 * 1024 };
-    if content_len > most {
-        // (never cut: the rows after the limit would be lost without a word)
-        let mut s = stream;
-        http_resp(&mut s, &None, "413 Content Too Large", "application/json", &json_error(&format!("the request has {content_len} bytes, the limit is {most}: send it in parts")))?;
-        // read on a little, so that the client gets to see the answer
-        let _ = std::io::copy(&mut reader.take(content_len.min(1 << 30) as u64), &mut std::io::sink());
-        return Ok(());
-    }
-    let mut body = vec![0u8; content_len];
-    if content_len > 0 {
-        reader.read_exact(&mut body)?;
-    }
+    let body = if is_chunked {
+        let mut out = Vec::new();
+        loop {
+            let mut size_line = String::new();
+            // (a size line is short: a client sending a long one is cut off)
+            let n = (&mut reader).take(1024).read_line(&mut size_line)?;
+            if n == 0 || !size_line.ends_with('\n') {
+                // the connection ended before the last chunk: nothing of it is run
+                let mut s = stream;
+                return http_resp(&mut s, &None, "400 Bad Request", "application/json", &json_error("the chunked request body ended before its last chunk"));
+            }
+            let hex = size_line.split(';').next().unwrap_or("").trim();
+            let sz = match usize::from_str_radix(hex, 16) {
+                Ok(v) => v,
+                Err(_) => {
+                    let mut s = stream;
+                    return http_resp(&mut s, &None, "400 Bad Request", "application/json", &json_error("bad chunk size"));
+                }
+            };
+            if sz == 0 {
+                // Consume optional trailing headers until blank line.
+                loop {
+                    let mut tr = String::new();
+                    if reader.read_line(&mut tr)? == 0 || tr == "\r\n" || tr == "\n" {
+                        break;
+                    }
+                }
+                break;
+            }
+            if out.len().saturating_add(sz) > most {
+                let mut s = stream;
+                return http_resp(&mut s, &None, "413 Content Too Large", "application/json", &json_error(&format!("chunked request exceeds limit of {most} bytes")));
+            }
+            let start = out.len();
+            out.resize(start + sz, 0);
+            reader.read_exact(&mut out[start..])?;
+            // each chunk ends with CRLF
+            let mut crlf = [0u8; 2];
+            reader.read_exact(&mut crlf)?;
+            if crlf != *b"\r\n" {
+                let mut s = stream;
+                return http_resp(&mut s, &None, "400 Bad Request", "application/json", &json_error("a chunk of the request body does not end with CRLF"));
+            }
+        }
+        out
+    } else {
+        if content_len > most {
+            // (never cut: the rows after the limit would be lost without a word)
+            let mut s = stream;
+            http_resp(&mut s, &None, "413 Content Too Large", "application/json", &json_error(&format!("the request has {content_len} bytes, the limit is {most}: send it in parts")))?;
+            // read on a little, so that the client gets to see the answer
+            let _ = std::io::copy(&mut reader.take(content_len.min(1 << 30) as u64), &mut std::io::sink());
+            return Ok(());
+        }
+        let mut b = vec![0u8; content_len];
+        if content_len > 0 {
+            reader.read_exact(&mut b)?;
+        }
+        b
+    };
     let body_str = String::from_utf8_lossy(&body).to_string();
     let mut out_stream = stream;
 
@@ -418,17 +499,25 @@ fn handle_http_inner(stream: Conn, state: &Arc<ServerState>, req: &mut Option<(S
         return http_resp(&mut out_stream, &cors, "204 No Content", "text/plain", "");
     }
 
+    // ClickHouse HTTP liveness probe (no data, no auth — same role as /health).
+    if method == "GET" && path == "/ping" {
+        return http_resp(&mut out_stream, &cors, "200 OK", "text/plain; charset=UTF-8", "Ok.\n");
+    }
+
     // The dashboard page holds no data and no token, so it is served without auth; every
     // data request it makes carries the reader token the user types in.
-    if method == "GET" && (path == "/" || path == "/dashboard") {
+    if method == "GET" && (path == "/" || path == "/dashboard") && !crate::ch_http::is_ch_request(method, path, &params, &headers) {
         return page_resp(&mut out_stream, DASHBOARD_HTML);
     }
 
     ACCEPT_GZIP.set(headers.get("accept-encoding").is_some_and(|a| a.split(',').any(|e| e.trim().starts_with("gzip"))));
 
     // 3. Authentication: the role (and user) come only from the token.
+    let ch_req = crate::ch_http::is_ch_request(method, path, &params, &headers);
     let ident: Option<(Role, String)> = if is_ws_path(path) {
         params.get("token").and_then(|t| state.auth.identify(t)).map(|(r, u)| (r, u.to_string()))
+    } else if ch_req {
+        crate::ch_http::extract_token(&headers, &params).and_then(|t| state.auth.identify(&t)).map(|(r, u)| (r, u.to_string()))
     } else {
         bearer_token(&headers).and_then(|t| state.auth.identify(t)).map(|(r, u)| (r, u.to_string()))
     };
@@ -436,6 +525,15 @@ fn handle_http_inner(stream: Conn, state: &Arc<ServerState>, req: &mut Option<(S
         return http_resp(&mut out_stream, &cors, "401 Unauthorized", "application/json", &json_error("missing or invalid token"));
     }
     let (role, user) = ident.unwrap_or((Role::Reader, String::new()));
+    if ch_req {
+        // a ClickHouse request is a query like /sql's: the same per-user limit
+        let Some(_slot) = user_slot(&state.user_inflight, &user) else {
+            let r = crate::ch_http::too_many(&format!("user {user} has {} queries running (SPEEDYDB_MAX_QUERIES_PER_USER)", max_user_queries()));
+            return http_resp_bytes(&mut out_stream, &cors, r.status, r.content_type, &r.body, &r.extra_headers);
+        };
+        let r = crate::ch_http::handle_bytes(&state.sql, role, &params, &body);
+        return http_resp_bytes(&mut out_stream, &cors, r.status, r.content_type, &r.body, &r.extra_headers);
+    }
     // Per-user concurrency: one user cannot take every query slot. Writes are not queries: they
     // are bounded by the WAL's group commit and the tables' tail limit (503 busy).
     let is_query = path == "/sql" || path == "/mcp" || (path.starts_with("/t/") && !path.ends_with("/ingest") && !path.ends_with("/create") && !is_ws_path(path));
@@ -500,8 +598,9 @@ fn handle_http_inner(stream: Conn, state: &Arc<ServerState>, req: &mut Option<(S
             };
             let dash = crate::gtable::index::block_cache_stats();
             let rows: usize = state.tables.map.read().unwrap().values().map(|t| t.rows()).sum();
+            let repl_json = state.sql.repl.metrics_json();
             let extra = format!(
-                "\"rows\":{rows},\"memory\":{mem},\"ws_clients\":{},\"sql_heavy_limit\":{},\"sql_heavy_waited\":{},\"sql_timeouts\":{},\"sql_late_materialized\":{},\"general_tables\":{},\"dash_cache\":{{\"hits\":{},\"misses\":{},\"mb\":{}}},",
+                "\"rows\":{rows},\"memory\":{mem},\"ws_clients\":{},\"sql_heavy_limit\":{},\"sql_heavy_waited\":{},\"sql_timeouts\":{},\"sql_late_materialized\":{},\"general_tables\":{},\"dash_cache\":{{\"hits\":{},\"misses\":{},\"mb\":{}}},\"replication\":{repl_json},",
                 state.ws_clients.lock().unwrap().len(),
                 state.sql.heavy_limit,
                 state.sql.heavy_waited.load(Ordering::Relaxed),
@@ -562,7 +661,126 @@ fn handle_http_inner(stream: Conn, state: &Arc<ServerState>, req: &mut Option<(S
                 }
             }
         }
-        (m, p) if (m, p) == ("POST", "/brush") || (m, p) == ("POST", "/ingest") || (m, p) == ("POST", "/backup") || p == "/tables" || p.starts_with("/t/") => {
+        ("GET", "/repl/status") => {
+            if role != Role::Admin {
+                return http_resp(&mut out_stream, &cors, "403 Forbidden", "application/json", &json_error("replication needs the admin token"));
+            }
+            if let Some(s) = state.sql.rows_store() {
+                state.sql.repl.record_primary_lsn(s.visible());
+            }
+            http_resp(&mut out_stream, &cors, "200 OK", "application/json", &state.sql.repl.metrics_json())
+        }
+        ("GET", "/repl/wal") => {
+            if role != Role::Admin {
+                return http_resp(&mut out_stream, &cors, "403 Forbidden", "application/json", &json_error("replication needs the admin token"));
+            }
+            if let Some(e) = params.get("epoch").and_then(|s| s.parse::<u64>().ok())
+                && let Err(msg) = state.sql.repl.check_epoch(e)
+            {
+                return http_resp(&mut out_stream, &cors, "409 Conflict", "application/json", &json_error(&msg));
+            }
+            // a standby with a later epoch: this server was replaced, and must not take writes again
+            if params.get("epoch").and_then(|s| s.parse::<u64>().ok()).is_some_and(|e| e > state.sql.repl.epoch()) {
+                state.replaced();
+                return http_resp(&mut out_stream, &cors, "409 Conflict", "application/json", &json_error("this server was replaced by a promoted standby: it is read-only now"));
+            }
+            state.heard();
+            let from_lsn = params.get("from_lsn").and_then(|s| s.parse::<u64>().ok()).unwrap_or(0);
+            let Some(store) = state.sql.rows_store() else {
+                return http_resp(&mut out_stream, &cors, "404 Not Found", "application/json", &json_error("row store not enabled"));
+            };
+            // (waits a little for something new: a standby need not ask all the time)
+            if params.contains_key("wait") {
+                let cols = params.get("cols").and_then(|s| s.parse::<u64>().ok()).unwrap_or(0);
+                let end = std::time::Instant::now() + std::time::Duration::from_millis(400);
+                while store.last_logged().unwrap_or(0) <= from_lsn && crate::gtable::txn::changes() == cols && std::time::Instant::now() < end {
+                    std::thread::sleep(std::time::Duration::from_millis(1));
+                }
+            }
+            let cols = crate::gtable::txn::changes();
+            match crate::repl::encode_wal_since(store, from_lsn).map(|b| [cols.to_le_bytes().to_vec(), b].concat()) {
+                Ok(bytes) => {
+                    LAST_STATUS.set(200);
+                    let head = format!("HTTP/1.1 200 OK\r\nContent-Type: application/octet-stream\r\nContent-Length: {}\r\nConnection: close\r\n\r\n", bytes.len());
+                    out_stream.write_all(head.as_bytes())?;
+                    out_stream.write_all(&bytes)?;
+                    out_stream.flush()
+                }
+                Err(e) => http_resp(&mut out_stream, &cors, "500 Internal Server Error", "application/json", &json_error(&e)),
+            }
+        }
+        ("GET", "/repl/round" | "/repl/file") => {
+            if role != Role::Admin {
+                return http_resp(&mut out_stream, &cors, "403 Forbidden", "application/json", &json_error("replication needs the admin token"));
+            }
+            let number = |k: &str| params.get(k).and_then(|s| s.parse::<u64>().ok());
+            if let Some(e) = number("epoch")
+                && let Err(msg) = state.sql.repl.check_epoch(e)
+            {
+                return http_resp(&mut out_stream, &cors, "409 Conflict", "application/json", &json_error(&msg));
+            }
+            let Some(store) = state.sql.rows_store().filter(|_| !state.sql.repl.is_standby()) else {
+                return http_resp(&mut out_stream, &cors, "409 Conflict", "application/json", &json_error("not a main server"));
+            };
+            state.heard();
+            let r = if path == "/repl/round" {
+                crate::mirror::round(&state.sql.repl.rounds, &state.tables, store, state.sql.repl.epoch(), number("gs").unwrap_or(0) as usize, params.contains_key("base")).map(String::into_bytes)
+            } else {
+                let root = state.tables.data_dir.clone().unwrap_or_default();
+                crate::mirror::piece(&state.sql.repl.rounds, &root, number("n").unwrap_or(0), params.get("path").map_or("", String::as_str), number("from").unwrap_or(0), number("len").unwrap_or(0))
+            };
+            match r {
+                Ok(bytes) => {
+                    LAST_STATUS.set(200);
+                    out_stream.write_all(format!("HTTP/1.1 200 OK\r\nContent-Type: application/octet-stream\r\nContent-Length: {}\r\nConnection: close\r\n\r\n", bytes.len()).as_bytes())?;
+                    out_stream.write_all(&bytes)?;
+                    out_stream.flush()
+                }
+                Err(e) => http_resp(&mut out_stream, &cors, "500 Internal Server Error", "application/json", &json_error(&e)),
+            }
+        }
+        ("POST", "/repl/fence") => {
+            if role != Role::Admin {
+                return http_resp(&mut out_stream, &cors, "403 Forbidden", "application/json", &json_error("replication needs the admin token"));
+            }
+            if params.get("epoch").and_then(|s| s.parse::<u64>().ok()).is_none_or(|e| e <= state.sql.repl.epoch()) {
+                return http_resp(&mut out_stream, &cors, "409 Conflict", "application/json", &json_error("this server is not older than the one that says so"));
+            }
+            state.replaced();
+            http_resp(&mut out_stream, &cors, "200 OK", "application/json", "{\"ok\":true}")
+        }
+        ("POST", "/repl/ack") => {
+            if role != Role::Admin {
+                return http_resp(&mut out_stream, &cors, "403 Forbidden", "application/json", &json_error("replication needs the admin token"));
+            }
+            if let Some(e) = params.get("epoch").and_then(|s| s.parse::<u64>().ok())
+                && let Err(msg) = state.sql.repl.check_epoch(e)
+            {
+                return http_resp(&mut out_stream, &cors, "409 Conflict", "application/json", &json_error(&msg));
+            }
+            let lsn = params.get("lsn").and_then(|s| s.parse::<u64>().ok()).unwrap_or(0);
+            state.heard();
+            state.sql.repl.ack_columns(params.get("cols").and_then(|s| s.parse().ok()).unwrap_or(0));
+            state.sql.repl.ack_standby(lsn, params.get("addr").map(String::as_str));
+            http_resp(&mut out_stream, &cors, "200 OK", "application/json", "{\"ok\":true}")
+        }
+        ("POST", "/backup") => {
+            if role != Role::Admin {
+                crate::audit::always_log(state.sql.data_dir().as_deref(), role.name(), "http", "denied", &[], "backup needs admin");
+                return http_resp(&mut out_stream, &cors, "403 Forbidden", "application/json", &json_error("backup needs the admin token"));
+            }
+            let Some(to) = params.get("to") else {
+                return http_resp(&mut out_stream, &cors, "400 Bad Request", "application/json", &json_error("POST /backup?to=<new directory>"));
+            };
+            match crate::backup::backup_all(&state.tables, state.sql.rows_store(), std::path::Path::new(to)) {
+                Ok(j) => http_resp(&mut out_stream, &cors, "200 OK", "application/json", &j),
+                Err(e) => http_resp(&mut out_stream, &cors, "400 Bad Request", "application/json", &json_error(&e)),
+            }
+        }
+        (m, p) if (m, p) == ("POST", "/brush") || (m, p) == ("POST", "/ingest") || p == "/tables" || p.starts_with("/t/") => {
+            if m == "POST" && (p.ends_with("/ingest") || p == "/tables") && state.sql.repl.is_standby() {
+                return http_resp(&mut out_stream, &cors, "403 Forbidden", "application/json", &json_error("this server is a standby: write to the main server"));
+            }
             // The original endpoints are the default table's.
             let path = match (p, &state.default_table) {
                 ("/brush" | "/ingest", Some(d)) => format!("/t/{d}{p}"),

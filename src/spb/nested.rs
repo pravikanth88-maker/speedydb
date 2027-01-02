@@ -309,6 +309,7 @@ fn decode_flat(dt: &DataType, p: &[u8], rows: usize) -> Option<ArrayRef> {
             for x in &pieces {
                 match (x.kind, x.enc) {
                     (Kind::Float, super::file::FLOAT_ALP) if super::alp::decode_onto(x.payload, x.rows, &mut v) => {}
+                    (Kind::Float, super::file::FLOAT_ZSTD) if super::alp::decode_f64_zstd_onto(x.payload, x.rows, &mut v) => {}
                     (Kind::Float, super::file::FLOAT_RAW) if x.payload.len() == x.rows * 8 => v.extend(x.payload.chunks_exact(8).map(|c| f64::from_le_bytes(c.try_into().unwrap()))),
                     _ => return None,
                 }

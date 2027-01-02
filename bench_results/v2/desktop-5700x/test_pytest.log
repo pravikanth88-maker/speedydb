@@ -1,2 +1,713 @@
-..........................                                               [100%]
-26 passed in 246.26s (0:04:06)
+FFF...........................s......................................... [ 59%]
+..................................FF....F.........                       [100%]
+=================================== FAILURES ===================================
+______________________________ test_ping_and_auth ______________________________
+
+self = <urllib.request.HTTPHandler object at 0x7a23cc232850>
+http_class = <class 'http.client.HTTPConnection'>
+req = <urllib.request.Request object at 0x7a24002b6610>, http_conn_args = {}
+
+    def do_open(self, http_class, req, **http_conn_args):
+        """Return an HTTPResponse object for the request, using http_class.
+    
+        http_class must implement the HTTPConnection API from http.client.
+        """
+        host = req.host
+        if not host:
+            raise URLError('no host given')
+    
+        # will parse host:port
+        h = http_class(host, timeout=req.timeout, **http_conn_args)
+        h.set_debuglevel(self._debuglevel)
+    
+        headers = dict(req.unredirected_hdrs)
+        headers.update({k: v for k, v in req.headers.items()
+                        if k not in headers})
+    
+        # TODO(jhylton): Should this be redesigned to handle
+        # persistent connections?
+    
+        # We want to make an HTTP/1.1 request, but the addinfourl
+        # class isn't prepared to deal with a persistent connection.
+        # It will try to read all remaining data from the socket,
+        # which will block while the server waits for the next request.
+        # So make sure the connection gets closed after the (only)
+        # request.
+        headers["Connection"] = "close"
+        headers = {name.title(): val for name, val in headers.items()}
+    
+        if req._tunnel_host:
+            tunnel_headers = {}
+            proxy_auth_hdr = "Proxy-Authorization"
+            if proxy_auth_hdr in headers:
+                tunnel_headers[proxy_auth_hdr] = headers[proxy_auth_hdr]
+                # Proxy-Authorization should not be sent to origin
+                # server.
+                del headers[proxy_auth_hdr]
+            h.set_tunnel(req._tunnel_host, headers=tunnel_headers)
+    
+        try:
+            try:
+>               h.request(req.get_method(), req.selector, req.data, headers,
+                          encode_chunked=req.has_header('Transfer-encoding'))
+
+/usr/lib/python3.11/urllib/request.py:1361: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/lib/python3.11/http/client.py:1311: in request
+    self._send_request(method, url, body, headers, encode_chunked)
+/usr/lib/python3.11/http/client.py:1357: in _send_request
+    self.endheaders(body, encode_chunked=encode_chunked)
+/usr/lib/python3.11/http/client.py:1306: in endheaders
+    self._send_output(message_body, encode_chunked=encode_chunked)
+/usr/lib/python3.11/http/client.py:1066: in _send_output
+    self.send(msg)
+/usr/lib/python3.11/http/client.py:1004: in send
+    self.connect()
+/usr/lib/python3.11/http/client.py:970: in connect
+    self.sock = self._create_connection(
+/usr/lib/python3.11/socket.py:851: in create_connection
+    raise exceptions[0]
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+address = ('127.0.0.1', 45353), timeout = 15, source_address = None
+all_errors = False
+
+    def create_connection(address, timeout=_GLOBAL_DEFAULT_TIMEOUT,
+                          source_address=None, *, all_errors=False):
+        """Connect to *address* and return the socket object.
+    
+        Convenience function.  Connect to *address* (a 2-tuple ``(host,
+        port)``) and return the socket object.  Passing the optional
+        *timeout* parameter will set the timeout on the socket instance
+        before attempting to connect.  If no *timeout* is supplied, the
+        global default timeout setting returned by :func:`getdefaulttimeout`
+        is used.  If *source_address* is set it must be a tuple of (host, port)
+        for the socket to bind as a source address before making the connection.
+        A host of '' or port 0 tells the OS to use the default. When a connection
+        cannot be created, raises the last error if *all_errors* is False,
+        and an ExceptionGroup of all errors if *all_errors* is True.
+        """
+    
+        host, port = address
+        exceptions = []
+        for res in getaddrinfo(host, port, 0, SOCK_STREAM):
+            af, socktype, proto, canonname, sa = res
+            sock = None
+            try:
+                sock = socket(af, socktype, proto)
+                if timeout is not _GLOBAL_DEFAULT_TIMEOUT:
+                    sock.settimeout(timeout)
+                if source_address:
+                    sock.bind(source_address)
+>               sock.connect(sa)
+E               ConnectionRefusedError: [Errno 111] Connection refused
+
+/usr/lib/python3.11/socket.py:836: ConnectionRefusedError
+
+During handling of the above exception, another exception occurred:
+
+ch_server = ('http://127.0.0.1:45353', {'#': 'SpeedyDB', 'admin': '03b29ec07fb8e2d25aa8a48505f9594f', 'writer': 'b064a71f9bf80601a834dd5783ffab87', 'reader': 'cd9b437afefa1d38709f6d45e711928a'})
+
+    def test_ping_and_auth(ch_server):
+        url, tokens = ch_server
+>       st, _, body = req(f"{url}/ping", method="GET")
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_ch_http.py:69: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_ch_http.py:63: in req
+    with urllib.request.urlopen(r, timeout=15) as resp:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/lib/python3.11/urllib/request.py:216: in urlopen
+    return opener.open(url, data, timeout)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/lib/python3.11/urllib/request.py:519: in open
+    response = self._open(req, data)
+               ^^^^^^^^^^^^^^^^^^^^^
+/usr/lib/python3.11/urllib/request.py:536: in _open
+    result = self._call_chain(self.handle_open, protocol, protocol +
+/usr/lib/python3.11/urllib/request.py:496: in _call_chain
+    result = func(*args)
+             ^^^^^^^^^^^
+/usr/lib/python3.11/urllib/request.py:1390: in http_open
+    return self.do_open(http.client.HTTPConnection, req)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <urllib.request.HTTPHandler object at 0x7a23cc232850>
+http_class = <class 'http.client.HTTPConnection'>
+req = <urllib.request.Request object at 0x7a24002b6610>, http_conn_args = {}
+
+    def do_open(self, http_class, req, **http_conn_args):
+        """Return an HTTPResponse object for the request, using http_class.
+    
+        http_class must implement the HTTPConnection API from http.client.
+        """
+        host = req.host
+        if not host:
+            raise URLError('no host given')
+    
+        # will parse host:port
+        h = http_class(host, timeout=req.timeout, **http_conn_args)
+        h.set_debuglevel(self._debuglevel)
+    
+        headers = dict(req.unredirected_hdrs)
+        headers.update({k: v for k, v in req.headers.items()
+                        if k not in headers})
+    
+        # TODO(jhylton): Should this be redesigned to handle
+        # persistent connections?
+    
+        # We want to make an HTTP/1.1 request, but the addinfourl
+        # class isn't prepared to deal with a persistent connection.
+        # It will try to read all remaining data from the socket,
+        # which will block while the server waits for the next request.
+        # So make sure the connection gets closed after the (only)
+        # request.
+        headers["Connection"] = "close"
+        headers = {name.title(): val for name, val in headers.items()}
+    
+        if req._tunnel_host:
+            tunnel_headers = {}
+            proxy_auth_hdr = "Proxy-Authorization"
+            if proxy_auth_hdr in headers:
+                tunnel_headers[proxy_auth_hdr] = headers[proxy_auth_hdr]
+                # Proxy-Authorization should not be sent to origin
+                # server.
+                del headers[proxy_auth_hdr]
+            h.set_tunnel(req._tunnel_host, headers=tunnel_headers)
+    
+        try:
+            try:
+                h.request(req.get_method(), req.selector, req.data, headers,
+                          encode_chunked=req.has_header('Transfer-encoding'))
+            except OSError as err: # timeout error
+>               raise URLError(err)
+E               urllib.error.URLError: <urlopen error [Errno 111] Connection refused>
+
+/usr/lib/python3.11/urllib/request.py:1364: URLError
+___________________ test_formats_and_ch_functions_and_insert ___________________
+
+self = <urllib.request.HTTPHandler object at 0x7a23cc232850>
+http_class = <class 'http.client.HTTPConnection'>
+req = <urllib.request.Request object at 0x7a23cc277550>, http_conn_args = {}
+
+    def do_open(self, http_class, req, **http_conn_args):
+        """Return an HTTPResponse object for the request, using http_class.
+    
+        http_class must implement the HTTPConnection API from http.client.
+        """
+        host = req.host
+        if not host:
+            raise URLError('no host given')
+    
+        # will parse host:port
+        h = http_class(host, timeout=req.timeout, **http_conn_args)
+        h.set_debuglevel(self._debuglevel)
+    
+        headers = dict(req.unredirected_hdrs)
+        headers.update({k: v for k, v in req.headers.items()
+                        if k not in headers})
+    
+        # TODO(jhylton): Should this be redesigned to handle
+        # persistent connections?
+    
+        # We want to make an HTTP/1.1 request, but the addinfourl
+        # class isn't prepared to deal with a persistent connection.
+        # It will try to read all remaining data from the socket,
+        # which will block while the server waits for the next request.
+        # So make sure the connection gets closed after the (only)
+        # request.
+        headers["Connection"] = "close"
+        headers = {name.title(): val for name, val in headers.items()}
+    
+        if req._tunnel_host:
+            tunnel_headers = {}
+            proxy_auth_hdr = "Proxy-Authorization"
+            if proxy_auth_hdr in headers:
+                tunnel_headers[proxy_auth_hdr] = headers[proxy_auth_hdr]
+                # Proxy-Authorization should not be sent to origin
+                # server.
+                del headers[proxy_auth_hdr]
+            h.set_tunnel(req._tunnel_host, headers=tunnel_headers)
+    
+        try:
+            try:
+>               h.request(req.get_method(), req.selector, req.data, headers,
+                          encode_chunked=req.has_header('Transfer-encoding'))
+
+/usr/lib/python3.11/urllib/request.py:1361: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/lib/python3.11/http/client.py:1311: in request
+    self._send_request(method, url, body, headers, encode_chunked)
+/usr/lib/python3.11/http/client.py:1357: in _send_request
+    self.endheaders(body, encode_chunked=encode_chunked)
+/usr/lib/python3.11/http/client.py:1306: in endheaders
+    self._send_output(message_body, encode_chunked=encode_chunked)
+/usr/lib/python3.11/http/client.py:1066: in _send_output
+    self.send(msg)
+/usr/lib/python3.11/http/client.py:1004: in send
+    self.connect()
+/usr/lib/python3.11/http/client.py:970: in connect
+    self.sock = self._create_connection(
+/usr/lib/python3.11/socket.py:851: in create_connection
+    raise exceptions[0]
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+address = ('127.0.0.1', 42261), timeout = 15, source_address = None
+all_errors = False
+
+    def create_connection(address, timeout=_GLOBAL_DEFAULT_TIMEOUT,
+                          source_address=None, *, all_errors=False):
+        """Connect to *address* and return the socket object.
+    
+        Convenience function.  Connect to *address* (a 2-tuple ``(host,
+        port)``) and return the socket object.  Passing the optional
+        *timeout* parameter will set the timeout on the socket instance
+        before attempting to connect.  If no *timeout* is supplied, the
+        global default timeout setting returned by :func:`getdefaulttimeout`
+        is used.  If *source_address* is set it must be a tuple of (host, port)
+        for the socket to bind as a source address before making the connection.
+        A host of '' or port 0 tells the OS to use the default. When a connection
+        cannot be created, raises the last error if *all_errors* is False,
+        and an ExceptionGroup of all errors if *all_errors* is True.
+        """
+    
+        host, port = address
+        exceptions = []
+        for res in getaddrinfo(host, port, 0, SOCK_STREAM):
+            af, socktype, proto, canonname, sa = res
+            sock = None
+            try:
+                sock = socket(af, socktype, proto)
+                if timeout is not _GLOBAL_DEFAULT_TIMEOUT:
+                    sock.settimeout(timeout)
+                if source_address:
+                    sock.bind(source_address)
+>               sock.connect(sa)
+E               ConnectionRefusedError: [Errno 111] Connection refused
+
+/usr/lib/python3.11/socket.py:836: ConnectionRefusedError
+
+During handling of the above exception, another exception occurred:
+
+ch_server = ('http://127.0.0.1:42261', {'#': 'SpeedyDB', 'admin': 'aa9bf07ce97f3548747674f2b174d69b', 'writer': '952490255ae314f303df1fdead09c5ce', 'reader': 'f968333d3a4a1899f765f7ef8c593d7b'})
+
+    def test_formats_and_ch_functions_and_insert(ch_server):
+        url, tokens = ch_server
+        hdr = {"X-ClickHouse-Key": tokens["admin"]}
+    
+        # Output formats
+>       _, _, body = req(f"{url}/", "SELECT 1 AS a, 'hello' AS b FORMAT TabSeparatedWithNames", headers=hdr)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_ch_http.py:98: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_ch_http.py:63: in req
+    with urllib.request.urlopen(r, timeout=15) as resp:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/lib/python3.11/urllib/request.py:216: in urlopen
+    return opener.open(url, data, timeout)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/lib/python3.11/urllib/request.py:519: in open
+    response = self._open(req, data)
+               ^^^^^^^^^^^^^^^^^^^^^
+/usr/lib/python3.11/urllib/request.py:536: in _open
+    result = self._call_chain(self.handle_open, protocol, protocol +
+/usr/lib/python3.11/urllib/request.py:496: in _call_chain
+    result = func(*args)
+             ^^^^^^^^^^^
+/usr/lib/python3.11/urllib/request.py:1390: in http_open
+    return self.do_open(http.client.HTTPConnection, req)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <urllib.request.HTTPHandler object at 0x7a23cc232850>
+http_class = <class 'http.client.HTTPConnection'>
+req = <urllib.request.Request object at 0x7a23cc277550>, http_conn_args = {}
+
+    def do_open(self, http_class, req, **http_conn_args):
+        """Return an HTTPResponse object for the request, using http_class.
+    
+        http_class must implement the HTTPConnection API from http.client.
+        """
+        host = req.host
+        if not host:
+            raise URLError('no host given')
+    
+        # will parse host:port
+        h = http_class(host, timeout=req.timeout, **http_conn_args)
+        h.set_debuglevel(self._debuglevel)
+    
+        headers = dict(req.unredirected_hdrs)
+        headers.update({k: v for k, v in req.headers.items()
+                        if k not in headers})
+    
+        # TODO(jhylton): Should this be redesigned to handle
+        # persistent connections?
+    
+        # We want to make an HTTP/1.1 request, but the addinfourl
+        # class isn't prepared to deal with a persistent connection.
+        # It will try to read all remaining data from the socket,
+        # which will block while the server waits for the next request.
+        # So make sure the connection gets closed after the (only)
+        # request.
+        headers["Connection"] = "close"
+        headers = {name.title(): val for name, val in headers.items()}
+    
+        if req._tunnel_host:
+            tunnel_headers = {}
+            proxy_auth_hdr = "Proxy-Authorization"
+            if proxy_auth_hdr in headers:
+                tunnel_headers[proxy_auth_hdr] = headers[proxy_auth_hdr]
+                # Proxy-Authorization should not be sent to origin
+                # server.
+                del headers[proxy_auth_hdr]
+            h.set_tunnel(req._tunnel_host, headers=tunnel_headers)
+    
+        try:
+            try:
+                h.request(req.get_method(), req.selector, req.data, headers,
+                          encode_chunked=req.has_header('Transfer-encoding'))
+            except OSError as err: # timeout error
+>               raise URLError(err)
+E               urllib.error.URLError: <urlopen error [Errno 111] Connection refused>
+
+/usr/lib/python3.11/urllib/request.py:1364: URLError
+________________________ test_params_rowbinary_and_gzip ________________________
+
+self = <urllib.request.HTTPHandler object at 0x7a23cc232850>
+http_class = <class 'http.client.HTTPConnection'>
+req = <urllib.request.Request object at 0x7a23c0dccbd0>, http_conn_args = {}
+
+    def do_open(self, http_class, req, **http_conn_args):
+        """Return an HTTPResponse object for the request, using http_class.
+    
+        http_class must implement the HTTPConnection API from http.client.
+        """
+        host = req.host
+        if not host:
+            raise URLError('no host given')
+    
+        # will parse host:port
+        h = http_class(host, timeout=req.timeout, **http_conn_args)
+        h.set_debuglevel(self._debuglevel)
+    
+        headers = dict(req.unredirected_hdrs)
+        headers.update({k: v for k, v in req.headers.items()
+                        if k not in headers})
+    
+        # TODO(jhylton): Should this be redesigned to handle
+        # persistent connections?
+    
+        # We want to make an HTTP/1.1 request, but the addinfourl
+        # class isn't prepared to deal with a persistent connection.
+        # It will try to read all remaining data from the socket,
+        # which will block while the server waits for the next request.
+        # So make sure the connection gets closed after the (only)
+        # request.
+        headers["Connection"] = "close"
+        headers = {name.title(): val for name, val in headers.items()}
+    
+        if req._tunnel_host:
+            tunnel_headers = {}
+            proxy_auth_hdr = "Proxy-Authorization"
+            if proxy_auth_hdr in headers:
+                tunnel_headers[proxy_auth_hdr] = headers[proxy_auth_hdr]
+                # Proxy-Authorization should not be sent to origin
+                # server.
+                del headers[proxy_auth_hdr]
+            h.set_tunnel(req._tunnel_host, headers=tunnel_headers)
+    
+        try:
+            try:
+>               h.request(req.get_method(), req.selector, req.data, headers,
+                          encode_chunked=req.has_header('Transfer-encoding'))
+
+/usr/lib/python3.11/urllib/request.py:1361: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/lib/python3.11/http/client.py:1311: in request
+    self._send_request(method, url, body, headers, encode_chunked)
+/usr/lib/python3.11/http/client.py:1357: in _send_request
+    self.endheaders(body, encode_chunked=encode_chunked)
+/usr/lib/python3.11/http/client.py:1306: in endheaders
+    self._send_output(message_body, encode_chunked=encode_chunked)
+/usr/lib/python3.11/http/client.py:1066: in _send_output
+    self.send(msg)
+/usr/lib/python3.11/http/client.py:1004: in send
+    self.connect()
+/usr/lib/python3.11/http/client.py:970: in connect
+    self.sock = self._create_connection(
+/usr/lib/python3.11/socket.py:851: in create_connection
+    raise exceptions[0]
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+address = ('127.0.0.1', 36523), timeout = 15, source_address = None
+all_errors = False
+
+    def create_connection(address, timeout=_GLOBAL_DEFAULT_TIMEOUT,
+                          source_address=None, *, all_errors=False):
+        """Connect to *address* and return the socket object.
+    
+        Convenience function.  Connect to *address* (a 2-tuple ``(host,
+        port)``) and return the socket object.  Passing the optional
+        *timeout* parameter will set the timeout on the socket instance
+        before attempting to connect.  If no *timeout* is supplied, the
+        global default timeout setting returned by :func:`getdefaulttimeout`
+        is used.  If *source_address* is set it must be a tuple of (host, port)
+        for the socket to bind as a source address before making the connection.
+        A host of '' or port 0 tells the OS to use the default. When a connection
+        cannot be created, raises the last error if *all_errors* is False,
+        and an ExceptionGroup of all errors if *all_errors* is True.
+        """
+    
+        host, port = address
+        exceptions = []
+        for res in getaddrinfo(host, port, 0, SOCK_STREAM):
+            af, socktype, proto, canonname, sa = res
+            sock = None
+            try:
+                sock = socket(af, socktype, proto)
+                if timeout is not _GLOBAL_DEFAULT_TIMEOUT:
+                    sock.settimeout(timeout)
+                if source_address:
+                    sock.bind(source_address)
+>               sock.connect(sa)
+E               ConnectionRefusedError: [Errno 111] Connection refused
+
+/usr/lib/python3.11/socket.py:836: ConnectionRefusedError
+
+During handling of the above exception, another exception occurred:
+
+ch_server = ('http://127.0.0.1:36523', {'#': 'SpeedyDB', 'admin': 'dc52ca26b2cf304521d5056bb3495ac1', 'writer': 'ecb1127eb759fbe7593534b752663b82', 'reader': 'cb2ac6c4a6417ffd635f5e5a088b3621'})
+
+    def test_params_rowbinary_and_gzip(ch_server):
+        import gzip
+        import struct
+        url, tokens = ch_server
+        hdr = {"X-ClickHouse-Key": tokens["admin"]}
+    
+        # Parameterized query ({name:Type} + param_<name>) + session_id/database/max_execution_time tolerance
+>       st, _, body = req(
+            f"{url}/",
+            params={
+                "query": "SELECT {n:Int64} AS n, {s:String} AS s FORMAT JSONCompact",
+                "param_n": "123",
+                "param_s": "o'brien",
+                "session_id": "sess-1",
+                "database": "default",
+                "max_execution_time": "120",
+            },
+            headers=hdr,
+            method="GET",
+        )
+
+tests/test_ch_http.py:160: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_ch_http.py:63: in req
+    with urllib.request.urlopen(r, timeout=15) as resp:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/lib/python3.11/urllib/request.py:216: in urlopen
+    return opener.open(url, data, timeout)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/lib/python3.11/urllib/request.py:519: in open
+    response = self._open(req, data)
+               ^^^^^^^^^^^^^^^^^^^^^
+/usr/lib/python3.11/urllib/request.py:536: in _open
+    result = self._call_chain(self.handle_open, protocol, protocol +
+/usr/lib/python3.11/urllib/request.py:496: in _call_chain
+    result = func(*args)
+             ^^^^^^^^^^^
+/usr/lib/python3.11/urllib/request.py:1390: in http_open
+    return self.do_open(http.client.HTTPConnection, req)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <urllib.request.HTTPHandler object at 0x7a23cc232850>
+http_class = <class 'http.client.HTTPConnection'>
+req = <urllib.request.Request object at 0x7a23c0dccbd0>, http_conn_args = {}
+
+    def do_open(self, http_class, req, **http_conn_args):
+        """Return an HTTPResponse object for the request, using http_class.
+    
+        http_class must implement the HTTPConnection API from http.client.
+        """
+        host = req.host
+        if not host:
+            raise URLError('no host given')
+    
+        # will parse host:port
+        h = http_class(host, timeout=req.timeout, **http_conn_args)
+        h.set_debuglevel(self._debuglevel)
+    
+        headers = dict(req.unredirected_hdrs)
+        headers.update({k: v for k, v in req.headers.items()
+                        if k not in headers})
+    
+        # TODO(jhylton): Should this be redesigned to handle
+        # persistent connections?
+    
+        # We want to make an HTTP/1.1 request, but the addinfourl
+        # class isn't prepared to deal with a persistent connection.
+        # It will try to read all remaining data from the socket,
+        # which will block while the server waits for the next request.
+        # So make sure the connection gets closed after the (only)
+        # request.
+        headers["Connection"] = "close"
+        headers = {name.title(): val for name, val in headers.items()}
+    
+        if req._tunnel_host:
+            tunnel_headers = {}
+            proxy_auth_hdr = "Proxy-Authorization"
+            if proxy_auth_hdr in headers:
+                tunnel_headers[proxy_auth_hdr] = headers[proxy_auth_hdr]
+                # Proxy-Authorization should not be sent to origin
+                # server.
+                del headers[proxy_auth_hdr]
+            h.set_tunnel(req._tunnel_host, headers=tunnel_headers)
+    
+        try:
+            try:
+                h.request(req.get_method(), req.selector, req.data, headers,
+                          encode_chunked=req.has_header('Transfer-encoding'))
+            except OSError as err: # timeout error
+>               raise URLError(err)
+E               urllib.error.URLError: <urlopen error [Errno 111] Connection refused>
+
+/usr/lib/python3.11/urllib/request.py:1364: URLError
+___________________________ test_standby_takes_over ____________________________
+
+start = <function start.<locals>.go at 0x7a23c0e828e0>
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_standby_takes_over0')
+
+    def test_standby_takes_over(start, tmp_path):
+        main = start("main", SPEEDYDB_SYNC_STANDBY="on")
+        c = main.connect()
+        c.execute("SET application_name = 'x'")
+        # nobody confirms yet: said, not hidden
+        with pytest.raises(psycopg.errors.Error, match="not confirmed by the standby"):
+            c.execute("CREATE TABLE t (id INT PRIMARY KEY)")
+        main.call(f"/backup?to={(tmp_path / 'b').as_posix()}")
+        assert run("restore", tmp_path / "b", tmp_path / "second").returncode == 0
+        second = start("second", "--standby-of", f"127.0.0.1:{main.http}", tokens=main.tokens)
+        sure = []
+    
+        def write(k):
+            try:
+                with main.connect() as w:
+                    for i in range(10_000):
+                        w.execute(f"INSERT INTO t VALUES ({k * 100_000 + i})")
+                        sure.append(k * 100_000 + i)
+            except psycopg.Error:
+                pass
+    
+        ts = [threading.Thread(target=write, args=(k,)) for k in range(3)]
+        [t.start() for t in ts]
+        time.sleep(3)
+        r = second.connect()
+        for q in ("INSERT INTO t VALUES (-1)", "BEGIN; INSERT INTO t VALUES (-1); COMMIT", "/* x */ DELETE FROM t", "CREATE TABLE u (id INT PRIMARY KEY)", "WITH a AS (SELECT 1) INSERT INTO t SELECT -1"):
+            with pytest.raises(psycopg.errors.Error):
+                r.execute(q)
+            r = second.connect()
+        main.kill()
+        [t.join() for t in ts]
+        second.kill()
+>       assert len(sure) > 20
+E       assert 0 > 20
+E        +  where 0 = len([])
+
+tests/test_rights_standby.py:430: AssertionError
+__________________________ test_standby_does_not_skip __________________________
+
+start = <function start.<locals>.go at 0x7a23c0e3c0e0>
+
+    def test_standby_does_not_skip(start):
+        """An empty standby of a server whose older log is gone must stop, not go on with a hole."""
+        main = start("main", SPEEDYDB_ROWS_CHECKPOINT_MB="0")
+        c = main.connect()
+        c.execute("CREATE TABLE t (id INT PRIMARY KEY)")
+        for i in range(20):
+            c.execute(f"INSERT INTO t VALUES ({i})")
+        time.sleep(2)
+        second = start("second", "--standby-of", f"127.0.0.1:{main.http}", tokens=main.tokens)
+        c.execute("INSERT INTO t VALUES (100)")
+        time.sleep(2)
+        log = open(second.log).read()
+        try:
+            n = second.connect().execute("SELECT count(*) FROM t").fetchone()[0]
+        except psycopg.Error:
+            n = None
+>       assert n in (None, 21) and (n == 21 or "new backup" in log), (n, re.sub(r"\S{20,}", "..", log)[-600:])
+E       AssertionError: (None, 'Tokens loaded from .. (send `Authorization: Bearer <token>`; pgwire password = token)
+E         Fetching a copy of 127.0.0.1:40779
+E         ')
+E       assert (None in (None, 21) and (None == 21 or 'new backup' in 'Tokens loaded from /tmp/pytest-of-root/pytest-0/test_standby_does_not_skip0/main/speedydb.tokens (send `Authorization: Bearer <token>`; pgwire password = token)\nFetching a copy of 127.0.0.1:40779\n'))
+
+tests/test_rights_standby.py:461: AssertionError
+___________________________ test_everything_follows ____________________________
+
+start = <function start.<locals>.go at 0x7a23c0e82700>
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_everything_follows0')
+
+    def test_everything_follows(start, tmp_path):
+        main = start("main", "--allow-remote", SPEEDYDB_SYNC_STANDBY="on")
+        m = main.connect()
+    
+        # nobody follows yet: changes are made, and it is said that they are not confirmed
+        def alone(sql):
+            with pytest.raises(psycopg.Error, match="not confirmed by the standby"):
+                m.execute(sql)
+    
+        alone("CREATE TABLE t (id INT PRIMARY KEY, v INT)")
+        # the certificate must be this one
+        other = start("other", "--allow-remote")
+        with pytest.raises(AssertionError, match="certificate"):
+            start("bad", "--standby-of", f"127.0.0.1:{main.http}", "--standby-cert", str(other.tokens.parent / "speedydb-cert.pem"), tokens=main.tokens)
+        s = follow(start, main, "second")
+        m.execute("CREATE TABLE ticks (ts TIMESTAMP NOT NULL, v DOUBLE, k TEXT) WITH (time = 'ts')")
+        m.execute("INSERT INTO ticks VALUES ('2026-01-01 00:00:00', 1, 'a'), ('2026-01-02 00:00:00', 2, 'b')")
+        m.execute("CREATE MATERIALIZED VIEW per AS SELECT k, sum(v) AS s FROM ticks GROUP BY k")
+>       m.execute("INSERT INTO ticks VALUES ('2026-01-03 00:00:00', 5, 'a')")
+
+tests/test_standby.py:54: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <psycopg.Connection [IDLE] (host=127.0.0.1 port=55273 user=boss database=speedydb) at 0x7a220d912510>
+query = "INSERT INTO ticks VALUES ('2026-01-03 00:00:00', 5, 'a')"
+params = None, prepare = None, binary = False
+
+    def execute(
+        self,
+        query: Query,
+        params: Params | None = None,
+        *,
+        prepare: bool | None = None,
+        binary: bool = False,
+    ) -> Cursor[Row]:
+        """Execute a query and return a cursor to read its results."""
+        try:
+            cur = self.cursor()
+            if binary:
+                cur.format = BINARY
+    
+            if isinstance(query, Template):
+                if params is not None:
+                    raise TypeError(
+                        "'execute()' with string template query doesn't support parameters"
+                    )
+                return cur.execute(query, prepare=prepare)
+            else:
+                return cur.execute(query, params, prepare=prepare)
+        except e._NO_TRACEBACK as ex:
+>           raise ex.with_traceback(None)
+E           psycopg.errors.SyntaxErrorOrAccessRuleViolation: Execution error: committed on this server, but not confirmed by the standby: no answer from it in 10 s
+
+/opt/venv/lib/python3.11/site-packages/psycopg/connection.py:316: SyntaxErrorOrAccessRuleViolation
+=========================== short test summary info ============================
+FAILED tests/test_ch_http.py::test_ping_and_auth - urllib.error.URLError: <ur...
+FAILED tests/test_ch_http.py::test_formats_and_ch_functions_and_insert - urll...
+FAILED tests/test_ch_http.py::test_params_rowbinary_and_gzip - urllib.error.U...
+FAILED tests/test_rights_standby.py::test_standby_takes_over - assert 0 > 20
+FAILED tests/test_rights_standby.py::test_standby_does_not_skip - AssertionEr...
+FAILED tests/test_standby.py::test_everything_follows - psycopg.errors.Syntax...
+6 failed, 115 passed, 1 skipped in 1689.21s (0:28:09)

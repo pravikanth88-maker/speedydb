@@ -27,6 +27,7 @@ pub mod grid;
 pub mod http;
 pub mod ilp;
 pub mod index;
+pub mod replacing;
 pub mod skip;
 pub mod sql;
 pub mod txn;
@@ -79,6 +80,11 @@ pub struct Spec {
     /// only, so dropping old data (TTL, DELETE by time) drops whole parts and late rows rewrite
     /// only their own period's parts. None: parts span any time.
     pub partition: Option<Period>,
+    /// Latest-version table (`ReplacingMergeTree`): `replace_key=k1,k2` (any columns) and
+    /// optional `version=ver`. Reads always return only the highest-version row per key
+    /// (ties keep the last committed row); `FROM tbl FINAL` is accepted on such tables.
+    pub replace_key: Option<Vec<String>>,
+    pub version: Option<String>,
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -184,6 +190,12 @@ impl Spec {
         if self.unique {
             s += "unique 1\n";
         }
+        if let Some(k) = &self.replace_key {
+            s += &format!("replace_key {}\n", k.join(","));
+        }
+        if let Some(v) = &self.version {
+            s += &format!("version {v}\n");
+        }
         s
     }
     fn parse_text(t: &str) -> Result<Self, String> {
@@ -201,6 +213,18 @@ impl Spec {
                 None if line.trim() == "dedup" => s.dedup = Some(Vec::new()),
                 Some(("partition", c)) => s.partition = Period::parse(c)?,
                 Some(("unique", c)) => s.unique = c.trim() == "1",
+                Some(("replace_key", c)) => {
+                    let ks: Vec<String> = c.split(',').map(str::trim).filter(|x| !x.is_empty()).map(str::to_string).collect();
+                    if !ks.is_empty() {
+                        s.replace_key = Some(ks);
+                    }
+                }
+                Some(("version", c)) => {
+                    let v = c.trim();
+                    if !v.is_empty() {
+                        s.version = Some(v.to_string());
+                    }
+                }
                 _ if line.trim().is_empty() => {}
                 _ => return Err(format!("table.spec: bad line {line:?}")),
             }
@@ -234,6 +258,19 @@ pub fn parse_table_arg(arg: &str) -> Result<(String, PathBuf, Spec, Option<Schem
                 spec.unique = true;
             }
             "partition" => spec.partition = Period::parse(v)?,
+            "replace_key" => {
+                let ks = list();
+                if ks.is_empty() {
+                    return Err("replace_key needs at least one column".into());
+                }
+                spec.replace_key = Some(ks);
+            }
+            "version" => {
+                let ver = v.trim();
+                if !ver.is_empty() {
+                    spec.version = Some(ver.to_string());
+                }
+            }
             _ => return Err(format!("unknown table option {k:?}")),
         }
     }
@@ -317,6 +354,21 @@ pub struct Snapshot {
     pub tail_idx: Vec<Arc<IndexCols>>,
 }
 
+/// Every column table at one moment (REPEATABLE READ), by name.
+pub type Moment = HashMap<String, (std::sync::Weak<GTable>, Snapshot, Arc<()>)>;
+
+impl Tables {
+    pub fn moment(&self) -> Moment {
+        self.map.read().unwrap().iter().map(|(n, t)| {
+            let held = Arc::new(());
+            let mut m = t.moments.lock().unwrap();
+            m.retain(|x| x.1.strong_count() > 0);
+            m.push((Instant::now(), Arc::downgrade(&held)));
+            (n.clone(), (Arc::downgrade(t), t.snapshot(), held))
+        }).collect()
+    }
+}
+
 impl Snapshot {
     pub fn view(&self) -> View<'_> {
         for p in &self.parts {
@@ -388,9 +440,14 @@ struct FoldState {
 }
 
 pub struct GTable {
+    /// Transactions that read this table as it was at a moment (`Tables::moment`), while they last.
+    pub moments: Mutex<Vec<(Instant, std::sync::Weak<()>)>>,
     pub name: String,
     pub dir: PathBuf,
     pub schema: SchemaRef,
+    /// Schema IPC message (without EOS) and its 64-bit content id, for batch-only WAL records.
+    schema_msg: Vec<u8>,
+    schema_id: u64,
     pub spec: Spec,
     pub time_col: usize,
     pub value_cols: Vec<usize>,
@@ -408,6 +465,8 @@ pub struct GTable {
     dicts_saved: Mutex<Vec<usize>>,
     /// This copy's claim on its directory (`owner_of`).
     generation: u64,
+    /// Commits and new MANIFESTs since it was opened (`version`).
+    changes: AtomicU64,
     fold_turn: std::sync::Condvar,
     /// One merge at a time (merges publish under `fold`).
     merging: Mutex<()>,
@@ -693,7 +752,7 @@ struct Scratch(PathBuf);
 
 impl Drop for Scratch {
     fn drop(&mut self) {
-        let _ = std::fs::remove_dir_all(&self.0);
+        let _ = crate::storage::disk::remove_dir_all(&self.0);
     }
 }
 
@@ -892,14 +951,16 @@ pub fn write_atomic_pub(path: &Path, bytes: &[u8]) -> Result<(), String> {
     write_atomic(path, bytes)
 }
 
-fn write_atomic(path: &Path, bytes: &[u8]) -> Result<(), String> {
+pub(crate) fn write_atomic(path: &Path, bytes: &[u8]) -> Result<(), String> {
     let tmp = path.with_extension("tmp");
     {
         let mut f = std::fs::File::create(&tmp).map_err(|e| format!("{}: {e}", tmp.display()))?;
         std::io::Write::write_all(&mut f, bytes).map_err(|e| e.to_string())?;
+        crate::storage::disk::written(&tmp);
         f.sync_all().map_err(|e| e.to_string())?;
+        crate::storage::disk::synced(&tmp);
     }
-    std::fs::rename(&tmp, path).map_err(|e| format!("{}: {e}", path.display()))?;
+    crate::storage::disk::rename(&tmp, path).map_err(|e| format!("{}: {e}", path.display()))?;
     if let Some(d) = path.parent() {
         crate::format::fsync_dir(d).map_err(|e| e.to_string())?;
     }
@@ -938,12 +999,77 @@ pub fn ipc_decode(bytes: &[u8]) -> Result<(SchemaRef, Vec<RecordBatch>), String>
     Ok((schema, batches))
 }
 
+const WAL_BATCH_MAGIC: &[u8; 8] = b"SPDBWB01";
+const IPC_EOS: [u8; 8] = [0xFF, 0xFF, 0xFF, 0xFF, 0, 0, 0, 0];
+
+fn strip_ipc_eos(mut bytes: Vec<u8>) -> Vec<u8> {
+    if bytes.ends_with(&IPC_EOS) {
+        bytes.truncate(bytes.len() - IPC_EOS.len());
+    }
+    bytes
+}
+
+fn schema_id(schema_msg: &[u8]) -> u64 {
+    let d = ring::digest::digest(&ring::digest::SHA256, schema_msg);
+    u64::from_le_bytes(d.as_ref()[..8].try_into().unwrap())
+}
+
 fn schema_bytes(s: &SchemaRef) -> Result<Vec<u8>, String> {
     let mut out = Vec::new();
     let mut w = StreamWriter::try_new(&mut out, s).map_err(|e| e.to_string())?;
     w.finish().map_err(|e| e.to_string())?;
     drop(w);
     Ok(out)
+}
+
+/// Encodes one batch into a single WAL record buffer with the `RAW_HEADER_LEN` framing slot
+/// (and optional `txn::MAGIC` header) reserved up front, omitting the repeated schema message.
+fn wal_encode_record(schema_id: u64, b: &RecordBatch, txn_g: Option<u64>) -> Result<Vec<u8>, String> {
+    use datafusion::arrow::ipc::writer::{DictionaryTracker, IpcDataGenerator, IpcWriteContext, IpcWriteOptions, write_message};
+    let opts = IpcWriteOptions::default().try_with_compression(wal_compression()).map_err(|e| e.to_string())?;
+    let data_gen = IpcDataGenerator::default();
+    let mut dt = DictionaryTracker::new(false);
+    let mut ctx = IpcWriteContext::default();
+    let (dicts, batch_msg) = data_gen.encode(b, &mut dt, &opts, &mut ctx).map_err(|e| e.to_string())?;
+    let est = crate::storage::wal::RAW_HEADER_LEN + txn_g.map_or(0, |_| 16) + 16 + batch_msg.ipc_message.len() + batch_msg.arrow_data.len() + 16;
+    let mut out = Vec::with_capacity(est);
+    out.resize(crate::storage::wal::RAW_HEADER_LEN, 0);
+    if let Some(g) = txn_g {
+        txn::write_header(&mut out, g);
+    }
+    out.extend_from_slice(WAL_BATCH_MAGIC);
+    out.extend_from_slice(&schema_id.to_le_bytes());
+    for d in dicts {
+        write_message(&mut out, d, &opts).map_err(|e| e.to_string())?;
+    }
+    write_message(&mut out, batch_msg, &opts).map_err(|e| e.to_string())?;
+    Ok(out)
+}
+
+/// Decodes a WAL record: batch-only `SPDBWB01` records are joined with their schema message
+/// (current or saved `schema-<id>.arrow` from before `ALTER TABLE ADD COLUMN`); legacy full
+/// Arrow IPC streams fall back to `ipc_decode`.
+fn wal_decode_record(bytes: &[u8], dir: &Path, cur_id: u64, cur_msg: &[u8], old_schemas: &mut HashMap<u64, Vec<u8>>) -> Result<(SchemaRef, Vec<RecordBatch>), String> {
+    use std::io::Read;
+    if bytes.len() >= 16 && &bytes[..8] == WAL_BATCH_MAGIC {
+        let id = u64::from_le_bytes(bytes[8..16].try_into().unwrap());
+        let msg: &[u8] = if id == cur_id {
+            cur_msg
+        } else {
+            if !old_schemas.contains_key(&id) {
+                let p = dir.join(format!("schema-{id:016x}.arrow"));
+                let raw = std::fs::read(&p).map_err(|e| format!("{}: {e}", p.display()))?;
+                old_schemas.insert(id, strip_ipc_eos(raw));
+            }
+            old_schemas.get(&id).unwrap()
+        };
+        let chained = std::io::Cursor::new(msg).chain(std::io::Cursor::new(&bytes[16..])).chain(std::io::Cursor::new(&IPC_EOS[..]));
+        let r = StreamReader::try_new(chained, None).map_err(|e| format!("Arrow IPC: {e}"))?;
+        let schema = r.schema();
+        let batches = r.collect::<Result<Vec<_>, _>>().map_err(|e| format!("Arrow IPC: {e}"))?;
+        return Ok((schema, batches));
+    }
+    ipc_decode(bytes)
 }
 
 /// i64 view of a time column (Timestamp: its raw unit; Date32: days; integers as they are).
@@ -1348,11 +1474,20 @@ fn concat_idx(chunks: &[Arc<IndexCols>], nv: usize, ng: usize) -> IndexCols {
 /// Adds `fields` (NULL in the rows there are) to the table at `dir`, which nothing has open. The
 /// one file replaced is the commit point: parts and logged rows without the columns read as NULL.
 pub fn add_columns(dir: &Path, fields: &[datafusion::arrow::datatypes::Field]) -> Result<(), String> {
-    let (s, _) = ipc_decode(&std::fs::read(dir.join("schema.arrow")).map_err(|e| e.to_string())?)?;
+    let old_bytes = std::fs::read(dir.join("schema.arrow")).map_err(|e| e.to_string())?;
+    let (s, _) = ipc_decode(&old_bytes)?;
+    let old_msg = strip_ipc_eos(old_bytes.clone());
+    let old_id = schema_id(&old_msg);
     let mut all: Vec<Arc<datafusion::arrow::datatypes::Field>> = s.fields().iter().cloned().collect();
     all.extend(fields.iter().cloned().map(Arc::new));
     let new: SchemaRef = Arc::new(Schema::new_with_metadata(all, s.metadata().clone()));
     crate::fault::crash("alter_before_schema");
+    // Save the previous schema under its content id before swapping schema.arrow, so any
+    // unflushed batch-only WAL records written before this ALTER still decode cleanly.
+    let hist = dir.join(format!("schema-{old_id:016x}.arrow"));
+    if !hist.exists() {
+        write_atomic(&hist, &old_bytes)?;
+    }
     write_atomic(&dir.join("schema.arrow"), &schema_bytes(&new)?)?;
     crate::fault::crash("alter_schema_written");
     Ok(())
@@ -1437,10 +1572,18 @@ impl GTable {
             }
         }
         let (nv, ng) = (value_cols.len(), group_cols.len());
+        let schema_msg = if fresh {
+            strip_ipc_eos(schema_bytes(&schema)?)
+        } else {
+            strip_ipc_eos(std::fs::read(dir.join("schema.arrow")).map_err(|e| e.to_string())?)
+        };
+        let cur_schema_id = schema_id(&schema_msg);
         let mut t = GTable {
             name: name.to_string(),
             dir: dir.to_path_buf(),
             schema: schema.clone(),
+            schema_msg,
+            schema_id: cur_schema_id,
             spec: spec.clone(),
             time_col,
             value_cols,
@@ -1454,10 +1597,11 @@ impl GTable {
             fold: Mutex::new(FoldState::default()),
             dicts_saved: Mutex::new(Vec::new()),
             generation: GENERATIONS.fetch_add(1, Ordering::Relaxed),
+            changes: Default::default(),
             fold_turn: std::sync::Condvar::new(),
             merging: Mutex::new(()),
             views: RwLock::new(Vec::new()),
-            view_gate: RwLock::new(()),
+            view_gate: RwLock::new(()), moments: Default::default(),
             fold_rows: env_usize("SPEEDYDB_FOLD_ROWS", 2_000_000),
             fold_files: env_usize("SPEEDYDB_FOLD_FILES", 1),
             fold_order: fold_order(),
@@ -1493,6 +1637,7 @@ impl GTable {
         let wal_dir = dir.join("wal");
         let (recs, max_txn, next_seq) = replay_raw_dir(&wal_dir, st_hwm)?;
         let mut max_txn = max_txn.max(st_hwm);
+        let mut old_schemas = HashMap::new();
         for (txn, bytes) in recs {
             // rows of a multi-table transaction count only if it committed (`txn`)
             let bytes = match txn::unwrap(&bytes) {
@@ -1503,7 +1648,7 @@ impl GTable {
                 }
                 None => bytes,
             };
-            let (_, batches) = ipc_decode(&bytes)?;
+            let (_, batches) = wal_decode_record(&bytes, dir, t.schema_id, &t.schema_msg, &mut old_schemas)?;
             for b in batches {
                 let b = t.conform(b)?;
                 let idx = t.encode_index(&b)?;
@@ -1681,7 +1826,9 @@ impl GTable {
                 s += &format!("unsorted {}\n", p.seq);
             }
         }
-        write_atomic(&self.dir.join("MANIFEST"), s.as_bytes())
+        write_atomic(&self.dir.join("MANIFEST"), s.as_bytes())?;
+        self.changed();
+        Ok(())
     }
 
     fn load_manifest(&mut self) -> Result<(), String> {
@@ -1731,9 +1878,9 @@ impl GTable {
                 && name.rsplitn(3, '.').nth(2).is_some_and(|base| keep.contains(&p.with_file_name(base)));
             if !keep.contains(&p) && !of_kept {
                 if p.is_dir() {
-                    let _ = std::fs::remove_dir_all(&p);
+                    let _ = crate::storage::disk::remove_dir_all(&p);
                 } else {
-                    let _ = std::fs::remove_file(&p);
+                    let _ = crate::storage::disk::remove_file(&p);
                 }
             }
         }
@@ -1857,7 +2004,13 @@ impl GTable {
         let gate = self.view_gate.read().unwrap();
         let me = self.views.read().unwrap().first().and_then(|v| v.source.upgrade());
         match me {
-            None => self.commit_plain(b),
+            None => {
+                txn::may_write()?;
+                let n = self.commit_plain(b)?;
+                drop(gate);
+                txn::confirmed()?;
+                Ok(n)
+            }
             Some(me) => {
                 drop(gate);
                 txn::commit(vec![(me, b)])
@@ -1892,8 +2045,20 @@ impl GTable {
                 drop(p.len());
             }
             Some(w) => {
-                let mut payload = ipc_encode(&b)?;
-                let ticket = {
+                // Fast reject before spending CPU encoding when the tail is already full.
+                if self.state.read().unwrap().tail_rows + n > self.max_tail_rows {
+                    let p = self.pending.lock().unwrap();
+                    self.check_room(&p, n)?;
+                }
+                let ticket = if self.dedup.is_none() {
+                    let rec = wal_encode_record(self.schema_id, &b, None)?;
+                    let mut p = self.pending.lock().unwrap();
+                    self.check_room(&p, n)?;
+                    kept = b.num_rows();
+                    let ticket = w.append_raw_vec(rec)?;
+                    p.insert(ticket.txn_id(), Pending { b, idx, ready: true });
+                    ticket
+                } else {
                     let mut p = self.pending.lock().unwrap();
                     self.check_room(&p, n)?;
                     // under the pending lock: no other commit's rows can arrive in between
@@ -1901,11 +2066,9 @@ impl GTable {
                     if b.num_rows() == 0 {
                         return Ok(0);
                     }
-                    if b.num_rows() != n {
-                        payload = ipc_encode(&b)?;
-                    }
                     kept = b.num_rows();
-                    let ticket = w.append_raw(&payload)?;
+                    let rec = wal_encode_record(self.schema_id, &b, None)?;
+                    let ticket = w.append_raw_vec(rec)?;
                     p.insert(ticket.txn_id(), Pending { b, idx, ready: true });
                     ticket
                 };
@@ -1930,6 +2093,7 @@ impl GTable {
             }
         }
         let n = kept;
+        self.changed();
         self.stats.rows_ingested.fetch_add(n as u64, Ordering::Relaxed);
         Ok(n)
     }
@@ -1963,12 +2127,24 @@ impl GTable {
             let rows = b.num_rows();
             return Ok(Prepared { txn: 0, held: Some((b, idx)), rows });
         };
-        let ticket = {
+        // Fast reject before spending CPU encoding when the tail is already full.
+        if self.state.read().unwrap().tail_rows + n > self.max_tail_rows {
+            let p = self.pending.lock().unwrap();
+            self.check_room(&p, n)?;
+        }
+        let ticket = if self.dedup.is_none() {
+            let rec = wal_encode_record(self.schema_id, &b, Some(g))?;
+            let mut p = self.pending.lock().unwrap();
+            self.check_room(&p, n)?;
+            let ticket = w.append_raw_vec(rec)?;
+            p.insert(ticket.txn_id(), Pending { b, idx, ready: false });
+            ticket
+        } else {
             let mut p = self.pending.lock().unwrap();
             self.check_room(&p, n)?;
             let (b, idx) = self.dedup_filter(&p, b, idx)?;
-            let payload = txn::wrap(g, &ipc_encode(&b)?);
-            let ticket = w.append_raw(&payload)?;
+            let rec = wal_encode_record(self.schema_id, &b, Some(g))?;
+            let ticket = w.append_raw_vec(rec)?;
             p.insert(ticket.txn_id(), Pending { b, idx, ready: false });
             ticket
         };
@@ -1993,6 +2169,22 @@ impl GTable {
     /// Step 3 of a multi-table transaction: makes prepared rows visible (`commit`), or drops
     /// them (the transaction failed; its WAL record is ignored at recovery). Returns the rows.
     pub(crate) fn resolve(&self, pr: Prepared, commit: bool) -> usize {
+        let n = self.resolve_here(pr, commit);
+        self.changed();
+        n
+    }
+
+    /// Its opening and its changes since: the same as before if nothing was written.
+    pub(crate) fn version(&self) -> (u64, u64) {
+        (self.generation, self.changes.load(Ordering::SeqCst))
+    }
+
+    pub(crate) fn changed(&self) {
+        self.changes.fetch_add(1, Ordering::SeqCst);
+        txn::changed();
+    }
+
+    fn resolve_here(&self, pr: Prepared, commit: bool) -> usize {
         if let Some((b, idx)) = pr.held {
             if commit {
                 let txn = self.mem_txn.fetch_add(1, Ordering::SeqCst) + 1;
@@ -2205,6 +2397,17 @@ impl GTable {
         Snapshot { parts: st.parts.clone(), tail: st.tail.iter().map(|x| x.1.clone()).collect(), tail_idx: st.tail_idx.clone() }
     }
 
+    /// What a statement reads: a REPEATABLE READ transaction the moment it began at. (A table made
+    /// or altered since is read as it is; a standby opens its tables anew all the time.)
+    pub fn read(&self) -> Snapshot {
+        let kept = crate::sql::apptables::VIEW.try_with(|v| v.columns.as_ref().and_then(|m| {
+            let (t, s, _) = m.get(&self.name)?;
+            let same = std::ptr::eq(t.as_ptr(), self) || t.upgrade().is_none_or(|t| t.schema == self.schema) && self.dir.ancestors().any(|d| d.ends_with(".repl/live"));
+            same.then(|| s.clone())
+        }));
+        kept.ok().flatten().unwrap_or_else(|| self.snapshot())
+    }
+
     /// Dictionary ids of `keys` in group column `j` (keys never seen have none).
     pub fn dict_ids(&self, j: usize, keys: &[index::Key]) -> Vec<u32> {
         let d = self.dicts.read().unwrap();
@@ -2290,7 +2493,7 @@ impl GTable {
         let ctx = &ctx;
         let parts_dir = self.dir.join("parts");
         let tmp = parts_dir.join(format!("tmp-{seq:06}"));
-        let _ = std::fs::remove_dir_all(&tmp);
+        let _ = crate::storage::disk::remove_dir_all(&tmp);
         std::fs::create_dir_all(&tmp).map_err(|e| e.to_string())?;
         let schema = self.schema.clone();
         // A fold's rows are written as several files at once: one Vortex writer is one stream
@@ -2413,10 +2616,10 @@ impl GTable {
             let ext = if is_spb(f) { crate::spb::file::EXT } else { "vortex" };
             let dst = parts_dir.join(format!("part-{seq:06}-{k}.{ext}"));
             std::fs::OpenOptions::new().write(true).open(f).and_then(|h| crate::format::sync_or_defer(&h, &dst)).map_err(|e| e.to_string())?;
-            std::fs::rename(f, &dst).map_err(|e| e.to_string())?;
+            crate::storage::disk::rename(f, &dst).map_err(|e| e.to_string())?;
             out.push(dst);
         }
-        let _ = std::fs::remove_dir_all(tmp);
+        let _ = crate::storage::disk::remove_dir_all(tmp);
         if crate::format::save_point_ms() == 0 {
             crate::format::fsync_dir(parts_dir).map_err(|e| e.to_string())?;
         }
@@ -2564,7 +2767,7 @@ impl GTable {
                     // the parts written so far are not published: their files go
                     for p in out {
                         for f in p.files.iter().chain([&p.dash_file]) {
-                            let _ = std::fs::remove_file(f);
+                            let _ = crate::storage::disk::remove_file(f);
                         }
                     }
                     return Err(e);
@@ -2593,7 +2796,7 @@ impl GTable {
         // Time order: rows from several clients arrive nearly in time order; a strict sort would
         // copy every column on almost every fold, so arrival order is kept while granules' time
         // ranges stay tight (`time_spread_ok`) and merges sort the part anyway.
-        let keep = order == SortParts::Time && sort_parts_mode() == SortParts::Group && time_spread_ok(&idx.t);
+        let keep = self.is_replacing() || (order == SortParts::Time && sort_parts_mode() == SortParts::Group && time_spread_ok(&idx.t));
         if let Some(perm) = if keep { None } else { fold_pool().install(|| sort_perm(&idx, order, &rank)) } {
             // only when the rows need reordering (time order: when they arrived out of order)
             _mem = Some(budget::budget().reserve(copy));
@@ -2616,7 +2819,7 @@ impl GTable {
         if trace {
             eprintln!("fold {seq}: {rows} rows, order {:?}, copy {:?}, vortex+dash {:?}, total {:?}", t_perm, t_sort - t_perm, t_write - t_sort, t0.elapsed());
         }
-        Ok(Arc::new(Part { seq, rows: rows as u64, files, dash_file, dash, merged_from: vec![], sorted: order == sort_parts_mode() && order != SortParts::Off, made: Instant::now(), spb: Default::default() }))
+        Ok(Arc::new(Part { seq, rows: rows as u64, files, dash_file, dash, merged_from: vec![], sorted: !self.is_replacing() && order == sort_parts_mode() && order != SortParts::Off, made: Instant::now(), spb: Default::default() }))
     }
 
     /// Makes a fold's part visible and drops its rows from the tail (the oldest claimed ones).
@@ -2700,10 +2903,12 @@ impl GTable {
 
     fn empty_trash(&self, fs: &mut FoldState, all: bool) {
         let grace = Duration::from_secs(60);
+        // (files that a transaction reading an earlier moment may still open stay)
+        let first = self.moments.lock().unwrap().iter().filter(|x| x.1.strong_count() > 0).map(|x| x.0).min();
         fs.trash.retain(|(t, files)| {
-            if all || t.elapsed() >= grace {
+            if all || (t.elapsed() >= grace && first.is_none_or(|f| f > *t)) {
                 for f in files {
-                    let _ = std::fs::remove_file(f);
+                    let _ = crate::storage::disk::remove_file(f);
                     skip::remove_for(f);
                 }
                 false
@@ -2736,6 +2941,10 @@ impl GTable {
     }
 
     fn resort_with(&self, wait: Duration) -> Result<bool, String> {
+        if self.is_replacing() {
+            // Latest-version tables must keep commit order inside every part for tie-breaking.
+            return Ok(false);
+        }
         let _one = self.merging.lock().unwrap();
         let (failed, now) = {
             let fs = self.fold.lock().unwrap();
@@ -2769,8 +2978,8 @@ impl GTable {
                     Ok(f) => f,
                     Err(e) => {
                         // Not retried for this part (it stays unsorted and readable).
-                        let _ = std::fs::remove_file(&dash_file);
-                        let _ = std::fs::remove_dir_all(self.dir.join("parts").join(format!("tmp-{seq:06}")));
+                        let _ = crate::storage::disk::remove_file(&dash_file);
+                        let _ = crate::storage::disk::remove_dir_all(self.dir.join("parts").join(format!("tmp-{seq:06}")));
                         self.fold.lock().unwrap().resort_failed.insert(old.seq);
                         return Err(format!("part {}: {e} (left unsorted)", old.seq));
                     }
@@ -2954,7 +3163,10 @@ impl GTable {
     /// `DELETE FROM t WHERE pred`: rows for which `pred` is true go (NULL keeps a row). Returns
     /// the rows deleted. See `rewrite`.
     pub fn delete_where(&self, pred: datafusion::prelude::Expr) -> Result<u64, String> {
-        self.rewrite(pred, None)
+        txn::may_write()?;
+        let n = self.rewrite(pred, None)?;
+        txn::confirmed()?;
+        Ok(n)
     }
 
     /// `UPDATE t SET c = e, .. WHERE pred`: rows for which `pred` is true get the new values
@@ -2964,7 +3176,10 @@ impl GTable {
         if set.iter().any(|(c, _)| *c == self.time_col) {
             return Err(format!("UPDATE {}: the time column cannot be set", self.name));
         }
-        self.rewrite(pred, Some(set))
+        txn::may_write()?;
+        let n = self.rewrite(pred, Some(set))?;
+        txn::confirmed()?;
+        Ok(n)
     }
 
     /// DELETE and UPDATE, copy-on-write: each part holding matching rows is rewritten as a new
@@ -3009,7 +3224,7 @@ impl GTable {
                 Some(set) => {
                     let parts_dir = self.dir.join("parts");
                     let tmp = parts_dir.join(format!("tmp-{seq:06}"));
-                    let _ = std::fs::remove_dir_all(&tmp);
+                    let _ = crate::storage::disk::remove_dir_all(&tmp);
                     std::fs::create_dir_all(&tmp).map_err(|e| e.to_string())?;
                     rt.block_on(async {
                         let lt = listing_table(&ctx.state(), &p.files, self.schema.clone())?;
@@ -3113,7 +3328,7 @@ impl GTable {
         let (rt, ctx) = io();
         let parts_dir = self.dir.join("parts");
         let tmp = parts_dir.join(format!("tmp-{seq:06}"));
-        let _ = std::fs::remove_dir_all(&tmp);
+        let _ = crate::storage::disk::remove_dir_all(&tmp);
         std::fs::create_dir_all(&tmp).map_err(|e| e.to_string())?;
         let name = |c: usize| datafusion::prelude::ident(self.schema.field(c).name().as_str());
         let order: Vec<datafusion::logical_expr::SortExpr> = match (sorted, sort_parts_mode()) {
@@ -3161,6 +3376,22 @@ impl GTable {
 
     /// Merges one run of adjacent small parts (at least 4, each under `merge_small_rows`, at most
     /// `merge_max_rows` together) into one part. Returns how many parts were merged (0: none).
+    /// True when this table keeps the latest row per `replace_key` (`ReplacingMergeTree`).
+    pub fn is_replacing(&self) -> bool {
+        self.spec.replace_key.as_ref().is_some_and(|k| !k.is_empty())
+    }
+
+    /// `(key_col_indices, optional_version_col_index)` for replacing tables.
+    pub fn replacing_cols(&self) -> Option<(Vec<usize>, Option<usize>)> {
+        let keys = self.spec.replace_key.as_ref().filter(|k| !k.is_empty())?;
+        let key_idx: Vec<usize> = keys.iter().filter_map(|k| self.schema.index_of(k).ok()).collect();
+        if key_idx.len() != keys.len() {
+            return None;
+        }
+        let ver_idx = self.spec.version.as_ref().and_then(|v| self.schema.index_of(v).ok());
+        Some((key_idx, ver_idx))
+    }
+
     pub fn merge(&self) -> Result<usize, String> {
         self.merge_with(merge_settle())
     }
@@ -3248,12 +3479,13 @@ impl GTable {
             let tier_max = if tier_max == 0 { 4 * self.merge_max_rows } else { tier_max };
             let small = self.merge_small_rows.max(1);
             let tier = |r: u64| if r < small { 0 } else { 1 + ((r / small).ilog2() / 2) };
+            let allow_unsorted = self.is_replacing();
             let mut i = 0;
             while i < parts.len() {
                 let lv = tier(parts[i].rows);
                 let mut j = i;
                 let (mut rows, mut bytes) = (0u64, 0u64);
-                while j < parts.len() && j - i < 4 && parts[j].sorted && tier(parts[j].rows) == lv && rows + parts[j].rows <= tier_max {
+                while j < parts.len() && j - i < 4 && (parts[j].sorted || allow_unsorted) && tier(parts[j].rows) == lv && rows + parts[j].rows <= tier_max {
                     let b = file_bytes(&parts[j]);
                     if j > i && bytes + b > 2 * max_bytes {
                         break;
@@ -3272,9 +3504,122 @@ impl GTable {
         best
     }
 
+    /// Compacts a contiguous commit-order run of parts for a latest-version table, dropping
+    /// superseded versions on disk while keeping tie-break commit order intact.
+    fn merge_replacing_run(&self, run: Vec<Arc<Part>>, key_cols: Vec<usize>, ver_col: Option<usize>) -> Result<usize, String> {
+        use datafusion::datasource::TableProvider;
+        use futures::StreamExt;
+        let run = &run[..];
+        let seq = {
+            let mut st = self.state.write().unwrap();
+            st.next_seq += 1;
+            st.next_seq - 1
+        };
+        let (nv, ng) = (self.value_cols.len(), self.group_cols.len());
+        let dash_file = self.dir.join("parts").join(format!("part-{seq:06}.dash"));
+        let parts_dir = self.dir.join("parts");
+        let tmp = parts_dir.join(format!("tmp-{seq:06}"));
+        let _ = crate::storage::disk::remove_dir_all(&tmp);
+        std::fs::create_dir_all(&tmp).map_err(|e| e.to_string())?;
+
+        let (rt, ctx) = io();
+        let schema = self.schema.clone();
+        let built: Result<(Vec<PathBuf>, u64), String> = (|| {
+            if crate::fault::fail("part_write") {
+                return Err("injected failure writing a part".into());
+            }
+            let cap = (env_usize("SPEEDYDB_PART_SPB_MB", 512) as u64).max(1) << 20;
+            rt.block_on(async {
+                let mut ordered: Vec<Arc<dyn datafusion::physical_plan::ExecutionPlan>> = Vec::with_capacity(run.len());
+                for p in run {
+                    if p.files.iter().all(|f| is_spb(f)) {
+                        let opened = p.spb_files(&schema)?;
+                        let t = crate::spb::table::SpbTable::of_files(opened).and_then(|t| t.with_schema(schema.clone()))?;
+                        ordered.push(t.scan(&ctx.state(), None, &[], None).await.map_err(|e| e.to_string())?);
+                    } else {
+                        let lt = listing_table(&ctx.state(), &p.files, schema.clone())?;
+                        ordered.push(lt.scan(&ctx.state(), None, &[], None).await.map_err(|e| e.to_string())?);
+                    }
+                }
+                let exec = Arc::new(replacing::LatestVersionExec::new(ordered, schema.clone(), key_cols, ver_col, None).map_err(|e| e.to_string())?);
+                let mut stream = datafusion::physical_plan::execute_stream(exec, ctx.task_ctx()).map_err(|e| e.to_string())?;
+                let mut w_dash = index::DashWriter::create(&dash_file, nv, ng)?;
+                let mut w_spb: Option<crate::spb::file::Writer> = None;
+                let mut n_files = 0usize;
+                let mut compacted_rows = 0u64;
+                while let Some(b) = stream.next().await {
+                    let b = b.map_err(|e| e.to_string())?;
+                    if b.num_rows() == 0 {
+                        continue;
+                    }
+                    let b = if b.schema().fields() == schema.fields() { b } else { RecordBatch::try_new(schema.clone(), b.columns().to_vec()).map_err(|e| e.to_string())? };
+                    let idx_chunk = self.encode_index(&b)?;
+                    w_dash.push(&idx_chunk)?;
+                    if w_spb.is_none() {
+                        let mut wr = crate::spb::file::Writer::create(&tmp.join(format!("part_{n_files:05}.{}", crate::spb::file::EXT)), schema.clone())?;
+                        wr.set_paced();
+                        w_spb = Some(wr);
+                        n_files += 1;
+                    }
+                    let cur = w_spb.as_mut().unwrap();
+                    tokio::task::block_in_place(|| cur.write(&b))?;
+                    compacted_rows += b.num_rows() as u64;
+                    if cur.bytes() >= cap {
+                        let done = w_spb.take().unwrap();
+                        tokio::task::block_in_place(|| done.finish_with(false))?;
+                    }
+                }
+                if let Some(done) = w_spb {
+                    tokio::task::block_in_place(|| done.finish_with(false))?;
+                }
+                w_dash.finish()?;
+                let new_files = Self::publish_files(&tmp, &parts_dir, seq)?;
+                Ok((new_files, compacted_rows))
+            })
+        })();
+
+        let (new_files, compacted_rows) = match built {
+            Ok(v) => v,
+            Err(e) => {
+                let _ = crate::storage::disk::remove_dir_all(&tmp);
+                let _ = crate::storage::disk::remove_file(&dash_file);
+                let _ = crate::storage::disk::remove_file(&dash_file.with_extension("dash.blocks"));
+                let _ = crate::storage::disk::remove_file(&index::proj_path(&dash_file));
+                return Err(e);
+            }
+        };
+        let dash = Arc::new(self.open_dash(&dash_file)?);
+        if dash.rows != compacted_rows {
+            return Err(format!("replacing merge {seq}: index has {} rows, compacted {compacted_rows}", dash.rows));
+        }
+        let merged = Arc::new(Part { seq, rows: compacted_rows, files: new_files, dash_file, dash, merged_from: run.iter().map(|p| p.seq).collect(), sorted: false, made: Instant::now(), spb: Default::default() });
+        let mut fs = self.fold.lock().unwrap();
+        let (mut cur, hwm, next) = {
+            let st = self.state.read().unwrap();
+            (st.parts.clone(), st.hwm, st.next_seq)
+        };
+        let at = cur.iter().position(|p| Arc::ptr_eq(p, &run[0])).ok_or("merged part vanished")?;
+        cur.retain(|p| !run.iter().any(|r| Arc::ptr_eq(p, r)));
+        if cur.len() + run.len() != self.state.read().unwrap().parts.len() {
+            return Err("merge: parts changed under the merge".into());
+        }
+        cur.insert(at.min(cur.len()), merged);
+        crate::fault::crash("merge_files_written");
+        self.write_manifest(&cur, hwm, next)?;
+        crate::fault::crash("merge_manifest_written");
+        self.state.write().unwrap().parts = cur;
+        let old: Vec<PathBuf> = run.iter().flat_map(|p| p.files.iter().cloned().chain([p.dash_file.clone(), index::proj_path(&p.dash_file)])).collect();
+        fs.trash.push((Instant::now(), old));
+        self.stats.merges.fetch_add(1, Ordering::Relaxed);
+        Ok(run.len())
+    }
+
     /// Merges `run` (parts of the table, not necessarily adjacent) into one part, published in
     /// place of the first. Returns how many were merged.
     fn merge_run(&self, run: Vec<Arc<Part>>) -> Result<usize, String> {
+        if let Some((key_cols, ver_col)) = self.replacing_cols() {
+            return self.merge_replacing_run(run, key_cols, ver_col);
+        }
         let run = &run[..];
         let seq = {
             let mut st = self.state.write().unwrap();
@@ -3342,10 +3687,10 @@ impl GTable {
             (f, b) => {
                 // what a failed merge wrote goes
                 let parts = self.dir.join("parts");
-                let _ = std::fs::remove_dir_all(parts.join(format!("tmp-{seq:06}")));
+                let _ = crate::storage::disk::remove_dir_all(parts.join(format!("tmp-{seq:06}")));
                 let mut left = vec![dash_file.clone(), dash_file.with_extension("dash.blocks"), index::proj_path(&dash_file)];
                 left.extend(f.iter().flatten().cloned());
-                left.iter().for_each(|p| drop(std::fs::remove_file(p)));
+                left.iter().for_each(|p| drop(crate::storage::disk::remove_file(p)));
                 return Err(f.err().or(b.err()).unwrap_or_default());
             }
         };
@@ -3649,7 +3994,7 @@ impl GTable {
         }
         let ct = crate::encoding::v2::load_any(spdb).map_err(|e| format!("{}: {e}", spdb.display()))?;
         let schema = parse_schema("ts:u32,series_id:u32,region_id:u32,val:f32")?;
-        let spec = Spec { time: "ts".into(), values: vec!["val".into()], groups: vec!["series_id".into(), "region_id".into()], pin: false, bloom: vec![], ngram: vec![], ttl_secs: 0, dedup: None, unique: false, partition: None };
+        let spec = Spec { time: "ts".into(), values: vec!["val".into()], groups: vec!["series_id".into(), "region_id".into()], pin: false, bloom: vec![], ngram: vec![], ttl_secs: 0, dedup: None, unique: false, partition: None, replace_key: None, version: None };
         // Not durable: the rows are folded to parts (and the manifest) as they go; an
         // interrupted import leaves a directory to delete and import again.
         let t = GTable::open("import", dir, Some(spec), Some(schema.clone()), false)?;
@@ -3702,7 +4047,7 @@ impl GTable {
             return Ok(dir);
         }
         let tmp = PathBuf::from(format!("{s}.table.importing"));
-        let _ = std::fs::remove_dir_all(&tmp);
+        let _ = crate::storage::disk::remove_dir_all(&tmp);
         let live = PathBuf::from(format!("{s}.live"));
         let t0 = Instant::now();
         let rows = Self::import_spdb_with_live(spdb, Some(&live), &tmp)?;

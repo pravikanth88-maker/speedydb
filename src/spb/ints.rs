@@ -252,7 +252,7 @@ fn rle_plan(lens: &[u64], vals: &[u64], w: usize) -> (usize, usize, Option<Vec<u
 /// Encodes one block (1 to 65,536 values).
 pub fn encode(c: &[i64]) -> Encoded {
     debug_assert!(!c.is_empty() && c.len() <= BLOCK_ROWS);
-    let (min, max) = c.iter().fold((i64::MAX, i64::MIN), |(a, b), &x| (a.min(x), b.max(x)));
+    let (min, max) = super::simd::minmax_i64(c).unwrap_or((i64::MAX, i64::MIN));
     if min == max {
         return Encoded { enc: CONST, bits: 0, min, max, payload: vec![] };
     }

@@ -35,6 +35,16 @@ pub const DICT: u8 = 1;
 
 /// Fewer bytes than this are stored raw (too few to learn tokens from).
 const MIN_ONPAIR: usize = 4096;
+/// Minimum uncompressed block bytes before considering ZSTD (ClickHouse-style codec).
+const MIN_ZSTD: usize = 16_384;
+/// Header byte [1] value when block bytes are ZSTD-compressed.
+pub const ZSTD: u8 = 2;
+
+/// SPEEDYDB_SPB_ZSTD=off disables ZSTD for text and float blocks (for A/B comparisons).
+pub(super) fn zstd_enabled() -> bool {
+    static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+    *ON.get_or_init(|| !matches!(std::env::var("SPEEDYDB_SPB_ZSTD").as_deref(), Ok("off") | Ok("0")))
+}
 
 fn onpair_config() -> onpair::Config {
     onpair::Config { max_dict_bits: onpair::MaxDictBits::new(16).expect("16 bits"), ..onpair::DEFAULT_CONFIG }
@@ -69,31 +79,53 @@ fn put_bytes(out: &mut Vec<u8>, values: &[&[u8]]) {
         bytes.extend_from_slice(v);
         offs.push(bytes.len() as u32);
     }
+    // Measure OnPair first (keeps fast compressed LIKE/= on URLs and short strings).
+    let mut onpair_win: Option<(Vec<u8>, Vec<u8>, Vec<u8>, Vec<i64>, usize)> = None;
     if bytes.len() >= MIN_ONPAIR {
         if let Ok(col) = onpair::Column::compress(&bytes, &offs, onpair_config()) {
             let (dict, codes, row_offs) = col.into_raw();
             let ntok = dict.offsets().len() - 1;
-            // with OnPair's trailing read padding (its decoder reads 16 bytes at a time)
             let tokens = dict.bytes();
-            if tokens.len() + ntok + codes.len() * 2 < bytes.len() {
-                let put = |out: &mut Vec<u8>, slot: usize, b: &[u8], n: usize| {
-                    pad64(out);
-                    let at = out.len();
-                    out.extend_from_slice(b);
-                    out[slot..slot + 4].copy_from_slice(&(at as u32).to_le_bytes());
-                    out[slot + 4..slot + 8].copy_from_slice(&(n as u32).to_le_bytes());
-                };
-                put(out, 8, tokens, tokens.len());
+            let est = tokens.len() + ntok + codes.len() * 2;
+            if est < bytes.len() {
                 let lens: Vec<u8> = dict.offsets().windows(2).map(|w| (w[1] - w[0]) as u8).collect();
-                put(out, 64, &lens, ntok);
                 let cb: Vec<u8> = codes.iter().flat_map(|c| c.to_le_bytes()).collect();
-                put(out, 72, &cb, codes.len());
                 let counts: Vec<i64> = row_offs.windows(2).map(|w| (w[1] - w[0]) as i64).collect();
-                put_ints(out, 80, &counts);
-                out[1] = 1;
+                onpair_win = Some((tokens.to_vec(), lens, cb, counts, est));
+            }
+        }
+    }
+    let best_len = onpair_win.as_ref().map_or(bytes.len(), |x| x.4);
+    // Use ZSTD only when it is at least 2x smaller than the smaller of (OnPair, raw):
+    // keeps OnPair's fast compressed LIKE/= on URLs and short strings (e.g. ClickBench hits),
+    // while giving ClickHouse-class compression on long plain text / prose (e.g. bls_series).
+    if zstd_enabled() && bytes.len() >= MIN_ZSTD {
+        if let Ok(z) = zstd::bulk::compress(&bytes, 3) {
+            if z.len() + 16 < best_len && z.len() * 2 <= best_len {
+                pad64(out);
+                let at = out.len();
+                out.extend_from_slice(&z);
+                out[1] = ZSTD;
+                out[8..12].copy_from_slice(&(at as u32).to_le_bytes());
+                out[12..16].copy_from_slice(&(z.len() as u32).to_le_bytes());
                 return;
             }
         }
+    }
+    if let Some((tokens, lens, cb, counts, _)) = onpair_win {
+        let put = |out: &mut Vec<u8>, slot: usize, b: &[u8], n: usize| {
+            pad64(out);
+            let at = out.len();
+            out.extend_from_slice(b);
+            out[slot..slot + 4].copy_from_slice(&(at as u32).to_le_bytes());
+            out[slot + 4..slot + 8].copy_from_slice(&(n as u32).to_le_bytes());
+        };
+        put(out, 8, &tokens, tokens.len());
+        put(out, 64, &lens, lens.len());
+        put(out, 72, &cb, cb.len() / 2);
+        put_ints(out, 80, &counts);
+        out[1] = 1;
+        return;
     }
     pad64(out);
     let at = out.len();
@@ -321,6 +353,10 @@ pub fn decode(p: &[u8], rows: usize) -> Option<Decoded> {
     let bytes = match packed {
         0 if total == len => stored.to_vec(),
         1 => onpair_decode(p, stored, total)?,
+        ZSTD => {
+            let b = zstd::bulk::decompress(stored, total).ok()?;
+            (b.len() == total).then_some(b)?
+        }
         _ => return None,
     };
     match mode {
@@ -711,6 +747,13 @@ fn search(p: &[u8], rows: usize, find: impl FnOnce(Values) -> Option<Vec<bool>>)
             let starts = value_starts(p, &ends, &codes, tl)?;
             find(Values::Codes(Coded { ends: &ends, codes: &codes, starts, dict: stored, offs: &offs }))?
         }
+        ZSTD => {
+            let b = zstd::bulk::decompress(stored, total).ok()?;
+            if b.len() != total {
+                return None;
+            }
+            find(Values::Plain(&b, &ends))?
+        }
         _ => return None,
     };
     match mode {
@@ -839,6 +882,16 @@ pub fn decode_rows(p: &[u8], rows: usize, sel: &[usize]) -> Option<(Vec<u8>, Vec
                 oends.push(out.len());
             }
         }
+        ZSTD => {
+            let bytes = zstd::bulk::decompress(stored, total).ok()?;
+            if bytes.len() != total {
+                return None;
+            }
+            for &v in &vals {
+                out.extend_from_slice(&bytes[start(v)..ends[v]]);
+                oends.push(out.len());
+            }
+        }
         _ => return None,
     }
     Some((out, oends))
@@ -859,21 +912,35 @@ mod tests {
         for vals in [&owned, &few] {
             let v: Vec<&[u8]> = vals.iter().map(|s| s.as_bytes()).collect();
             let p = super::encode(&v);
-            assert_eq!(p[1], 1, "OnPair-compressed");
-            let mut old = p.clone();
-            old[80..104].fill(0);
-            let (pa, oa) = (super::aligned(&p), super::aligned(&old));
-            let (p, old) = (pa.bytes(), oa.bytes());
-            for pat in [&b"site3"[..], b"google", b"=19", b"zzz"] {
-                let want: Vec<bool> = v.iter().map(|x| memchr::memmem::find(x, pat).is_some()).collect();
-                assert_eq!(super::contains(p, v.len(), pat).unwrap(), want);
-                assert_eq!(super::contains(old, v.len(), pat).unwrap(), want);
+            assert!(p[1] == 1 || p[1] == super::ZSTD, "compressed (got {})", p[1]);
+            if p[1] == 1 {
+                let mut old = p.clone();
+                old[80..104].fill(0);
+                let (pa, oa) = (super::aligned(&p), super::aligned(&old));
+                let (p, old) = (pa.bytes(), oa.bytes());
+                for pat in [&b"site3"[..], b"google", b"=19", b"zzz"] {
+                    let want: Vec<bool> = v.iter().map(|x| memchr::memmem::find(x, pat).is_some()).collect();
+                    assert_eq!(super::contains(p, v.len(), pat).unwrap(), want);
+                    assert_eq!(super::contains(old, v.len(), pat).unwrap(), want);
+                }
+                let sel = [0usize, 5, 777, 19_999];
+                let a = super::decode_rows(p, v.len(), &sel).unwrap();
+                assert_eq!(a, super::decode_rows(old, v.len(), &sel).unwrap());
+                let want: Vec<u8> = sel.iter().flat_map(|&i| v[i].iter().copied()).collect();
+                assert_eq!(a.0, want);
+            } else {
+                // Verify ZSTD block also supports direct contains() and selective decode_rows()
+                let pa = super::aligned(&p);
+                let p = pa.bytes();
+                for pat in [&b"site3"[..], b"google", b"=19", b"zzz"] {
+                    let want: Vec<bool> = v.iter().map(|x| memchr::memmem::find(x, pat).is_some()).collect();
+                    assert_eq!(super::contains(p, v.len(), pat).unwrap(), want);
+                }
+                let sel = [0usize, 5, 777, 19_999];
+                let a = super::decode_rows(p, v.len(), &sel).unwrap();
+                let want: Vec<u8> = sel.iter().flat_map(|&i| v[i].iter().copied()).collect();
+                assert_eq!(a.0, want);
             }
-            let sel = [0usize, 5, 777, 19_999];
-            let a = super::decode_rows(p, v.len(), &sel).unwrap();
-            assert_eq!(a, super::decode_rows(old, v.len(), &sel).unwrap());
-            let want: Vec<u8> = sel.iter().flat_map(|&i| v[i].iter().copied()).collect();
-            assert_eq!(a.0, want);
         }
     }
 
@@ -901,7 +968,7 @@ mod tests {
             assert_eq!(p[0], m);
         }
         if let Some(f) = want_packed {
-            assert_eq!(p[1] == 1, f);
+            assert_eq!(p[1] != 0, f);
         }
         let a = aligned(&p);
         let (bytes, ends) = decode(a.bytes(), refs.len()).expect("decodes").expand();
@@ -1004,7 +1071,7 @@ mod tests {
         let vals: Vec<Vec<u8>> = (0..3000).map(|i| format!("value number {i}").into_bytes()).collect();
         let refs: Vec<&[u8]> = vals.iter().map(|v| v.as_slice()).collect();
         let p = encode(&refs);
-        assert_eq!(p[1], 1, "compressed");
+        assert!(p[1] == 1 || p[1] == ZSTD, "compressed");
         let a = aligned(&p);
         assert!(decode(a.bytes(), refs.len()).is_some());
         assert!(decode(a.bytes(), refs.len() + 1).is_none(), "wrong row count");
